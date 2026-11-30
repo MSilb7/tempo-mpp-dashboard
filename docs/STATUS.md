@@ -82,3 +82,14 @@ A bounded free REST/RPC run around a user-supplied finalized transaction now pas
 Current objective: [decoding confidence gate](DECODING_CONFIDENCE.md) before further acquisition scale. The bounded free run and independent decoder/model reviews are complete; live evidence remains ignored and private. The 2,563-block request hit its discovery budget and remains pending, not covered; a separate 161-block selection completed. Provider completeness remains unproven. [Adoption contract](ADOPTION_CONTRACT.md) now specifies USD/count/address measures, economic roles, weekly growth/signup cohorts, flexible milestones and trial/retained/paid paths. Funding decoding remains a separate workstream; planned FIFO consumes an explicit versioned interface. These adoption models are not implemented in the current category marts.
 
 [PR #6](https://github.com/MSilb7/tempo-mpp-dashboard/pull/6) records the audit/adoption review, final CI (including the network-disabled container eval) and merge status.
+
+## Wallet funding addition
+
+A local [wallet funding report](WALLET_FUNDING.md) analyzes verified all-movement snapshots with temporal wallet membership and separately sourced purposes. The [provisional paid-MACH classifier](MACH_CLASSIFICATION.md) was checked against 202 mints: ten matches across nine wallets, including two reported purchases; one confirmed claim and one operator-confirmed refund do not match. All four labels are from one wallet. Classification is opt-in, low-confidence and time-bounded; nonmatches remain unknown. Live evidence and customer associations remain ignored locally. [Handoff](WALLET_FUNDING_HANDOFF.md) defines interfaces and the boundary with the SQLMesh attribution workstream.
+
+## USDC.e and token coverage
+
+[Expanded token coverage](TOKEN_COVERAGE.md) adds USDC.e, MACH, pathUSD, OUSD and USDT0 under an exact-address registry, with a trusted-source refresh and 41 additional official-list assets queued for review. Five USDC.e memo matches revealed two credit-funded customer candidates behind a shared settlement payer. Four verified wallet-history batches yielded 400 selected wallet movements; all four discovery directions were capped, with resumable cursors saved locally. No exhaustive coverage, confirmed withdrawal count, new deployed monitor or automatic token approval is claimed.
+
+
+Wallet-funding checkpoint `cd04aea` is integrated locally, excluding its seeded-experiment parent. See [handoff](WALLET_FUNDING_HANDOFF.md). Combined-main validation and SQLMesh attribution integration follow in this worktree.

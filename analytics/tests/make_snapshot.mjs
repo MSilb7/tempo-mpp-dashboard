@@ -19,6 +19,13 @@ for (const spec of universe) {
   if (spec.memo === 'absent') logs.splice(1);
   else if (spec.memo === 'other') logs[1].topics[3] = hash(12);
   else if (spec.client) logs[1].topics[3] = memo.slice(0, 32) + 'ef'.repeat(10) + memo.slice(52);
+  for (const log of logs) {
+    if (spec.token) log.address = spec.token;
+    if (spec.payer) log.topics[1] = '0x' + '0'.repeat(24) + spec.payer.slice(2);
+    if (spec.recipient) log.topics[2] = '0x' + '0'.repeat(24) + spec.recipient.slice(2);
+  }
+  if (spec.rawMemo && logs[1]) logs[1].topics[3] = spec.rawMemo;
+  if (spec.movement === 'burn') for (const log of logs) log.topics[2] = hash(0);
   if (spec.movement === 'mint') for (const log of logs) log.topics[1] = hash(0);
   for (const extra of spec.extraMovements ?? []) {
     const log = f.log(logs.length, false, BigInt(extra.amount));
@@ -28,10 +35,11 @@ for (const spec of universe) {
   }
   if (spec.failed) logs.length = 0;
   receipts.set(hash(spec.id), { transactionHash: hash(spec.id), blockNumber: number, blockHash,
-    status: spec.failed ? '0x0' : '0x1', logs });
+    status: spec.failed ? '0x0' : '0x1', logs,
+    ...(spec.txSender ? { from: spec.txSender, to: spec.token ?? token, type: spec.txType ?? '0x2' } : {}) });
 }
 const final = [...blocks.values()].sort((a,b) => Number(BigInt(a.number)-BigInt(b.number))).at(-1);
-const result = await ingest({ chainId: '4217', transactionHashes: options.ids.map(hash), tokens: [token] }, async (method, params) => {
+const result = await ingest({ chainId: '4217', transactionHashes: options.ids.map(hash), tokens: [...new Set(universe.map(s => s.token ?? token))] }, async (method, params) => {
   if (method === 'eth_chainId') return '0x1079';
   if (method === 'eth_getTransactionReceipt') return receipts.get(params[0]);
   if (method === 'eth_getBlockByNumber') return params[0] === 'finalized' ? final : blocks.get(params[0]);

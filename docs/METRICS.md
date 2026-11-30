@@ -110,3 +110,11 @@ Report client-fingerprint presence, resolved client identity/role and known orig
 ## Mercator adoption refinement
 
 For confirmed Mercator-specific weekly adoption, signup-cohort, funding-allocation and flexible milestone requirements, use [ADOPTION_CONTRACT.md](ADOPTION_CONTRACT.md). This refines the generic first-observed cohorts above: authoritative signup cohorts require a full account roster and must not be replaced with first-seen wallet activity. Metrics requiring missing evidence remain unavailable.
+
+## Wallet funding
+
+[Wallet funding contract](WALLET_FUNDING.md) defines a separate all-movement population for wallet inflows/outflows. Daily exact per-token classification reports are implemented locally; conversion, repeat-funder and spend-through cohorts remain planned. Preserve unknown/refund/internal buckets and independent membership, purpose, counterparty and payment-method evidence. Never equate a MACH mint with a purchase, unknown inflow with self-funding, or outflow with a withdrawal.
+
+Token segmentation uses chain plus contract identity, with sourced display symbol/decimals and stablecoin-versus-credit type. Exclude unapproved tokens, expose missing history per approved token, keep conversion candidates visible, and avoid counting MACH funding and intermediary USDC.e settlement as two customer purchases. [Token coverage contract](TOKEN_COVERAGE.md) records the five-asset inclusion policy and independently incomplete wallet/token/history dimensions.
+
+Provisional paid-MACH labels retain `model-inferred` evidence and `purposeConfidence: low`, separate from reported paid amounts. Nonmatches are unknown, not free. `service_payment` does not determine customer charge versus provider settlement. [Classifier contract](MACH_CLASSIFICATION.md) defines validity, explicit-label precedence and counterexample handling.
