@@ -92,7 +92,7 @@ def attribution_publication(db, rows):
             'Reported and inferred evidence/confidence groups must remain distinct. User reports are not operator reports.',
             'Distinct transaction/address counts overlap across groups; do not sum them.',
             'Mint/free/paid funding reports and provisional rules are separate; no automatic promotion into this MPP population.',
-            'No account roster, tool-execution count, FIFO allocation, complete history or USD valuation is established.'],
+            'This spend view establishes no account roster, tool-execution count, complete history or USD valuation; optional FIFO is reported separately in wallet_funding.'],
         assertion_history=rows(db, '''SELECT assertion_id,transfer_id,attribute,value,recorded_at,
           evidence_level,confidence,source,supersedes_id,synthetic FROM raw.payment_assertions ORDER BY assertion_id'''),
         payments=rows(db, 'SELECT * FROM tempo.payment_facts ORDER BY transfer_id'),

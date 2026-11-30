@@ -4,7 +4,7 @@ Opening/history completeness is an explicit sourced assumption, never inferred
 from a selected receipt window. No price conversion or automatic refund tracing.
 """
 from collections import defaultdict, deque
-from datetime import datetime
+from datetime import date, datetime, timezone
 import re
 
 
@@ -22,6 +22,28 @@ def allocate(report, openings):
         at=datetime.fromisoformat(o['asOf'].replace('Z','+00:00'))
         if at.utcoffset() is None:
             raise ValueError('Opening time requires timezone')
+        if o['historyComplete']:
+            # Membership filtering can hide real debits outside an asserted
+            # interval. A complete FIFO ledger needs continuous membership
+            # from its opening through the last selected event for this token.
+            start = at.astimezone(timezone.utc).date().toordinal()
+            through = max([start] + [date.fromisoformat(r['date']).toordinal()
+                for r in report['rows']
+                if (r['transfer']['chainId'], r['transfer']['token']) == (key[0], key[2])
+                and key[1] in {a['address'] for a in r['walletAssertions']}])
+            cursor = start
+            intervals = sorted((date.fromisoformat(a['validFrom']).toordinal(),
+                date.fromisoformat(a['validTo']).toordinal() if a.get('validTo') else date.max.toordinal()+1)
+                for a in report['assertions']['wallets']
+                if (a['chainId'], a['address']) == key[:2])
+            for lo, hi in intervals:
+                if lo > cursor:
+                    break
+                cursor = max(cursor, hi)
+                if cursor > through:
+                    break
+            if cursor <= through:
+                raise ValueError('Complete FIFO history requires continuous wallet membership coverage')
         state[key]=dict(complete=o['historyComplete'], at=int(at.timestamp()), queue=deque())
         amount=int(o['amountAtomic'])
         if amount:
@@ -49,6 +71,9 @@ def allocate(report, openings):
         for key in (sender,receiver):
             if key[1] in members and get(key)['at'] is not None and int(t['timestamp']) < get(key)['at']:
                 raise ValueError('Selected history predates supplied opening state')
+        # A transfer to the same address changes neither balance nor FIFO order.
+        if sender == receiver:
+            continue
         pieces=[]
         if t['payer'] in members:
             st=get(sender);left=amount
@@ -94,6 +119,6 @@ def allocate(report, openings):
         limitations=['FIFO is a model assumption, not physical tracing or customer-spend evidence.',
           'Without an explicit complete-history opening assumption, all debit provenance is unknown.',
           'Reported paid and inferred paid origins remain separate; source evidence is not authenticated.',
-          'All observed outflows consume balances, including fees, burns, withdrawals and internal transfers.',
+          'Balance-changing outflows consume balances, including fees, burns, withdrawals and internal transfers; self-transfers do not.',
           'Internal same-token transfers preserve allocated lineage; unlinked refunds and cross-token conversion inflows remain unknown.',
           'No verified conversion/refund-link adapter exists. Tokens are never pooled. A split payment can appear in multiple origin counts.'])

@@ -83,6 +83,42 @@ class FifoTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'balance deficit'):
             allocate(r,p['openings'])  # Future credits cannot retroactively fund it.
 
+    def test_self_transfer_does_not_reorder_lots_or_create_spending(self):
+        universe=[dict(id=1,day=1,movement='mint',amount='500'),
+                  dict(id=2,day=2,movement='mint',amount='300'),
+                  dict(id=3,day=3,payer=ADDRESS,recipient=ADDRESS,amount='400'),
+                  dict(id=4,day=4,payer=ADDRESS,recipient='0x'+'3'*40,amount='400')]
+        s=snapshot(ids=[1,2,3,4],universe=universe)
+        _,p=example();p['assertions']['labels']=p['assertions']['labels'][:2]
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory);home=folder/'warehouse'
+            load_snapshot(home,save(folder,s));ingest_policy(home,p)
+            fifo=json.loads((home/'latest.json').read_text())['wallet_funding']['fifo']
+            self.assertEqual([(a['transferId'],a['origin'],a['amountAtomic']) for a in fifo['allocations']],
+                             [(s['transfers'][3]['id'],'free_credit','400')])
+            self.assertEqual([(l['origin'],l['remainingAtomic']) for l in fifo['lots']],
+                             [('free_credit','100'),('paid_reported','300')])
+
+    def test_membership_gap_cannot_support_complete_fifo_history(self):
+        _,p=example()
+        s=snapshot(ids=[1,2,3,4],universe=[dict(id=1,day=1,movement='mint',amount='100'),
+            dict(id=2,day=2,movement='mint',amount='500'),
+            dict(id=3,day=3,payer=ADDRESS,recipient='0x'+'3'*40,amount='100'),
+            dict(id=4,day=5,payer=ADDRESS,recipient='0x'+'3'*40,amount='100')])
+        cfg=p['assertions'];cfg['labels']=cfg['labels'][:2]
+        cfg['wallets'][0]['validTo']='2026-01-03'
+        cfg['wallets'].append(dict(cfg['wallets'][0],id='wallet-return',validFrom='2026-01-05',validTo=None))
+        report=build_report([s],cfg,p['registry'])
+        with self.assertRaisesRegex(ValueError,'membership coverage'):
+            allocate(report,p['openings'])
+        # Adjacent intervals cover the same continuous history and are accepted.
+        cfg['wallets'][1]['validFrom']='2026-01-03'
+        self.assertEqual([a['origin'] for a in allocate(build_report([s],cfg,p['registry']),p['openings'])['allocations']],['free_credit','paid_reported'])
+        # An incomplete opening remains conservative even with the gap.
+        cfg['wallets'][1]['validFrom']='2026-01-05'
+        p['openings'][0]['historyComplete']=False
+        self.assertEqual({a['origin'] for a in allocate(build_report([s],cfg,p['registry']),p['openings'])['allocations']},{'unknown'})
+
     def test_policy_sqlmesh_publication_replay_correction_and_recovery(self):
         s,p=example()
         with tempfile.TemporaryDirectory() as directory:

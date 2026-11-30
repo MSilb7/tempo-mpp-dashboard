@@ -124,7 +124,7 @@ def audit_and_publish(home, db, rows):
     observed={}
     for r in result['funding']['rows']:
         t=r['transfer']
-        if t['payer'] in {a['address'] for a in r['walletAssertions']}:observed[(t['id'],t['payer'])]=int(t['amountAtomic'])
+        if t['payer'] != t['recipient'] and t['payer'] in {a['address'] for a in r['walletAssertions']}:observed[(t['id'],t['payer'])]=int(t['amountAtomic'])
     if dict(debits)!=observed:raise ValueError('FIFO debit conservation failed')
     for lot in result['fifo']['lots']:
         if int(lot['remainingAtomic'])<0 or used[lot['lotId']]+int(lot['remainingAtomic'])!=int(lot['amountAtomic']):raise ValueError('FIFO lot conservation failed')
