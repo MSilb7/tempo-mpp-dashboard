@@ -34,3 +34,7 @@ Existing focused tests remain necessary: they cover mixed non-MPP populations, e
 5. Review and merge the candidate, then add the failure case to the permanent corpus. Changing metric semantics or expected totals requires an explicit contract decision; do not make the test green by weakening it.
 
 **Implemented:** deterministic eval, structured diagnostics, negative control and CI hooks. **Not implemented:** a scheduled live canary, cross-run trend storage or an autonomous agent that opens/fixes/merges PRs. Those can consume this report later; this change enables measurement and regression protection, not unreviewed self-modification. Start with agent-proposed fixes in reviewed PRs before considering broader automation.
+
+## Evidence-to-fact regression
+
+Snapshot integration tests intentionally corrupt a typed amount and run a real SQLMesh restatement. Although downstream totals then agree with the corrupted source table, publication must reject the mismatch against retained canonical movement evidence and preserve the previous artifact. Repair and retry must succeed. Additional mutations cover missing/extra facts, identity/interface/source mode and inclusion/exclusion decisions. This complements the end-to-end eval; it does not reauthenticate saved RPC evidence. See [decoding confidence](DECODING_CONFIDENCE.md) for the live acceptance boundary.

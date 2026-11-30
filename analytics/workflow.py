@@ -14,7 +14,7 @@ from pathlib import Path
 
 from sqlmesh import Context
 
-from analytics.audits import audit_models
+from analytics.audits import audit_models, audit_snapshot_facts
 from analytics.backend import Backend, connect, table_count, assert_fresh
 from analytics.config import make_config
 from analytics.schema import create_raw
@@ -75,6 +75,8 @@ def encoded(value):
 def publish(home):
     """Audit all history; latest.json is the serving boundary, not live tables."""
     with connect(home) as db:
+        if is_snapshot_store(db):
+            audit_snapshot_facts(db, rows)
         raw = db.execute("SELECT count(*), sum(amount_atomic) FROM raw.transfers").fetchone()
         fact = db.execute("SELECT count(*), sum(amount_atomic), count(DISTINCT transfer_id) FROM tempo.enriched_transfers").fetchone()
         daily = db.execute("SELECT coalesce(sum(payment_count),0), sum(amount_atomic) FROM tempo.daily_metrics").fetchone()

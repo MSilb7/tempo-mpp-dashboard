@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from analytics.snapshots import load_snapshot, ROOT
-from analytics.workflow import connect, ingest_label, resume
+from analytics.workflow import connect, ingest_label, publish, resume
 
 
 def snapshot(**options):
@@ -112,6 +112,69 @@ class SnapshotTests(unittest.TestCase):
             out=json.loads((home/'latest.json').read_text())
             self.assertEqual(sum(r['payment_count'] for r in out['daily']),2)
             self.assertIsNone(resume(home))
+
+    def test_rebuilt_models_cannot_publish_corrupted_typed_amounts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory); home = folder/'warehouse'
+            load_snapshot(home, save(folder, snapshot(ids=[1])))
+            before = (home/'latest.json').read_bytes()
+            with connect(home) as db:
+                db.execute('UPDATE raw.transfers SET amount_atomic=amount_atomic+1')
+                db.execute("UPDATE raw.snapshots SET status='pending'")
+            # A real restatement propagates the bad amount consistently into all
+            # models. Conservation alone would approve the resulting publication.
+            with self.assertRaisesRegex(ValueError, 'Canonical evidence/typed fact audit failed'):
+                resume(home)
+            self.assertEqual((home/'latest.json').read_bytes(), before)
+            with connect(home) as db:
+                self.assertEqual(int(db.execute('SELECT sum(amount_atomic) FROM tempo.daily_metrics').fetchone()[0]), 101)
+                self.assertEqual(db.execute('SELECT status FROM raw.snapshots').fetchone()[0], 'pending')
+                db.execute('UPDATE raw.transfers SET amount_atomic=amount_atomic-1')
+            resume(home)
+            self.assertEqual((home/'latest.json').read_bytes(), before)
+
+    def test_publication_reconciles_population_identity_and_source_mode(self):
+        universe = [{'id':1,'day':1,'client':True}, {'id':2,'day':1,'memo':'absent'},
+                    {'id':3,'day':1,'amount':'0'}, {'id':4,'day':1,'movement':'mint'}]
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory); home = folder/'warehouse'
+            load_snapshot(home, save(folder, snapshot(ids=[1,2,3,4], universe=universe)))
+            before = (home/'latest.json').read_bytes()
+            with connect(home) as db:
+                transfers = db.execute('SELECT * FROM raw.transfers').fetchall()
+                movements = db.execute('SELECT * FROM raw.movements').fetchall()
+            mutations = {
+                'missing fact': 'DELETE FROM raw.transfers',
+                'extra fact': "INSERT INTO raw.transfers SELECT transfer_id || '-extra',event_date,service_id,payer,token,amount_atomic,synthetic,client_fingerprint,interface_status FROM raw.transfers",
+                'wrong transfer identity': "UPDATE raw.transfers SET transfer_id=transfer_id || '-wrong'",
+                'wrong payer': "UPDATE raw.transfers SET payer='4217:wrong'",
+                'wrong token': "UPDATE raw.transfers SET token='4217:wrong'",
+                'wrong service': "UPDATE raw.transfers SET service_id='wrong'",
+                'wrong event date': 'UPDATE raw.transfers SET event_date=event_date+1',
+                'wrong client fingerprint': 'UPDATE raw.transfers SET client_fingerprint=NULL',
+                'wrong interface status': "UPDATE raw.transfers SET interface_status='absent'",
+                'wrong typed source mode': 'UPDATE raw.transfers SET synthetic=false',
+                'wrong evidence identity': "UPDATE raw.movements SET transfer_id=transfer_id || '-wrong'",
+                'excluded eligible movement': "UPDATE raw.movements SET included=false,exclusion_reason='non-mpp-v1' WHERE included",
+                'included ineligible movement': 'UPDATE raw.movements SET included=true,exclusion_reason=NULL WHERE NOT included',
+                'wrong exclusion reason': "UPDATE raw.movements SET exclusion_reason='non-transfer' WHERE exclusion_reason='zero-value'",
+                'wrong warehouse source mode': 'UPDATE raw.store SET synthetic=false',
+            }
+            for name, mutation in mutations.items():
+                with self.subTest(name=name):
+                    with connect(home) as db:
+                        db.execute(mutation)
+                    with self.assertRaisesRegex(ValueError, 'Canonical evidence/typed fact audit failed'):
+                        publish(home)
+                    self.assertEqual((home/'latest.json').read_bytes(), before)
+                    with connect(home) as db:
+                        db.execute('DELETE FROM raw.transfers')
+                        db.executemany('INSERT INTO raw.transfers VALUES (?,?,?,?,?,?,?,?,?)', transfers)
+                        db.execute('DELETE FROM raw.movements')
+                        db.executemany('INSERT INTO raw.movements VALUES (?,?,?,?)', movements)
+                        db.execute('UPDATE raw.store SET synthetic=true')
+            publish(home)
+            self.assertEqual((home/'latest.json').read_bytes(), before)
 
     def test_funding_and_provider_legs_are_gross_flows_not_tool_call_counts(self):
         # Entirely invented values/IDs. One funding leg plus ten provider legs,

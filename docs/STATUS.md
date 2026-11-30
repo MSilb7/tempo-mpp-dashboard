@@ -1,6 +1,6 @@
 # Current state
 
-2026-11-18: verified ingestion snapshots now load into SQLMesh with evidence manifests, MPP filtering and overlap-safe deduplication. The saved public sample was imported and an exact rerun left its publication unchanged. The synthetic label/backfill workflow also passes end-to-end. Bounded discovery and receipt ingestion also passed a small public live check. The dashboard remains synthetic; ingestion output is not connected to it. The project is registered in Codex. User confirmed MPP-tagged transfers as primary population, with broader Tempo as comparison; data ingestion/modeling/storage take priority over UX.
+2026-11-30: the bounded live confidence pass completed locally: 161 blocks selected, 27 verified transactions, 48 canonical movements and 18 eligible MPP payment legs. Exact replay and a fresh eight-block overlap preserve metrics. A reviewer-found conversion-audit gap is fixed, with synthetic negative tests and independent acceptance review. See [decoding confidence](DECODING_CONFIDENCE.md), [evidence](EVIDENCE.md) and the planned [Mercator adoption contract](ADOPTION_CONTRACT.md). The audit/adoption review includes independent per-field negative controls and a maintained [objectives index](OBJECTIVES.md). Remote CI/container acceptance is tracked by the review PR; no deployment occurred. Live evidence stays private in ignored `.local/confidence/` in the active worktree. The dashboard remains synthetic.
 
 ## Selected v1 backend — 2026-11-20
 
@@ -14,7 +14,7 @@ Target MotherDuck spend is $0/month: daily refresh, bounded history and batched 
 
 ## Current checkpoint work
 
-Durable bounded acquisition now registers fixed windows in SQLite, checkpoints discovery and verified receipt batches, and imports them through SQLMesh. It resumes after interruption and supports overlapping jobs or explicit observation-key rescans without duplicating canonical payments. Requested/empty/pending windows remain visible in the checkpoint ledger; imported discovery provenance travels into publications. See [ingestion and recovery](INGESTION.md). Implementation and review are tracked in [PR #2](https://github.com/MSilb7/tempo-mpp-dashboard/pull/2); PR #1 is the preceding baseline. No new live acquisition or cloud deployment was performed.
+Durable bounded acquisition now registers fixed windows in SQLite, checkpoints discovery and verified receipt batches, and imports them through SQLMesh. It resumes after interruption and supports overlapping jobs or explicit observation-key rescans without duplicating canonical payments. Requested/empty/pending windows remain visible in the checkpoint ledger; imported discovery provenance travels into publications. See [ingestion and recovery](INGESTION.md). Implementation and review are tracked in [PR #2](https://github.com/MSilb7/tempo-mpp-dashboard/pull/2); PR #1 is the preceding baseline. That checkpoint implementation did not perform live acquisition or cloud deployment; subsequent bounded live checks are recorded below.
 
 ## Implemented
 
@@ -37,7 +37,7 @@ User selected SQLMesh with DuckDB, prioritizing frequent historical label backfi
 
 ## Next steps
 
-1. Reconcile provider completeness and measure bounded live throughput using the implemented checkpoints before claiming range coverage. Add adaptive dense-window acquisition and distributed checkpoint persistence as scale requires.
+1. Integrate reviewed tool/role, valuation and account-event inputs plus the reviewed funding interface; build the synthetic milestone/cohort acceptance cases in ADOPTION_CONTRACT.md. Reconcile provider completeness before claiming range coverage. Add adaptive dense-window acquisition and distributed checkpoint persistence as scale requires.
 2. Extend the connected analytics layer beyond checked DECIMAL(38) limits as needed, and optimize conservative full-span snapshot restatements. Extend narrow category labels to temporal attributes/relationships, explicit supersession/retractions and conflict resolution; retain the tested source-change restatement workflow.
 3. Build/test the metric contract with synthetic multi-period histories before exposing charts. Resolve initial history, freshness, valuation and spend-tier policies; no invented budget.
 4. Measure sample throughput/storage before broad backfill or Cloudflare provisioning. Evaluate cryo only with throttled bounded compatibility checks; hosted SQL currently returned 402.
@@ -72,3 +72,7 @@ Added a deterministic offline end-to-end acceptance eval through real discovery/
 A bounded free REST/RPC run around a user-supplied finalized transaction now passes discovery, receipt parsing, checkpoints, SQLMesh and local publication. Separately selected related provider receipts were verified and imported with explicit operator-reported linkage. Exact reruns and overlapping-range imports preserve metrics. Private receipts, expectations and a replay report remain in ignored `.local/known-job/`; none are publishable fixtures. A synthetic funding/provider-leg regression preserves the accounting lesson without acquired identifiers or values. No cloud deployment or paid job was run.
 
 [PR #5](https://github.com/MSilb7/tempo-mpp-dashboard/pull/5) records review, final CI and merge status for the synthetic funding/provider regression. Private evidence remains outside Git.
+
+## Confidence and adoption work — 2026-11-30
+
+Current objective: [decoding confidence gate](DECODING_CONFIDENCE.md) before further acquisition scale. The bounded free run and independent decoder/model reviews are complete; live evidence remains ignored and private. The 2,563-block request hit its discovery budget and remains pending, not covered; a separate 161-block selection completed. Provider completeness remains unproven. [Adoption contract](ADOPTION_CONTRACT.md) now specifies USD/count/address measures, economic roles, weekly growth/signup cohorts, flexible milestones and trial/retained/paid paths. Funding decoding remains a separate workstream; planned FIFO consumes an explicit versioned interface. These adoption models are not implemented in the current category marts.
