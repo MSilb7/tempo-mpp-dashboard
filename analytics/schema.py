@@ -21,3 +21,6 @@ def create_raw(db):
           status VARCHAR NOT NULL CHECK(status IN ('pending','applied')), publication_id VARCHAR);
         CREATE TABLE raw.calendar (event_date DATE PRIMARY KEY);
     """)
+
+    from analytics.attribution import ensure_schema
+    ensure_schema(db)

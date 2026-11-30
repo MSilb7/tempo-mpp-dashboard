@@ -99,9 +99,13 @@ For repeated or larger bounded acquisitions, use [durable checkpoints](INGESTION
 | Acquisition / bounded candidate discovery | `lib/ingest.mjs`, `lib/discover.mjs`, `scripts/` |
 | Snapshot verification, deduplication, provenance | `analytics/snapshots.py`, `scripts/validate-snapshot.mjs` |
 | Label validation, pending work, publication | `analytics/workflow.py` |
+| Token registry / wallet discovery | `analytics/tokens.py`, `scripts/discover-wallet.mjs`, [coverage](TOKEN_COVERAGE.md) |
+| Wallet funding / outflow research | `analytics/funding.py`, [funding contract](WALLET_FUNDING.md) |
 | SQL metrics | `analytics/models/`, [metric contract](METRICS.md) |
 | Schema and SQLMesh configuration | `analytics/schema.py`, `analytics/config.py` |
 | Product intent / framework decision | [PRD](PRD.md), [modeling decision](MODELING_DECISION.md) |
 | Current scope, next actions, validation history | [STATUS](STATUS.md), [EVIDENCE](EVIDENCE.md) |
 
 Keep current status, design and evidence updated with substantive changes. Never promote an operator assertion or model inference into a chain fact. An address is not a person; a client fingerprint is not proof of the initiating interface.
+
+For role/tool correction, shared wallet funding and conservative FIFO, follow the [offline spend walkthrough](SPEND_ATTRIBUTION.md).

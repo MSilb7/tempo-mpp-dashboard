@@ -11,6 +11,7 @@ COPY analytics/ /app/analytics/
 COPY lib/ /app/lib/
 COPY scripts/ /app/scripts/
 COPY test/ /app/test/
+COPY data/token-registry.json data/mach-purchase-rule.json /app/data/
 RUN useradd --create-home --uid 10001 runner && mkdir -p /data /app/.local \
     && chown runner:runner /data /app/.local
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \

@@ -1,0 +1,45 @@
+{
+  "policy_id": "demo-wallet-policy",
+  "recorded_at": "2026-01-01T00:00:00Z",
+  "supersedes_id": null,
+  "synthetic": true,
+  "assertions": {
+    "schemaVersion": 1,
+    "wallets": [
+      {
+        "id": "demo-payer",
+        "chainId": "4217",
+        "address": "0x1111111111111111111111111111111111111111",
+        "validFrom": "2023-11-14",
+        "validTo": null,
+        "recordedAt": "2026-01-01T00:00:00Z",
+        "evidenceLevel": "operator-reported",
+        "source": "Invented fixture membership only"
+      }
+    ],
+    "labels": []
+  },
+  "registry": {
+    "schemaVersion": 1,
+    "reviewedAt": "2026-01-01",
+    "tokens": [
+      {
+        "chainId": "4217",
+        "address": "0x20c0000000000000000000000000000000000001",
+        "symbol": "SYNTHETIC",
+        "decimals": 6,
+        "assetType": "other",
+        "status": "approved",
+        "scopes": [
+          "wallet-funding"
+        ],
+        "reviewedAt": "2026-01-01",
+        "sources": [
+          "Invented fixture token only"
+        ]
+      }
+    ]
+  },
+  "mint_rule": null,
+  "openings": []
+}

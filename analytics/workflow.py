@@ -41,6 +41,8 @@ def locked(home):
 def mesh(home):
     start = "2026-01-01"
     with connect(home) as db:
+        from analytics.attribution import ensure_schema
+        ensure_schema(db)
         start = db.execute("SELECT min(event_date) FROM raw.calendar").fetchone()[0].isoformat()
         if not is_snapshot_store(db):
             # Additive compatibility for synthetic warehouses from the first pilot.
@@ -108,6 +110,11 @@ def publish(home):
         if is_snapshot_store(db):
             from analytics.snapshots import publication_metadata
             payload.update(publication_metadata(db))
+            from analytics.attribution_audit import audit_attribution, attribution_publication
+            audit_attribution(db, rows)
+            payload['spend'] = attribution_publication(db, rows)
+            from analytics.funding_workflow import audit_and_publish
+            payload['wallet_funding'] = audit_and_publish(home, db, rows)
     content = json.dumps(payload, default=encoded, sort_keys=True, indent=2) + "\n"
     digest = hashlib.sha256(content.encode()).hexdigest()
     folder = home / "publications"

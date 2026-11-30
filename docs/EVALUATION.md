@@ -38,3 +38,7 @@ Existing focused tests remain necessary: they cover mixed non-MPP populations, e
 ## Evidence-to-fact regression
 
 Snapshot integration tests intentionally corrupt a typed amount and run a real SQLMesh restatement. Although downstream totals then agree with the corrupted source table, publication must reject the mismatch against retained canonical movement evidence and preserve the previous artifact. Repair and retry must succeed. Additional mutations cover missing/extra facts, identity/interface/source mode and inclusion/exclusion decisions. This complements the end-to-end eval; it does not reauthenticate saved RPC evidence. See [decoding confidence](DECODING_CONFIDENCE.md) for the live acceptance boundary.
+
+## Attribution extension
+
+The offline eval additionally checks funding/provider separation, tool and address counts, exact assertion replay and tool retraction. A corrupted spend-role negative control must fail. FIFO integration tests use fixed expected mixed-origin amounts through real SQLMesh publication and exercise policy correction/recovery and corruption rejection. These are serving-JSON tests, not rendered-dashboard verification.

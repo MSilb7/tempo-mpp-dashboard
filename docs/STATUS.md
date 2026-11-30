@@ -1,6 +1,10 @@
 # Current state
 
-2026-11-30: the bounded live confidence pass completed locally: 161 blocks selected, 27 verified transactions, 48 canonical movements and 18 eligible MPP payment legs. Exact replay and a fresh eight-block overlap preserve metrics. A reviewer-found conversion-audit gap is fixed, with synthetic negative tests and independent acceptance review. See [decoding confidence](DECODING_CONFIDENCE.md), [evidence](EVIDENCE.md) and the planned [Mercator adoption contract](ADOPTION_CONTRACT.md). The audit/adoption review includes independent per-field negative controls and a maintained [objectives index](OBJECTIVES.md). Remote CI/container acceptance is tracked by the review PR; no deployment occurred. Live evidence stays private in ignored `.local/confidence/` in the active worktree. The dashboard remains synthetic.
+2026-11-30: the combined wallet-funding, role/tool SQLMesh attribution and durable FIFO work has passed local review and offline validation: 61 Python tests, 23 Node tests and 18 system eval checks. Review fixed self-transfer lot reordering and rejects complete-history assumptions across wallet-membership gaps. Review and remote/container acceptance are tracked in [PR #7](https://github.com/MSilb7/tempo-mpp-dashboard/pull/7); its final-head CI checks are the authoritative remote validation record. See [spend runbook](SPEND_ATTRIBUTION.md), [plan](SPEND_IMPLEMENTATION_PLAN.md) and [evidence](EVIDENCE.md). Live evidence stays private. The browser remains synthetic: rendered reported-versus-inferred paid-spend separation still requires implementation and verification with mixed-origin fixtures. USD valuation, supported refund/conversion adapters and account adoption remain pending.
+
+## Integrated spend and funding work — 2026-11-30
+
+Wallet checkpoint `cd04aea` was cherry-picked as `309ac6c` on `codex/spend-attribution`, excluding the unrelated seeded-experiment parent. Local implementation now combines movement-level role/tool assertions, historical correction/retraction and SQLMesh marts with versioned wallet-funding policies and conservative FIFO allocations. [Runbook](SPEND_ATTRIBUTION.md) and [implementation plan](SPEND_IMPLEMENTATION_PLAN.md) own behavior and remaining work. User/operator reports and inferred funding remain distinct. No live-history completeness was assumed; USD valuation, verified refund/conversion adapters, account cohorts and dashboard integration remain pending. Local review is complete; [PR #7](https://github.com/MSilb7/tempo-mpp-dashboard/pull/7) tracks merge and remote CI acceptance.
 
 ## Selected v1 backend — 2026-11-20
 
@@ -21,7 +25,7 @@ Durable bounded acquisition now registers fixed windows in SQLite, checkpoints d
 - Bounded read-only receipt ingestion: at most 100 transaction hashes and 20 native TIP-20 tokens, expected-chain/finality checks, block membership/hash checks, final canonical-hash rechecks, bounded retries/timeouts/response sizes.
 - MPP v1 decoding with absent, non-MPP, malformed and future-version outcomes.
 - Adjacent matching Transfer/TransferWithMemo events merge with both source indexes retained. Repeated equal payments remain distinct; unpaired memo events abort accounting.
-- Per-token integer totals; mint/burn excluded from gross transfer volume. All payment roles unknown, customer/provider spending null. Operator assertions and model inferences remain separate empty collections.
+- Per-token integer totals; mint/burn excluded from gross transfer volume. Receipt normalization leaves payment roles unknown. Sourced role/tool assertions and funding allocations are now separate analytics layers, never promoted into chain facts.
 - Anonymous REST discovery over fixed block bounds with cursor/page limits, token filtering and fail-stop on payment/auth/quota errors. Four new tests bring the suite to 17.
 - [Data platform plan](DATA_PLATFORM.md) recommends Tempo REST/RPC, local-to-R2 evidence/Parquet storage, user-selected SQLMesh + DuckDB modeling and compact dashboard serving. Includes temporal extensible attribute/relationship design; not a deployed warehouse.
 - [Metric contract](METRICS.md) specifies identity, thresholds, valuation, rolling versus calendar cadence, growth accounting, censored history and segmentation. The first daily/rolling category models are implemented; broader analytical metrics remain to be built.
@@ -78,3 +82,14 @@ A bounded free REST/RPC run around a user-supplied finalized transaction now pas
 Current objective: [decoding confidence gate](DECODING_CONFIDENCE.md) before further acquisition scale. The bounded free run and independent decoder/model reviews are complete; live evidence remains ignored and private. The 2,563-block request hit its discovery budget and remains pending, not covered; a separate 161-block selection completed. Provider completeness remains unproven. [Adoption contract](ADOPTION_CONTRACT.md) now specifies USD/count/address measures, economic roles, weekly growth/signup cohorts, flexible milestones and trial/retained/paid paths. Funding decoding remains a separate workstream; planned FIFO consumes an explicit versioned interface. These adoption models are not implemented in the current category marts.
 
 [PR #6](https://github.com/MSilb7/tempo-mpp-dashboard/pull/6) records the audit/adoption review, final CI (including the network-disabled container eval) and merge status.
+
+## Wallet funding addition
+
+A local [wallet funding report](WALLET_FUNDING.md) analyzes verified all-movement snapshots with temporal wallet membership and separately sourced purposes. The [provisional paid-MACH classifier](MACH_CLASSIFICATION.md) was checked against 202 mints: ten matches across nine wallets, including two reported purchases; one confirmed claim and one operator-confirmed refund do not match. All four labels are from one wallet. Classification is opt-in, low-confidence and time-bounded; nonmatches remain unknown. Live evidence and customer associations remain ignored locally. [Handoff](WALLET_FUNDING_HANDOFF.md) defines interfaces and the boundary with the SQLMesh attribution workstream.
+
+## USDC.e and token coverage
+
+[Expanded token coverage](TOKEN_COVERAGE.md) adds USDC.e, MACH, pathUSD, OUSD and USDT0 under an exact-address registry, with a trusted-source refresh and 41 additional official-list assets queued for review. Five USDC.e memo matches revealed two credit-funded customer candidates behind a shared settlement payer. Four verified wallet-history batches yielded 400 selected wallet movements; all four discovery directions were capped, with resumable cursors saved locally. No exhaustive coverage, confirmed withdrawal count, new deployed monitor or automatic token approval is claimed.
+
+
+Wallet-funding checkpoint `cd04aea` is integrated locally, excluding its seeded-experiment parent. See [handoff](WALLET_FUNDING_HANDOFF.md). Combined-main validation and SQLMesh attribution integration follow in this worktree.

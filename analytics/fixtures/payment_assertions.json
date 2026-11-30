@@ -1,0 +1,38 @@
+[
+  {
+    "assertion_id": "demo-funding",
+    "transfer_id": "4217:0x0000000000000000000000000000000000000000000000000000000000000001:0",
+    "attribute": "role",
+    "value": "funding",
+    "recorded_at": "2026-01-01T00:00:00Z",
+    "evidence_level": "operator-reported",
+    "confidence": "reported",
+    "source": "Invented roles for offline demonstration only",
+    "supersedes_id": null,
+    "synthetic": true
+  },
+  {
+    "assertion_id": "demo-provider",
+    "transfer_id": "4217:0x0000000000000000000000000000000000000000000000000000000000000001:2",
+    "attribute": "role",
+    "value": "provider_settlement",
+    "recorded_at": "2026-01-01T00:00:00Z",
+    "evidence_level": "operator-reported",
+    "confidence": "reported",
+    "source": "Invented roles for offline demonstration only",
+    "supersedes_id": null,
+    "synthetic": true
+  },
+  {
+    "assertion_id": "demo-tool",
+    "transfer_id": "4217:0x0000000000000000000000000000000000000000000000000000000000000001:2",
+    "attribute": "tool",
+    "value": "synthetic_search",
+    "recorded_at": "2026-01-01T00:00:00Z",
+    "evidence_level": "operator-reported",
+    "confidence": "reported",
+    "source": "Invented roles for offline demonstration only",
+    "supersedes_id": null,
+    "synthetic": true
+  }
+]

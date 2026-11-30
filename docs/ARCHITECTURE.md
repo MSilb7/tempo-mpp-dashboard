@@ -112,3 +112,24 @@ flowchart LR
 ```
 
 Dotted remote paths require acceptance before deployment. A home binding prevents accidentally switching targets; it is not a cloud lock. Local files, acquisition checkpoints and publication artifacts still need durable storage. No remote or paid execution is enabled by default.
+
+## Integrated local spend and funding
+
+```mermaid
+flowchart LR
+    Snap[Verified snapshots] --> Raw[Canonical movements and MPP facts]
+    Role[Versioned role and tool assertions] --> PF[SQLMesh payment facts]
+    Raw --> PF
+    PF --> Daily[SQLMesh daily spend]
+    Policy[Versioned wallet policy and token registry] --> Flow[Shared wallet-flow report]
+    Snap --> Flow
+    Flow --> FIFO[Per-wallet token FIFO with explicit history assumptions]
+    FIFO --> Alloc[Typed allocations]
+    Alloc --> Joined[SQLMesh allocated spend]
+    PF --> Joined
+    Daily --> Audit[Independent audits and source replay]
+    Joined --> Audit
+    Audit --> Pub[Private validated JSON]
+```
+
+All source changes pass through durable pending/retry state before replacing the publication. Reported and inferred funding are separate dimensions; FIFO itself is model-inferred. No arrow to the synthetic browser or public deployment is implied. See [runbook and limitations](SPEND_ATTRIBUTION.md).

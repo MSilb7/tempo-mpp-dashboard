@@ -89,3 +89,21 @@ A user-supplied funding transaction can be checked alongside operator-reported p
 ## Adoption model extensions
 
 [ADOPTION_CONTRACT.md](ADOPTION_CONTRACT.md) defines planned account-event/identity, execution/payment link, role/tool, valuation, funding-lot/allocation, milestone, account-week and cohort models. Current category marts do not implement them. Preserve full event timestamp/ordering and recipient from retained evidence for future facts; keep fund provenance implementation coordinated with its owning thread. New models require independent synthetic oracles and complete-denominator gates.
+
+## Wallet flow research report
+
+`analytics.funding` replays verified snapshots and derives wallet-relative flows from all canonical movements, including mints and non-MPP transfers. Sourced, date-bounded wallet assertions and movement-specific purpose/counterparty/payment-method assertions are distinct from chain facts. Overlaps deduplicate; conflicts fail; amounts remain exact per token. Daily groups preserve assertion evidence levels. Reports include source/label digests and incomplete-coverage flags. This is a local full recomputation with exclusive output creation, not part of SQLMesh or public serving. See [contract and next steps](WALLET_FUNDING.md).
+
+`analytics.mint_patterns` adds offline mint-origin/memo profiling over the same replay-validated snapshots. It preserves top-level transaction sender separately from zero-address mint origin, surfaces conflicting reported purpose anchors within sender/shape groups and exposes unconfirmed mint-recipient and optional MPP-payer relationships. No classifier feeds funding assertions automatically. [Mint-pattern research](MACH_PATTERNS.md) owns sampling limits and evidence required for rule promotion.
+
+## Multi-token wallet coverage
+
+The funding CLI now defaults to the reviewed chain/address registry in `data/token-registry.json`; metadata and registry digest accompany per-token reports. `analytics.tokens` compares official-list identities and refreshes the official list plus Mercator support docs without automatic approval. `analytics.wallet_cohort` separates same-transaction credit-funded customer candidates from settlement payers. `lib/wallet-discovery.mjs` and its CLI add bounded inbound/outbound scans, unknown-token exclusion and pinned-window cursor continuation. These local research paths are not yet SQLMesh/publication or durable coordinator integrations. [Token coverage and acceptance gates](TOKEN_COVERAGE.md) own the source policy, sample findings and remaining history gaps.
+
+## Provisional mint-purpose rule
+
+`analytics.mint_classification` evaluates an exact-chain/token/sender, direct-receipt, memo-layout/time-bounded rule with independent reported anchors. Rule v1 is low-confidence and valid only within its reviewed event-time interval. `analytics.funding --mint-rule` may emit model-inferred paid-top-up labels for unlabeled approved-token inbound mints; explicit assertions win, conflicts remain visible, and daily groups retain `purposeConfidence`. Nonmatches remain unknown. The rule never identifies payment method or assigns customer/provider economic roles. [Classifier contract](MACH_CLASSIFICATION.md) and [handoff](WALLET_FUNDING_HANDOFF.md) describe the reusable interfaces and downstream ownership.
+
+## Durable spend/funding integration
+
+[Spend attribution](SPEND_ATTRIBUTION.md) extends snapshot warehouses with additive payment context, append-only role/tool assertions and supersession, versioned whole-wallet policies, derived FIFO allocations and three FULL SQLMesh models. Raw receipt facts remain unchanged. Source changes queue bounded-history rebuilds; independent correspondence/conservation audits and saved-source replay gate atomic publication. User reports are a separate evidence basis in both research and durable interfaces. The existing token registry and classifier are reused; no automatic promotion, refresh, USD conversion or FIFO history-completeness inference occurs.

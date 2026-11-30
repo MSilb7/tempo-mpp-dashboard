@@ -11,6 +11,7 @@ from unittest.mock import patch
 from analytics.ingestion import start
 from analytics.workflow import connect, ingest_label, resume
 from analytics.snapshots import ROOT
+from analytics.attribution import ingest_assertions
 
 CONFIG = dict(chainId='4217', fromBlock=10, toBlock=10,
               tokens=['0x20c0'+'0'*35+'1'], windowBlocks=1, batchSize=1)
@@ -101,6 +102,32 @@ def run():
             check('golden_historical_relabel', sum(int(r['amount_atomic']) for r in labeled['daily'] if r['category']=='web_search')==18014398509481986)
             with connect(warehouse) as db:
                 check('raw_facts_unchanged', db.execute('SELECT * FROM raw.transfers ORDER BY transfer_id').fetchall()==facts)
+            stage = 'economic_attribution'
+            movements = output()['spend']['payments']
+            assertions = []
+            for index, role in enumerate(('funding','provider_settlement')):
+                assertions.append(dict(assertion_id=f'eval-role-{index}',
+                    transfer_id=movements[index]['transfer_id'], attribute='role', value=role,
+                    recorded_at='2026-01-01T00:00:00Z', evidence_level='operator-reported',
+                    confidence='reported', source='synthetic independent role oracle',
+                    supersedes_id=None, synthetic=True))
+            assertions.append(dict(assertions[1], assertion_id='eval-tool', attribute='tool', value='synthetic_search'))
+            ingest_assertions(warehouse, assertions)
+            spending = output()['spend']
+            check('funding_and_provider_are_separate',
+                  {r['role']:int(r['amount_atomic']) for r in spending['daily']} ==
+                  {'funding':9007199254740993, 'provider_settlement':9007199254740993})
+            provider = next(r for r in spending['daily'] if r['role']=='provider_settlement')
+            check('tool_and_address_counts', provider['tool']=='synthetic_search' and
+                  (provider['payment_count'],provider['transaction_count'],provider['payer_count'],provider['recipient_count'])==(1,1,1,1))
+            before_attribution = (warehouse/'latest.json').read_bytes()
+            ingest_assertions(warehouse, assertions)
+            check('attribution_replay_stable', (warehouse/'latest.json').read_bytes()==before_attribution)
+            ingest_assertions(warehouse, [dict(assertions[-1], assertion_id='eval-tool-retraction',
+                value=None, supersedes_id='eval-tool')])
+            check('tool_retraction_preserves_role_and_volume',
+                  all(r['tool']=='unknown' for r in output()['spend']['daily']) and
+                  sum(int(r['amount_atomic']) for r in output()['spend']['daily'])==18014398509481986)
             stage = 'gated_source_rejection'
             prior = (warehouse/'latest.json').read_bytes()
             source.reject_discovery = True

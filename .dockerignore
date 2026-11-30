@@ -10,6 +10,9 @@
 !scripts/**
 !test/
 !test/**
+!data/
+!data/token-registry.json
+!data/mach-purchase-rule.json
 **/__pycache__/**
 **/.cache/**
 **/logs/**

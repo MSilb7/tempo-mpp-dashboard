@@ -7,7 +7,7 @@ Make MPP payment flows understandable while exposing the limits of public eviden
 ## Confirmed decisions
 
 - Public repository named tempo-mpp-dashboard.
-- Evidence levels: chain-verified, operator-reported, model-inferred.
+- Evidence levels: chain-verified facts; operator-reported, user-reported and model-inferred assertions. User reports must not be relabeled as operator reports.
 - Public-chain analytics and published-workflow analytics must remain distinguishable.
 - Prioritize ingestion, data modeling and storage before dashboard UX (2026-11-18).
 - Primary v1 population: MPP-tagged transfers; broader Tempo activity is a separately labeled comparison.
@@ -86,3 +86,17 @@ Use a user-known workflow as a private acceptance case for ingestion and decodin
 ## Mercator adoption priorities — 2026-11-30
 
 User confirmed spend in USD, payment/transaction/address counts; tool-level spending; free-claim versus paid-top-up funding; weekly acquisition, retention and resurrection; signup cohorts; flexible account milestones and trial/retained/paid conversion paths. The $1-spent milestone is optional, never a prerequisite for paying status. Mercator is the initial case; broader agentic-payment protocol comparison is a later goal. [Adoption contract](ADOPTION_CONTRACT.md) owns definitions, missing data and acceptance. Funding decoding is a separate workstream; FIFO is a versioned inference, not a chain fact.
+
+## Wallet funding and demand — 2026-11-30
+
+User requested inbound funding split into paid top-ups versus free claimed credits, source/provider/payment-method segmentation where evidenced, and outbound destination monitoring. Include refunds and unknown classifications so paid demand is never inferred by subtraction. Identify Mercator-associated wallets with sourced membership evidence; addresses are not people and MACH ownership alone is insufficient. Purchases may mint credit rather than transfer stablecoins. [Wallet funding contract](WALLET_FUNDING.md) defines the implemented bounded research report and remaining registry, acquisition, cohort and serving work.
+
+Follow-up scope (2026-11-30): compare mint transaction senders and memos to distinguish purchased MACH, claimed credits and refunds; investigate Mercator wallet membership independently. Patterns need independently labeled examples and negative controls before becoming funding classifiers. Initial bounded findings and remaining evidence needs are in [MACH_PATTERNS.md](MACH_PATTERNS.md).
+
+User-confirmed expansion (2026-11-30): include USDC.e and other applicable assets, segment by token, use payment memos to discover wallet candidates, and compare inbound funding/outflows alongside MACH. Detect future supported assets through sourced review; unsolicited/spoofed token deposits must not enter funding metrics. [Token coverage contract](TOKEN_COVERAGE.md) separates supported payments, other recognized funding assets, unreviewed tokens and incomplete history.
+
+User clarification (2026-11-30): paid versus free funding is the required distinction; payment method is optional and must not be inferred without evidence. Test the sender/memo hypothesis against more wallets and independently reported claims/refunds, then expose a clearly confidence-qualified classification. The implemented [provisional rule](MACH_CLASSIFICATION.md) is opt-in, low-confidence and separate from confirmed paid totals.
+
+## Integrated spend and funding slice
+
+The [implemented local workflow](SPEND_ATTRIBUTION.md) connects role/tool assertions, SQLMesh publication and wallet funding/FIFO without merging customer charges with provider settlement. FIFO is inferred accounting; user-reported, operator-reported and model-inferred funding must remain distinct through serving. Unknown origins remain unknown when opening/history is incomplete. Valuation, supported refund/conversion linkage and adoption/dashboard work remain pending.
