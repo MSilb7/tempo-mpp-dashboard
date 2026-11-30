@@ -2,7 +2,7 @@
 
 This project turns selected Tempo payment receipts into evidence-aware MPP metrics. Today it runs locally: Node acquires and verifies receipts, DuckDB stores facts and assertions, SQLMesh builds metrics, and a Python workflow publishes audited JSON. The browser is a separate synthetic prototype.
 
-Read this guide, then [system diagrams](ARCHITECTURE.md) and [current state](STATUS.md). No Cloudflare account, wallet, API key or paid service is needed for the walkthrough.
+Read this guide, then [system diagrams](ARCHITECTURE.md) and [current state](STATUS.md). Modelers and dashboard builders should start with [objectives and delivery gates](OBJECTIVES.md), then read the [adoption contract](ADOPTION_CONTRACT.md) and [decoding confidence gates](DECODING_CONFIDENCE.md). No Cloudflare account, wallet, API key or paid service is needed for the walkthrough.
 
 ## 1. Prepare a checkout
 

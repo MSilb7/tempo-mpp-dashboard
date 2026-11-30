@@ -2,7 +2,7 @@
 
 ## Goal
 
-Make MPP payment flows understandable while exposing the limits of public evidence about underlying use cases.
+Make MPP payment flows understandable while exposing the limits of public evidence about underlying use cases. [Objectives and delivery gates](OBJECTIVES.md) prioritize the Mercator adoption work and its acceptance criteria.
 
 ## Confirmed decisions
 
@@ -82,3 +82,7 @@ User requested end-to-end evaluation to support ongoing improvement. The first i
 ## Known workflow validation
 
 Use a user-known workflow as a private acceptance case for ingestion and decoding, retaining independent evidence levels for chain payments and operator-reported tool execution. Validate the funding leg and downstream provider legs separately. Do not equate summed payment legs with successful tool calls or customer spending. Public regression fixtures must remain synthetic.
+
+## Mercator adoption priorities — 2026-11-30
+
+User confirmed spend in USD, payment/transaction/address counts; tool-level spending; free-claim versus paid-top-up funding; weekly acquisition, retention and resurrection; signup cohorts; flexible account milestones and trial/retained/paid conversion paths. The $1-spent milestone is optional, never a prerequisite for paying status. Mercator is the initial case; broader agentic-payment protocol comparison is a later goal. [Adoption contract](ADOPTION_CONTRACT.md) owns definitions, missing data and acceptance. Funding decoding is a separate workstream; FIFO is a versioned inference, not a chain fact.

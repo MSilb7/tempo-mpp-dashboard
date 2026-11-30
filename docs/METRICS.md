@@ -106,3 +106,7 @@ Verified receipt imports are still selected samples: their daily and rolling res
 ## Attribution coverage interpretation
 
 Report client-fingerprint presence, resolved client identity/role and known originating interface as separate coverage measures, each with the eligible-payment denominator and separately per-token volume. A populated or hash-matched client field must not count as a known interface. The November 18 side-chat convenience sample had 5/14 populated clients but 0/14 established interfaces; see [evidence and sampling limitations](EVIDENCE.md#client-fingerprint-convenience-sample-handoff--2026-11-18). These are selected-payment counts, not ecosystem prevalence or volume shares. The current implementation still treats all interfaces as unknown.
+
+## Mercator adoption refinement
+
+For confirmed Mercator-specific weekly adoption, signup-cohort, funding-allocation and flexible milestone requirements, use [ADOPTION_CONTRACT.md](ADOPTION_CONTRACT.md). This refines the generic first-observed cohorts above: authoritative signup cohorts require a full account roster and must not be replaced with first-seen wallet activity. Metrics requiring missing evidence remain unavailable.

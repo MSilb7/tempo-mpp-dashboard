@@ -20,7 +20,7 @@ flowchart TD
     LABEL --> RAW
     RAW --> MESH[SQLMesh model graph]
     QUEUE --> MESH
-    MESH --> AUDIT[Identity and per-token conservation audits]
+    MESH --> AUDIT[Evidence-to-fact, identity and metric audits]
     AUDIT --> PUB[Immutable publication and atomic latest.json]
     DEMO[data/demo.json synthetic fixture] --> UI[Static browser prototype]
 ```
