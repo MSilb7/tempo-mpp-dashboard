@@ -76,3 +76,5 @@ A bounded free REST/RPC run around a user-supplied finalized transaction now pas
 ## Confidence and adoption work — 2026-11-30
 
 Current objective: [decoding confidence gate](DECODING_CONFIDENCE.md) before further acquisition scale. The bounded free run and independent decoder/model reviews are complete; live evidence remains ignored and private. The 2,563-block request hit its discovery budget and remains pending, not covered; a separate 161-block selection completed. Provider completeness remains unproven. [Adoption contract](ADOPTION_CONTRACT.md) now specifies USD/count/address measures, economic roles, weekly growth/signup cohorts, flexible milestones and trial/retained/paid paths. Funding decoding remains a separate workstream; planned FIFO consumes an explicit versioned interface. These adoption models are not implemented in the current category marts.
+
+[PR #6](https://github.com/MSilb7/tempo-mpp-dashboard/pull/6) records the audit/adoption review, final CI (including the network-disabled container eval) and merge status.
