@@ -2,6 +2,10 @@
 
 2026-11-30: the bounded live confidence pass completed locally: 161 blocks selected, 27 verified transactions, 48 canonical movements and 18 eligible MPP payment legs. Exact replay and a fresh eight-block overlap preserve metrics. A reviewer-found conversion-audit gap is fixed, with synthetic negative tests and independent acceptance review. See [decoding confidence](DECODING_CONFIDENCE.md), [evidence](EVIDENCE.md) and the planned [Mercator adoption contract](ADOPTION_CONTRACT.md). The audit/adoption review includes independent per-field negative controls and a maintained [objectives index](OBJECTIVES.md). Remote CI/container acceptance is tracked by the review PR; no deployment occurred. Live evidence stays private in ignored `.local/confidence/` in the active worktree. The dashboard remains synthetic.
 
+## Next implementation coordination
+
+The [spend implementation plan](SPEND_IMPLEMENTATION_PLAN.md) is written. Role/tool SQLMesh implementation has not started: the active wallet-funding workstream is developing overlapping token metadata, wallet assertions and classification interfaces in a separate checkout. Integrate its reviewed checkpoint before editing shared interfaces or building competing machinery. The first spend slice then implements movement-level role/tool assertions, audited marts and historical correction/retry tests; valuation and funding allocation follow their explicit dependencies.
+
 ## Selected v1 backend — 2026-11-20
 
 MotherDuck Lite is selected, retaining SQLMesh/DuckDB SQL and local DuckDB development. The connection adapter, portable container definition and opt-in synthetic benchmark harness are implemented; see [runner setup and limitations](RUNNER.md). Remote configuration/guards are tested offline, but actual MotherDuck/PostgreSQL compatibility remains unverified; container build and network-disabled smoke passed CI. No provisioning or remote benchmark occurred. Managed PostgreSQL state remains an optional configuration with no provider selected.
