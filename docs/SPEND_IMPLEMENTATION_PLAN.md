@@ -1,16 +1,16 @@
 # Trustworthy spend breakdown: implementation plan
 
-Status, 2026-11-30: planning complete; implementation awaits coordination with the active wallet-funding workstream. No attribution implementation has started in this checkout. This plan implements [objective 2](OBJECTIVES.md), then integrates objective 3; [ADOPTION_CONTRACT.md](ADOPTION_CONTRACT.md) owns metric definitions.
+Status, 2026-11-30: wallet checkpoint `cd04aea` integrated as `309ac6c`, excluding unrelated ancestry. Role/tool models and durable corrections are implemented locally; the follow-up FIFO requirement is integrated through the shared funding policy and SQLMesh publication. See [runbook](SPEND_ATTRIBUTION.md). Valuation, refund/conversion adapters and account adoption remain pending. This plan implements [objective 2](OBJECTIVES.md), then integrates objective 3; [ADOPTION_CONTRACT.md](ADOPTION_CONTRACT.md) owns metric definitions.
 
 ## Intended outcome
 
 Reconcile the private known workflow's funding and provider-payment legs without treating their sum as customer spending. Produce an audited breakdown by economic role and sourced tool identity, exposing exact token amounts, distinct transactions, payment-leg counts and distinct payer/recipient addresses. Preserve unknowns and evidence levels. USD values require verified token metadata and an explicit sourced valuation basis.
 
-## Coordination checkpoint before shared implementation
+## Coordination checkpoint — completed
 
-The active wallet-funding workstream already has local work on wallet membership, funding-purpose assertions, token metadata, mint-pattern research and bounded wallet discovery. Its research reports are separate from SQLMesh publications. Do not copy its changing files or implement a competing registry/classifier.
+The wallet-funding workstream completed wallet membership, funding-purpose assertions, token metadata, mint-pattern research and bounded wallet discovery, then stopped at its clean checkpoint. Its research interfaces are reused by the integrated SQLMesh publication path; no competing registry or classifier was introduced.
 
-Ask that workstream to finish its current bounded task and provide a clean reviewed commit or PR, touched-file inventory, validation results, interface documentation and unresolved questions. Keep acquired evidence in ignored local storage. Identify any unrelated commits before integration. Review and integrate that checkpoint through Git, then reconcile the shared contracts below. A chat transcript is not a substitute for the repository handoff.
+The source handoff is [WALLET_FUNDING_HANDOFF.md](WALLET_FUNDING_HANDOFF.md), commit `cd04aea`, integrated as `309ac6c`. Documentation conflicts preserved current-main audit/adoption work. The seeded-experiment parent was excluded. Private evidence remains ignored; the original checkout was not edited. This branch now owns the combined implementation.
 
 | Workstream | Ownership |
 | --- | --- |
@@ -18,7 +18,7 @@ Ask that workstream to finish its current bounded task and provide a clean revie
 | Spend attribution (this plan) | SQLMesh economic-role/tool facts and marts, durable assertion/backfill workflow, publication audits, synthetic regression/eval and private known-case acceptance |
 | Joint integration | Canonical movement keys, assertion evidence/versioning, economic-role vocabulary, token-registry interface and corrections/retractions |
 
-Observed interface candidates include canonical `chain:transaction:log` identity and sourced movement-level purpose labels. These are provisional until the funding checkpoint is reviewed. Its `service_payment` purpose alone must not choose customer-charge versus provider-settlement roles. Likewise, mint-pattern or wallet-membership candidates do not establish paid/free funding. No reviewed FIFO allocator has been established by this plan; inspect the checkpoint before scheduling one.
+Integrated interfaces use canonical `chain:transaction:log` identity and sourced movement-level purpose labels. Its `service_payment` purpose alone must not choose customer-charge versus provider-settlement roles. Likewise, mint-pattern or wallet-membership candidates do not establish paid/free funding. The checkpoint contained no FIFO allocator; this work adds a conservative allocator with explicit history assumptions, independently specified synthetic outcomes and publication audits.
 
 ## Delivery sequence
 
@@ -32,7 +32,7 @@ Observed interface candidates include canonical `chain:transaction:log` identity
 
 ## First implementation acceptance
 
-The first code slice after the handoff is steps 1–3: role/tool assertions, SQLMesh modeling and publication. Valuation and funding allocations are follow-on slices with explicit dependencies, not implied completed capabilities.
+Steps 1–3 and conservative FIFO integration are implemented locally. The combined follow-up preserves reported versus inferred paid origin and explicit complete-history assumptions. Unlinked refunds/conversion inflows stay unknown; supported refund-restoration/conversion adapters and valuation remain follow-on work.
 
 - Invented funding + customer/provider payment patterns remain distinct; unknowns do not become customer spending by subtraction.
 - Fixed independent expected values verify per-token amounts, payment/transaction counts and address unions; repeated equal payments remain separate and overlaps do not duplicate them.

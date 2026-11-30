@@ -103,3 +103,7 @@ The funding CLI now defaults to the reviewed chain/address registry in `data/tok
 ## Provisional mint-purpose rule
 
 `analytics.mint_classification` evaluates an exact-chain/token/sender, direct-receipt, memo-layout/time-bounded rule with independent reported anchors. Rule v1 is low-confidence and valid only within its reviewed event-time interval. `analytics.funding --mint-rule` may emit model-inferred paid-top-up labels for unlabeled approved-token inbound mints; explicit assertions win, conflicts remain visible, and daily groups retain `purposeConfidence`. Nonmatches remain unknown. The rule never identifies payment method or assigns customer/provider economic roles. [Classifier contract](MACH_CLASSIFICATION.md) and [handoff](WALLET_FUNDING_HANDOFF.md) describe the reusable interfaces and downstream ownership.
+
+## Durable spend/funding integration
+
+[Spend attribution](SPEND_ATTRIBUTION.md) extends snapshot warehouses with additive payment context, append-only role/tool assertions and supersession, versioned whole-wallet policies, derived FIFO allocations and three FULL SQLMesh models. Raw receipt facts remain unchanged. Source changes queue bounded-history rebuilds; independent correspondence/conservation audits and saved-source replay gate atomic publication. User reports are a separate evidence basis in both research and durable interfaces. The existing token registry and classifier are reused; no automatic promotion, refresh, USD conversion or FIFO history-completeness inference occurs.

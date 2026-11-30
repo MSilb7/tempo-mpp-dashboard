@@ -88,3 +88,16 @@ class FundingTests(unittest.TestCase):
         c['labels'] = [dict(label(a, 'purpose', 'paid_top_up'), evidenceLevel='model-inferred')]
         result = build_report([a], c)
         self.assertEqual(result['daily'][0]['labelEvidenceLevels'][0], 'model-inferred')
+
+    def test_user_report_is_distinct_from_operator_report(self):
+        s = snapshot(ids=[1], universe=[{'id':1,'day':1,'movement':'mint'}])
+        cfg = config()
+        a = label(s, 'purpose', 'paid_top_up'); a['evidenceLevel'] = 'user-reported'
+        cfg['labels'] = [a]
+        report = build_report([s], cfg)
+        self.assertEqual(report['daily'][0]['labelEvidenceLevels'][0], 'user-reported')
+        self.assertEqual(report['daily'][0]['purposeConfidence'], 'reported')
+
+        cfg['labels'][0].update(evidenceLevel='model-inferred', confidence='reported')
+        with self.assertRaises(ValueError):
+            build_report([s], cfg)

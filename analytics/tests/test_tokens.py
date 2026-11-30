@@ -64,3 +64,10 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(len(r['sourceErrors']), 2)
         self.assertTrue(r['supportDocument']['reviewRequired'])
         self.assertIsNone(r['missingUpstream'])
+
+    def test_bundled_defaults_are_available_in_portable_runner(self):
+        import json
+        from analytics.tokens import DEFAULT_REGISTRY
+        from analytics.mint_classification import DEFAULT_RULE, validate_rule
+        self.assertTrue(approved_tokens(json.loads(DEFAULT_REGISTRY.read_text())))
+        validate_rule(json.loads(DEFAULT_RULE.read_text()))

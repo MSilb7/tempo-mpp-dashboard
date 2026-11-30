@@ -1,6 +1,6 @@
 # Mercator adoption and payment measurement contract
 
-Confirmed direction, 2026-11-30: get Mercator right first, then support other agentic-payment protocols through shared measurement contracts. This document refines METRICS.md for implementation. **These are planned models, not claims that the existing category marts already compute them.** Weekly calendar periods are the initial adoption cadence; configurable daily/monthly analysis remains in scope.
+Confirmed direction, 2026-11-30: get Mercator right first, then support other agentic-payment protocols through shared measurement contracts. This document refines METRICS.md for implementation. **This is the complete target contract, not a claim that all metrics exist.** The [local spend/funding slice](SPEND_ATTRIBUTION.md) now implements role/tool assertions and conservative FIFO; valuation and account adoption metrics remain pending. Weekly calendar periods are the initial adoption cadence; configurable daily/monthly analysis remains in scope.
 
 ## Questions and measurement boundaries
 
@@ -20,7 +20,7 @@ Unpriced or unresolved amounts stay unknown, not zero. Show valued/unvalued coun
 
 ## Funding attribution interface — separate funding workstream
 
-Funding-source decoding is a separate workstream; its reviewed implementation and source evidence must be linked here when integrated. Until then, consume the following planned versioned credit-lot and allocation interface, without assuming it is available:
+The [wallet-funding checkpoint](WALLET_FUNDING_HANDOFF.md) is integrated through the [durable spend workflow](SPEND_ATTRIBUTION.md). Its conservative FIFO implements part of the following target contract. Opening/history assumptions are explicit; unlinked refunds and conversion inflows remain unknown. Verified restoration/conversion adapters are still pending:
 
 - `funding_lot`: chain/account/wallet/token, source event key, available timestamp and deterministic event order, exact original/remaining atomic units, source class (`free_claim`, `paid_topup`, `refund`, `internal`, `unknown`), source evidence and classification version.
 - `spend_allocation`: spend key, lot key, allocated atomic units, rule/version, evidence links, history coverage and uncertainty. Keep source facts separate from FIFO inference.

@@ -28,7 +28,7 @@ def assertions(config):
             if not isinstance(a.get('id'), str) or not a['id'] or a['id'] in ids:
                 raise ValueError('Assertion IDs must be unique')
             ids.add(a['id'])
-            if a.get('evidenceLevel') not in ('operator-reported', 'model-inferred'):
+            if a.get('evidenceLevel') not in ('user-reported', 'operator-reported', 'model-inferred'):
                 raise ValueError('Attribution must remain an assertion')
             if not isinstance(a.get('source'), str) or not a['source'].strip():
                 raise ValueError('Assertion source required')
@@ -49,6 +49,8 @@ def assertions(config):
             else:
                 if 'confidence' in a and a['confidence'] not in ('low', 'medium', 'high', 'reported', 'unspecified', 'unknown'):
                     raise ValueError('Invalid assertion confidence')
+                if a['evidenceLevel'] == 'model-inferred' and a.get('confidence') == 'reported':
+                    raise ValueError('Inferred classifications cannot claim reported confidence')
                 if a['field'] not in ('purpose', 'counterparty', 'paymentMethod'):
                     raise ValueError('Unknown label dimension')
                 if not isinstance(a['value'], str) or not a['value'].strip():
@@ -110,7 +112,7 @@ def build_report(snapshots, config, registry=None, mint_rule=None):
                                 'recordedAt': mint_rule['recordedAt'],
                                 'confidence': inference['confidence'], 'ruleDigest': inference['ruleDigest']}
         values = {field: a['value'] if a else 'unknown' for field, a in attrs.items()}
-        purpose_confidence = (attrs['purpose'].get('confidence', 'reported' if attrs['purpose']['evidenceLevel'] == 'operator-reported' else 'unspecified') if attrs['purpose'] else 'unknown')
+        purpose_confidence = (attrs['purpose'].get('confidence', 'reported' if attrs['purpose']['evidenceLevel'] in ('user-reported', 'operator-reported') else 'unspecified') if attrs['purpose'] else 'unknown')
         if inference:
             inference['conflictsWithExplicitPurpose'] = bool(inference['purpose'] == 'paid_top_up' and attrs['purpose'] and attrs['purpose']['value'] not in ('paid_top_up', 'unknown'))
         if values['purpose'] not in PURPOSES[direction]:

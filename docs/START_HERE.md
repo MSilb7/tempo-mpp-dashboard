@@ -107,3 +107,5 @@ For repeated or larger bounded acquisitions, use [durable checkpoints](INGESTION
 | Current scope, next actions, validation history | [STATUS](STATUS.md), [EVIDENCE](EVIDENCE.md) |
 
 Keep current status, design and evidence updated with substantive changes. Never promote an operator assertion or model inference into a chain fact. An address is not a person; a client fingerprint is not proof of the initiating interface.
+
+For role/tool correction, shared wallet funding and conservative FIFO, follow the [offline spend walkthrough](SPEND_ATTRIBUTION.md).

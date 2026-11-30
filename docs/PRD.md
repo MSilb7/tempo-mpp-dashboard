@@ -7,7 +7,7 @@ Make MPP payment flows understandable while exposing the limits of public eviden
 ## Confirmed decisions
 
 - Public repository named tempo-mpp-dashboard.
-- Evidence levels: chain-verified, operator-reported, model-inferred.
+- Evidence levels: chain-verified facts; operator-reported, user-reported and model-inferred assertions. User reports must not be relabeled as operator reports.
 - Public-chain analytics and published-workflow analytics must remain distinguishable.
 - Prioritize ingestion, data modeling and storage before dashboard UX (2026-11-18).
 - Primary v1 population: MPP-tagged transfers; broader Tempo activity is a separately labeled comparison.
@@ -96,3 +96,7 @@ Follow-up scope (2026-11-30): compare mint transaction senders and memos to dist
 User-confirmed expansion (2026-11-30): include USDC.e and other applicable assets, segment by token, use payment memos to discover wallet candidates, and compare inbound funding/outflows alongside MACH. Detect future supported assets through sourced review; unsolicited/spoofed token deposits must not enter funding metrics. [Token coverage contract](TOKEN_COVERAGE.md) separates supported payments, other recognized funding assets, unreviewed tokens and incomplete history.
 
 User clarification (2026-11-30): paid versus free funding is the required distinction; payment method is optional and must not be inferred without evidence. Test the sender/memo hypothesis against more wallets and independently reported claims/refunds, then expose a clearly confidence-qualified classification. The implemented [provisional rule](MACH_CLASSIFICATION.md) is opt-in, low-confidence and separate from confirmed paid totals.
+
+## Integrated spend and funding slice
+
+The [implemented local workflow](SPEND_ATTRIBUTION.md) connects role/tool assertions, SQLMesh publication and wallet funding/FIFO without merging customer charges with provider settlement. FIFO is inferred accounting; user-reported, operator-reported and model-inferred funding must remain distinct through serving. Unknown origins remain unknown when opening/history is incomplete. Valuation, supported refund/conversion linkage and adoption/dashboard work remain pending.

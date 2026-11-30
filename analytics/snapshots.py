@@ -188,10 +188,17 @@ def build_pending(home):
     SQLMesh still owns materialization and dependency propagation.
     """
     with connect(home) as db:
+        from analytics.attribution import prepare_snapshot
+        prepare_snapshot(db)
         count = db.execute("SELECT count(*) FROM raw.snapshots WHERE status='pending'").fetchone()[0]
         count += db.execute("SELECT count(*) FROM raw.label_changes WHERE status='pending'").fetchone()[0]
+        count += db.execute("SELECT count(*) FROM raw.payment_assertions WHERE status='pending'").fetchone()[0]
+        count += db.execute("SELECT count(*) FROM raw.attribution_state WHERE NOT built").fetchone()[0]
+        count += db.execute("SELECT count(*) FROM raw.funding_policies WHERE status='pending'").fetchone()[0]
         if not count:
             return None
+        from analytics.funding_workflow import rebuild
+        rebuild(home, db)
         start, end = db.execute("SELECT min(event_date),max(event_date) FROM raw.calendar").fetchone()
     execution = (end + timedelta(days=1)).isoformat()
     with mesh(home) as ctx:
@@ -200,11 +207,14 @@ def build_pending(home):
         # Always restate: an interrupted initial publication may already have
         # materialized tables while additional source observations were queued.
         ctx.plan("prod", start=start.isoformat(), end=end.isoformat(), execution_time=execution,
-            restate_models=["tempo.enriched_transfers"], no_prompts=True, auto_apply=True)
+            restate_models=["tempo.enriched_transfers", "tempo.payment_facts", "tempo.allocated_spend"], no_prompts=True, auto_apply=True)
     publication = publish(home)
     with connect(home) as db:
         db.execute("BEGIN")
         db.execute("UPDATE raw.store SET built=true")
+        db.execute("UPDATE raw.funding_policies SET status='applied',publication_id=? WHERE status='pending'", [publication])
+        db.execute("UPDATE raw.attribution_state SET built=true")
+        db.execute("UPDATE raw.payment_assertions SET status='applied',publication_id=? WHERE status='pending'", [publication])
         db.execute("UPDATE raw.snapshots SET status='applied',publication_id=? WHERE status='pending'", [publication])
         db.execute("UPDATE raw.label_changes SET status='applied',publication_id=? WHERE status='pending'", [publication])
         db.execute("COMMIT")

@@ -58,3 +58,18 @@ class SystemEvalTests(unittest.TestCase):
         self.assertEqual(report['status'], 'failed')
         self.assertEqual(report['failed_stage'], 'gated_source_rejection')
         self.assertNotIn({'name':'http_402_fails_closed', 'passed':True}, report['checks'])
+
+    def test_eval_rejects_wrong_spend_role(self):
+        def corrupt(home):
+            result = publish(home)
+            path = home/'latest.json'
+            payload = json.loads(path.read_text())
+            for row in payload['spend']['daily']:
+                if row['role'] == 'provider_settlement':
+                    row['role'] = 'customer_charge'
+            path.write_text(json.dumps(payload))
+            return result
+        with patch.dict(os.environ, {'TEMPO_BACKEND':'duckdb'}), patch('analytics.snapshots.publish', side_effect=corrupt):
+            report = run()
+        self.assertEqual(report['status'], 'failed')
+        self.assertIn({'name':'funding_and_provider_are_separate','passed':False}, report['checks'])

@@ -65,3 +65,7 @@ The funding CLI applies the reviewed [token registry](../data/token-registry.jso
 ## Optional confidence-qualified purchase inference
 
 Use `--mint-rule data/mach-purchase-rule.json` to apply the [reviewed provisional rule](MACH_CLASSIFICATION.md). Generated labels remain model-inferred/low-confidence; explicit purpose assertions take precedence. Daily groups now include `purposeConfidence` (reported, low, unspecified or unknown for current inputs). Do not add inferred amounts to confirmed-paid totals or map `service_payment` directly to customer/provider roles.
+
+## Durable integration
+
+[The spend workflow](SPEND_ATTRIBUTION.md) now persists versioned funding policies, reuses this report and token registry, and adds conservative FIFO plus audited SQLMesh publication. User-reported evidence is accepted distinctly from operator reports; neither is chain proof. Inferred classifications cannot claim reported confidence. The standalone research CLI remains available. Refund restoration, verified conversion links and USD valuation are still unsupported.
