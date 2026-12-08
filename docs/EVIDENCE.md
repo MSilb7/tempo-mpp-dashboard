@@ -1,5 +1,9 @@
 # Research basis
 
+## Public aggregate release preparation — 2026-12-08
+
+User approved ungated hosting of real aggregates with private details excluded. The new exporter strips all private labels, funding/account associations and payment/transaction/wallet/provenance references, and computes exact per-token window counts locally. Three synthetic exporter tests, 49 Node tests (including mock deployment failure/privacy checks) and eight Chromium tests pass. A saved audited production publication was exported into ignored `.local/public-releases/`, with independently checked totals/counts and identity/reference exclusion. No acquired evidence or live aggregate file is committed. Actual Cloudflare upload/readback and final CI are separate acceptance steps; no new acquisition or paid API tests occurred.
+
 ## Automated rendered acceptance — 2026-12-08
 
 Pinned Playwright 1.65.2/Chromium tests exercise the real application and ephemeral synthetic preview through DOM interactions, without importing frontend aggregation helpers. Seven local browser tests pass: mixed-origin totals/provenance; deliberate label-corruption rejection; role/tool separation and provider unknowns; inclusive/empty/inverted dates; UTC calendar buckets; supplemental second-token exactness above the safe-integer limit; and narrow-layout/keyboard focus. The negative control changes only a served test script and must fail the same fixed funding-table oracle used by the normal case, with correct totals still present. No application file or warehouse is modified.

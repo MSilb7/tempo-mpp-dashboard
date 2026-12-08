@@ -1,5 +1,9 @@
 # Product brief
 
+## Public snapshot release — 2026-12-08
+
+User authorized an ungated Cloudflare site with real aggregates and private details excluded. The [public release contract](PUBLIC_DEPLOYMENT.md) publishes only chain-derived amounts/counts with explicit observed coverage. Private role/tool/funding assertions and all payment-level identifiers/provenance stay out. No login, new paid tests or live refresh is required for this first frozen release; cloud analytics execution remains separate future work.
+
 ## Goal
 
 Make MPP payment flows understandable while exposing the limits of public evidence about underlying use cases. [Objectives and delivery gates](OBJECTIVES.md) prioritize the Mercator adoption work and its acceptance criteria.

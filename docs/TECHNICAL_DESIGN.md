@@ -1,5 +1,9 @@
 # Technical design
 
+## Public static release
+
+`analytics.public_site` adds a separate chain-only aggregate export from immutable audited publications. Explicit scalar fields and locally computed distinct sets produce per-token observed-window summaries and day/week/month series; no identity sets, payment rows, private assertion labels or provenance references leave the warehouse. `public-site/` renders those precomputed cells without summing distinct counts across buckets. `deploy/` implements an allowlisted Workers Static Assets upload with metadata-only hosting and in-memory upload tokens. [Public deployment](PUBLIC_DEPLOYMENT.md) owns policy, rollback, validation and frozen-snapshot limitations.
+
 [System diagrams](ARCHITECTURE.md) visualize these contracts; [Start here](START_HERE.md) is the teammate walkthrough.
 
 ## Selected cloud target
