@@ -1,5 +1,11 @@
 # Research basis
 
+## BI merge acceptance — 2026-12-08
+
+[PR #12](https://github.com/MSilb7/tempo-mpp-dashboard/pull/12) merged as `4009236cf74a1c4a403e7e7dd4348eeec405ca42`. All three jobs in [run 48190540694](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48190540694) succeeded on final head `9da74625106625474757f1a482b32422ced2c4ed`: dashboard-browser, offline-validation and container-smoke, including network-disabled eval. The review regression failed before the chart fix; the full local suite then passed 11 Chromium and 52 Node tests. PR comments were checked with no blocking findings, and merge used the expected head SHA. C-BI1 is closed for the scoped local overview; no public deployment or new live-data claim follows from that closure.
+
+The existing daily quality automation was updated through the app API and its saved configuration read back: ACTIVE, daily 06:00 New York, same target chat. Its prompt now requires separate review, all final-head CI gates and the maintained merge policy before a SHA-guarded merge; if policy is missing or eligibility uncertain it leaves the PR open. This verifies configuration, not a scheduled execution. Live evidence and credentials remain outside Git; no paid tests ran.
+
 ## BI review and merge policy — 2026-12-08
 
 Review reproduced duplicate integer labels on the count axis: a maximum of three yielded ticks 0,0,1,2,3 at quarter-scale positions. Zero buckets also received a one-pixel bar. A synthetic browser regression failed before the fix. The scale now uses four exact integer-unit intervals and zero values have zero-height bars; payment totals and evidence classifications are unchanged. The current PR #12 checks own final browser/offline/container validation. The standing merge preference is recorded in MERGE_POLICY.md; no paid test, live acquisition or deployment is part of this review.
