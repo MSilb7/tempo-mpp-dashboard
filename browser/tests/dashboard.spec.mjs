@@ -151,6 +151,7 @@ test('a second synthetic token stays isolated and large amounts render exactly',
 test('narrow viewport preserves visible evidence and keyboard-reachable filters', async ({page, previewURL}) => {
   await page.setViewportSize({width: 390, height: 844});
   await openDashboard(page, previewURL);
+  await page.locator('#filter-panel summary').click();
   await page.getByRole('combobox', {name: 'Payment role', exact: true}).selectOption('customer_charge');
   await metrics(page, '9.5 USDC.e', 2, 2, 1, 1);
   await expect(page.locator('#funding-rows tr')).toHaveCount(4);

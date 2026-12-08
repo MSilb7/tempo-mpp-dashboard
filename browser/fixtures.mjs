@@ -10,10 +10,11 @@ if (synthetic.synthetic !== true || synthetic.schemaVersion !== 1) {
 }
 
 export const test = base.extend({
+  demo: ['acceptance', {option:true, scope:'worker'}],
   // Always create an owned, ephemeral server. No supplied URL, warehouse, private
   // mode or existing user preview can be selected by this harness.
-  previewURL: [async ({}, use) => {
-    const server = spawn('python3', ['scripts/preview.py', '--port', '0'], {
+  previewURL: [async ({demo}, use) => {
+    const server = spawn('python3', ['scripts/preview.py', '--port', '0', '--demo', demo], {
       cwd: root,
       env: {PATH: process.env.PATH, PYTHONUNBUFFERED: '1', PYTHONNOUSERSITE: '1'},
       stdio: ['ignore', 'pipe', 'pipe'],

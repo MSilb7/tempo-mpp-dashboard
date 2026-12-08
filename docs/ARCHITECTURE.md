@@ -23,7 +23,8 @@ flowchart TD
     MESH --> AUDIT[Evidence-to-fact, identity and metric audits]
     AUDIT --> PUB[Immutable publication and atomic latest.json]
     PUB --> PROJECTION[Minimal dashboard projection]
-    DEMO[data/dashboard-demo.json synthetic fixture] --> PREVIEW[Loopback-only frozen preview]
+    DEMO[data/dashboard-demo.json audited synthetic fixture] --> PREVIEW[Loopback-only frozen preview]
+    SCENARIO[Invented eight-week UI scenario] --> PREVIEW
     PROJECTION --> PREVIEW
     PROJECTION --> EXPORT[Explicit chain-only aggregate export]
     EXPORT --> REVIEW[Privacy and exact-total release checks]

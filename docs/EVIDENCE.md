@@ -1,5 +1,13 @@
 # Research basis
 
+PR #11 ordered merge completed as `6440938` after candidate `0ec707b` passed [browser, offline and container CI](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48174796799). The connector recovered from the earlier approval-review timeouts; no browser sign-in was needed. The BI overview is tracked separately in [draft PR #12](https://github.com/MSilb7/tempo-mpp-dashboard/pull/12), now targeting main.
+
+## Synthetic BI overview — 2026-12-08
+
+The invented eight-week scenario uses fixed independently asserted totals, two isolated tokens, separate customer/provider roles, repeated addresses and five funding/evidence groups. Node tests verify exact arithmetic, unioned address counts, date boundaries, rankings, conservation and suppression of comparisons/zero-filling for incomplete or production-mode inputs. Browser tests assert the rendered four-week total of 86 synthetic tokens, +126.3% against 38 in the preceding window, token/tool/cadence interaction, distinct funding evidence and clearing invalid selections. These are UI-scenario expectations, not acquired data or new SQLMesh acceptance evidence. The original audited-fixture browser oracles and inferred-to-reported negative control still pass.
+
+Local validation: 52 Node tests, ten Chromium tests and three Python preview-boundary tests pass. Desktop and 390-pixel screenshots were visually inspected; review fixed undersized mobile chart labels and browser-default funding colors. Screenshots stay ignored. The default scenario, audited acceptance fixture and private warehouse remain separate startup choices; the public Cloudflare assets were not redeployed. Full remote browser/offline/container gates remain required before merge.
+
 ## BI product-direction reconciliation — 2026-12-08
 
 User feedback on the deployed page identifies an overly report/promotional layout and confirms BI-tool, DefiLlama and Artemis style as the target. Existing objectives and ADOPTION_CONTRACT already capture the spending, funding, growth, cohort and conversion questions. Classification: IMPLEMENTATION-DRIFT for the current presentation; NEW-UNCAPTURED for explicit BI information hierarchy. PRD and [dashboard design](DASHBOARD_DESIGN.md) now preserve that direction and distinguish completed data validation from outstanding product/UI acceptance. References are user-supplied design direction, not independently researched feature comparisons. No screenshot, live data or credentials are committed; no UI deployment or paid validation is implied by these documentation changes.

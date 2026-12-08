@@ -12,6 +12,8 @@ Build a business intelligence dashboard that explains agentic-payment adoption, 
 
 The user already specified the business questions and key metrics. The intended end product is a compact, interactive BI dashboard, with DefiLlama and Artemis as analytical design references: KPI summaries, time-series comparisons, shared filters, service rankings, funding breakdowns, retention cohorts and conversion/milestone analysis. Metrics and charts lead; detailed methodology and provenance use contextual or expandable views while material qualifications remain visible. The deployed page's report/promotional presentation is implementation drift, not the accepted final design. [Dashboard design](DASHBOARD_DESIGN.md) owns layout, interactions, metric-to-question mapping and acceptance.
 
+Implementation slice (2026-12-08): the local overview now offers compact KPIs, responsive time-series bars, shared filters, ranked tool drilldowns and separately labeled funding composition on an invented eight-week scenario. Synthetic-only comparisons cannot imply complete real-data coverage. The hosted public page and future adoption/cohort/valuation models remain separate work.
+
 Reconciled 2026-12-08 against the user's screenshot and explicit design correction. This clarifies the existing product goal; it does not authorize new public disclosure or claim that missing adoption models are implemented.
 
 ## Confirmed decisions

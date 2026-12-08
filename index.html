@@ -1,31 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tempo / MPP Observatory</title><link rel="stylesheet" href="style.css"></head>
-<body><main>
-<header><span>Tempo / MPP Observatory</span><span id="mode" class="badge">Loading sample</span></header>
-<h1>Payment activity, with evidence.</h1>
-<p class="intro">Explore observed transfers and their funding sources. Customer charges, provider settlements and funds added are separate views.</p>
-<aside id="coverage" aria-label="Dataset coverage"></aside>
-<p id="status" role="status">Loading audited publication…</p>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tempo / MPP Analytics</title><link rel="stylesheet" href="overview.css"></head>
+<body>
+<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-icon">T</span>Tempo<span class="brand-sub">MPP analytics</span></a><nav aria-label="Analysis"><a class="active" href="#overview">Overview</a><a href="#tools">Usage by tool</a><a href="#funding">Funding sources</a><a href="#methodology">Data & methodology</a></nav><div class="sidebar-note">Mercator-first analytics<br>Token flows • usage • funding</div></aside>
+<main id="overview"><header><div><p class="breadcrumb">Payments / Analytics</p><h1>Overview</h1></div><span id="mode" class="badge">Loading sample</span></header>
+<div class="coverage-line"><span class="status-dot"></span><span id="coverage-summary">Loading coverage…</span><a href="#methodology">View methodology</a></div>
+<p id="status" role="status">Loading publication…</p>
 <section id="dashboard" hidden>
+<details id="filter-panel" class="filter-panel" open><summary>Filters <span id="filter-summary"></span></summary>
 <div class="filters" aria-label="Payment filters">
 <label>Token <select id="token"></select></label>
 <label>Payment role <select id="role"><option value="all">All roles — gross transfers</option><option value="customer_charge">Customer charges</option><option value="provider_settlement">Provider settlements</option><option value="funding">Funding transfers</option><option value="refund">Refunds</option><option value="internal">Internal transfers</option><option value="fee">Fees</option><option value="unknown">Unknown role</option></select></label>
 <label>Tool <select id="tool"><option value="all">All tools</option></select></label>
 <label>From <input id="from" type="date"></label><label>Through <input id="to" type="date"></label>
 <label>Group chart by <select id="cadence"><option value="day">Day</option><option value="week">Calendar week (UTC Monday)</option><option value="month">Calendar month (UTC)</option></select></label>
-</div>
+</div></details>
+<div class="selection-bar"><span id="selection-label"></span><div id="range-presets" hidden><button type="button" id="last-four">Last 4 weeks</button><button type="button" id="all-eight">All 8 weeks</button></div></div>
 <section class="metrics" aria-label="Selected payment metrics">
-<article><h2>Observed transfer amount</h2><strong id="amount">—</strong><p id="amount-note">Per token; not revenue. USD unavailable.</p></article>
-<article><h2>Payment movements</h2><strong id="payment-count">—</strong><p><span id="tx-count">—</span> distinct transactions; not tool calls.</p></article>
-<article><h2>Payer addresses</h2><strong id="payer-count">—</strong><p><span id="recipient-count">—</span> recipient addresses. Addresses are not people.</p></article>
+<article><h2 id="volume-title">Transfer volume</h2><strong id="amount">—</strong><span id="amount-change" class="delta"></span><p id="amount-note">Per token; USD unavailable.</p></article>
+<article><h2>Payment movements</h2><strong id="payment-count">—</strong><span id="payment-change" class="delta"></span><p><span id="tx-count">—</span> distinct transactions</p></article>
+<article><h2>Active payer addresses</h2><strong id="payer-count">—</strong><span id="payer-change" class="delta"></span><p>Distinct in selection • not people</p></article>
+<article><h2>Tools used</h2><strong id="tool-count">—</strong><p id="tool-note"></p><p><span id="recipient-count">—</span> recipient addresses</p></article>
 </section>
-<section><h2>Observed activity</h2><p>Only observed periods are shown. Missing dates are unobserved; partial periods are not comparable population rates.</p><div id="timeline" class="timeline"></div></section>
-<section><h2>Funding used by selected payments</h2><p>FIFO is an accounting assumption. Reported source evidence does not make an allocation a chain fact. Incomplete funding history stays unknown.</p>
-<div class="scroll"><table><thead><tr><th>Funding origin</th><th>Source evidence</th><th>Confidence</th><th>Amount</th><th>Movements touched</th></tr></thead><tbody id="funding-rows"></tbody></table></div>
-<p class="note">A split-funded payment can appear in multiple rows. Movement counts across funding rows are not additive.</p></section>
-<section><h2>Payment evidence</h2><p>Assertion and source references identify the private evidence record without exposing its contents.</p><div class="scroll"><table><thead><tr><th>Date</th><th>Role / tool</th><th>Amount</th><th>Role evidence</th><th>Tool evidence</th><th>Funding provenance</th></tr></thead><tbody id="payment-rows"></tbody></table></div></section>
-<section><h2>Wallet funding received</h2><p>Uses token and date filters only. Inbound wallet flows include mints and non-MPP transfers; they are not additional customer spending.</p><p id="rule"></p><div class="scroll"><table><thead><tr><th>Date</th><th>Purpose</th><th>Amount</th><th>Evidence / provenance</th><th>Inference status</th></tr></thead><tbody id="credit-rows"></tbody></table></div></section>
-<section class="availability"><h2>Not available in this sample</h2><p>USD valuation, account signup funnels, retention and cohort metrics. Selected receipts do not establish complete wallet or ecosystem history. Unlinked refunds and token conversions do not establish a funding origin.</p></section>
-</section>
-<footer id="footer">Local preview only. No external requests, telemetry or public evidence hosting.</footer>
-</main><script type="module" src="app.js"></script></body></html>
+<p id="comparison-note" class="subtle"></p>
+<div class="analysis-grid">
+<section class="panel activity-panel" aria-label="Activity chart"><div class="panel-heading"><div><h2>Activity over time</h2><p id="chart-subtitle"></p></div><label class="compact">Chart metric <select id="chart-metric"><option value="amount">Token volume</option><option value="payments">Movements</option><option value="payers">Active payer addresses</option></select></label></div><div id="activity-chart" class="chart"></div><p id="chart-note" class="subtle"></p>
+<details class="chart-data"><summary>Chart data</summary><div id="timeline" class="timeline"></div></details></section>
+<section class="panel" id="funding"><div class="panel-heading"><div><h2>Funding used</h2><p>Allocated to selected payments</p></div></div><div id="funding-composition"></div><p class="subtle">FIFO assumption. Inferred paid stays separate from reported paid. Unknown origins remain unknown.</p></section>
+</div>
+<section class="panel" id="tools"><div class="panel-heading"><div><h2>Usage by tool</h2><p>Compare services within the selected population</p></div><label class="compact">Rank tools by <select id="rank-by"><option value="amount">Token volume</option><option value="payments">Movements</option><option value="payers">Payer addresses</option></select></label></div><div class="scroll"><table><thead><tr><th>Tool / service</th><th>Token volume</th><th>Share of volume</th><th>Movements</th><th>Payer addresses</th><th>Explore</th></tr></thead><tbody id="tool-rows"></tbody></table></div><p class="subtle">Unknown tool mappings stay visible. Payer counts overlap across tools.</p></section>
+<details class="panel"><summary>Funding evidence breakdown</summary><div class="scroll"><table><thead><tr><th>Funding origin</th><th>Source evidence</th><th>Confidence</th><th>Amount</th><th>Movements touched</th></tr></thead><tbody id="funding-rows"></tbody></table></div><p class="subtle">A split-funded payment can touch multiple origins. Movement counts across funding rows are not additive.</p></details>
+<details class="panel"><summary>Payment evidence</summary><div class="scroll"><table><thead><tr><th>Date</th><th>Role / tool</th><th>Amount</th><th>Role evidence</th><th>Tool evidence</th><th>Funding provenance</th></tr></thead><tbody id="payment-rows"></tbody></table></div></details>
+<details class="panel"><summary>Wallet funding received</summary><p class="subtle">Token/date filters only; inbound funds are separate from spending.</p><p id="rule" class="subtle"></p><div class="scroll"><table><thead><tr><th>Date</th><th>Purpose</th><th>Amount</th><th>Evidence / provenance</th><th>Inference status</th></tr></thead><tbody id="credit-rows"></tbody></table></div></details>
+<details class="panel" id="methodology"><summary>Data & methodology</summary><p id="coverage"></p><p>USD valuation, account signup, retention cohorts and conversion milestones require additional audited inputs. They are unavailable here. Calendar chart buckets are not rolling DAU/WAU/MAU. Payment movements are not successful tool calls. Unknown roles, valuation and missing periods are not zero activity.</p><p id="scenario-note"></p><p id="footer"></p></details>
+</section></main><script type="module" src="app.js"></script></body></html>

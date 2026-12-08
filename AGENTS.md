@@ -14,6 +14,8 @@ Validation: `python3 -m json.tool data/demo.json`, `node --check app.js`, and `n
 
 Analytics uses pinned SQLMesh + DuckDB on Python 3.13; setup and local label workflow are in analytics/README.md. Run `.local/venv/bin/python -m unittest discover -s analytics/tests -v`. Use `load-snapshot` in an isolated warehouse for verified ingestion JSON; `init-demo` remains synthetic-only. Never mix live and synthetic data. Source-label changes require explicit restatement; serve validated publication files, not partially rebuilt internal tables.
 
+The default local BI preview uses an explicitly invented eight-week scenario; `--demo acceptance` selects the audited SQLMesh synthetic fixture. Keep these provenance modes separate and never enable scenario comparisons for incomplete real data. See docs/DASHBOARD_DESIGN.md.
+
 Rendered acceptance uses the test-only pinned Playwright package in `browser/`: follow docs/DASHBOARD_TESTING.md for installation, then `npm --prefix browser test`. Use only the bundled synthetic fixture and owned loopback preview. Require CI's `dashboard-browser` job in addition to offline validation and the container eval; browser artifacts stay ignored under `.local/browser-tests/`.
 
 Durable acquisition uses `python -m analytics.ingestion` with separate checkpoint and warehouse directories; see docs/INGESTION.md. Completed work is not complete-chain coverage. Keep checkpoint databases, discovery output and acquired snapshots in ignored `.local/`.
