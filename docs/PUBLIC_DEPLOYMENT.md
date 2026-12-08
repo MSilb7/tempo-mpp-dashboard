@@ -1,5 +1,7 @@
 # Public aggregate dashboard
 
+Deployed site: [Tempo MPP Observatory](https://tempo-mpp-observatory.msilb7.workers.dev/). Initial release code `cf03d23` passed [all three CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480) and hosted browser/readback verification. Deployment receipt and generated data remain in ignored local release storage. Source review is [draft PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11), stacked on browser PR #10; neither draft is automatically merged by deployment.
+
 The user authorized an ungated Cloudflare site using real payment aggregates on 2026-12-08. Unshared URLs are still public. Public chain facts do not make authenticated API responses, user/operator reports, wallet ownership or workflow associations public. This release deliberately excludes those private inputs.
 
 ## Release boundary

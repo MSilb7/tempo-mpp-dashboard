@@ -1,5 +1,10 @@
 # Research basis
 
+## Public deployment verification — 2026-12-08
+
+Release code `cf03d23` passed [CI run 48163843480](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480): dashboard-browser, offline-validation and container-smoke, including network-disabled eval. The authorized [public site](https://tempo-mpp-observatory.msilb7.workers.dev/) was uploaded as assets-only (no Worker script or bindings), deployment `1d79636255c44f10adc8860a9b41fe78`. Workers.dev is enabled and version-preview URLs disabled. After an initial transient HTTP 403, HTTPS readback passed: serving paths return 200; `/api/dashboard`, `/latest.json`, `/.local/` and `/data/dashboard-demo.json` return 404. The served aggregate JSON matches the reviewed local bytes; CSP and no-store headers are present. The rendered real-data mode, exact totals, observed-day selection and weekly chart were exercised in the hosted browser. The generated release and receipt remain ignored locally. No private assertions or identity/provenance references were exported; no new acquisition or paid tests ran. [PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11) remains a draft stacked on #10. CI evidence above applies to deployed code, before the documentation-only deployment receipt.
+
+
 ## Public aggregate release preparation — 2026-12-08
 
 User approved ungated hosting of real aggregates with private details excluded. The new exporter strips all private labels, funding/account associations and payment/transaction/wallet/provenance references, and computes exact per-token window counts locally. Three synthetic exporter tests, 49 Node tests (including mock deployment failure/privacy checks) and eight Chromium tests pass. A saved audited production publication was exported into ignored `.local/public-releases/`, with independently checked totals/counts and identity/reference exclusion. No acquired evidence or live aggregate file is committed. Actual Cloudflare upload/readback and final CI are separate acceptance steps; no new acquisition or paid API tests occurred.

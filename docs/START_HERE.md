@@ -111,3 +111,7 @@ For repeated or larger bounded acquisitions, use [durable checkpoints](INGESTION
 Keep current status, design and evidence updated with substantive changes. Never promote an operator assertion or model inference into a chain fact. An address is not a person; a client fingerprint is not proof of the initiating interface.
 
 For role/tool correction, shared wallet funding and conservative FIFO, follow the [offline spend walkthrough](SPEND_ATTRIBUTION.md).
+
+## Public hosting
+
+The [public aggregate release runbook](PUBLIC_DEPLOYMENT.md) explains the separate real-data export, privacy checks, Cloudflare upload and manual refresh. The local walkthrough stays synthetic. A hosted static snapshot does not imply cloud ingestion, model execution or complete coverage.
