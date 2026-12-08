@@ -8,6 +8,8 @@ Initial test development corrected the accessible select locator, independently 
 
 Existing Node validation passes 46 tests. The new CI job installs only test dependencies and Chromium, then runs against the owned loopback preview with external browser requests blocked. Python/model and network-disabled container gates remain separate. Saved production previews and their open browser tabs were not touched. Local failure artifacts remain ignored in `.local/browser-tests/`; no live data, credentials, paid requests or cloud resources were used. Remote acceptance and merge are still required before closing C-UI1.
 
+[PR #10](https://github.com/MSilb7/tempo-mpp-dashboard/pull/10) owns review and exact-head CI acceptance: dashboard-browser, offline-validation and container-smoke. Consult its final checks and merge state rather than treating the local results as remote verification.
+
 ## Continuous quality setup — 2026-12-08
 
 Added the [zero-discrepancies contract](CONTINUOUS_QUALITY.md), canonical v8 improvement queue/selector and selector tests in CI. The [setup receipt](quality/2026-12-08-2030.md) distinguishes current maintenance validation from prior PR #8 pipeline/container evidence. Local Node validation passes 46 tests; one automated-browser verification gap remains OPEN. Daily local scheduling was created and read back as ACTIVE; actual first execution remains unverified. No live acquisition, ignored production evidence, paid tests or cloud deployment were used. Zero discrepancies is a bounded evidence-backed goal, not a current claim.
