@@ -1,5 +1,9 @@
 # Research basis
 
+## Continuous quality setup — 2026-12-08
+
+Added the [zero-discrepancies contract](CONTINUOUS_QUALITY.md), canonical v8 improvement queue/selector and selector tests in CI. The [setup receipt](quality/2026-12-08-2030.md) distinguishes current maintenance validation from prior PR #8 pipeline/container evidence. Local Node validation passes 46 tests; one automated-browser verification gap remains OPEN. Daily local scheduling was created and read back as ACTIVE; actual first execution remains unverified. No live acquisition, ignored production evidence, paid tests or cloud deployment were used. Zero discrepancies is a bounded evidence-backed goal, not a current claim.
+
 Reviewed 2026-11-18. Revalidate evolving implementations before production ingestion.
 
 - MPP memo implementation: https://github.com/wevm/mppx/blob/main/src/tempo/Attribution.ts

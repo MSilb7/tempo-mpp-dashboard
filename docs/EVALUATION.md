@@ -33,7 +33,7 @@ Existing focused tests remain necessary: they cover mixed non-MPP populations, e
 4. Compare the candidate against the same acceptance suite and representative benchmark dimensions. Correctness, deduplication, coverage and publication-preservation checks must all pass. Treat timing as a separate signal.
 5. Review and merge the candidate, then add the failure case to the permanent corpus. Changing metric semantics or expected totals requires an explicit contract decision; do not make the test green by weakening it.
 
-**Implemented:** deterministic eval, structured diagnostics, negative control and CI hooks. **Not implemented:** a scheduled live canary, cross-run trend storage or an autonomous agent that opens/fixes/merges PRs. Those can consume this report later; this change enables measurement and regression protection, not unreviewed self-modification. Start with agent-proposed fixes in reviewed PRs before considering broader automation.
+**Implemented:** deterministic eval, structured diagnostics, negative control and CI hooks. The [daily zero-discrepancies loop](CONTINUOUS_QUALITY.md) now defines how a scheduled reviewer consumes these results, discovers gaps and proposes bounded fixes in draft PRs, retaining sanitized run receipts. Scheduling and actual execution are verified separately. A scheduled live canary, quantitative cross-run trend storage and automatic merging remain unimplemented; this is reviewed improvement, not unreviewed self-modification.
 
 ## Evidence-to-fact regression
 

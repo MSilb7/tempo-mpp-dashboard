@@ -29,7 +29,7 @@ jobs:
         run: |
           python -m json.tool data/demo.json > /dev/null
           node --check app.js
-          node --test test/*.test.mjs
+          node --test test/*.test.mjs scripts/compounding-status.test.mjs
           node scripts/demo-ingestion.mjs
       - name: Validate analytics and preview boundaries
         run: .local/venv/bin/python -m unittest discover -s analytics/tests -v

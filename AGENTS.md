@@ -4,6 +4,8 @@ This public repository builds a Tempo MPP analytics dashboard. Teammates start w
 
 Read docs/STATUS.md, docs/PRD.md, docs/TECHNICAL_DESIGN.md and docs/EVIDENCE.md before substantive work. Maintain those sources alongside implementation changes. Keep provider-specific instructions as pointers to this file.
 
+Run `node scripts/compounding-status.mjs` at session start; preserve concurrent claims and treat unavailable remote coordination as incomplete. Capture actionable gaps in docs/compounding/ under its SOP. Follow docs/CONTINUOUS_QUALITY.md for the daily bounded zero-discrepancies loop: at most three safe fixes, draft PR review, no automatic merges. Keep PRD/design, validation evidence, queue status and next actions current in the same substantive change; route repeated procedures into a maintained runbook or skill. Zero eligible items is not zero unresolved findings.
+
 Never commit credentials, private job IDs, user prompts, outputs or authenticated API responses. Use synthetic fixtures unless publication is explicitly authorized. Do not spend funds or submit paid jobs for validation.
 
 Separate chain facts, operator assertions and model inferences in both storage and UI. Report dataset coverage and publication bias. Do not equate addresses with people, transfer volume with revenue, or successful settlement with service delivery.

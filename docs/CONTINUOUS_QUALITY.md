@@ -1,0 +1,64 @@
+# Zero-discrepancies loop
+
+Target **zero known unresolved defects and unexplained discrepancies in the implemented system**, supported by fresh evidence. Passing tests cannot prove the absence of unknown bugs. Missing checks, blocked access, open reviews and stale evidence are not successes. Preserve legitimate unknown attribution and incomplete coverage; never change a number or evidence label just to make the dashboard reconcile.
+
+This contract is portable. The scheduler only wakes a worker; it does not replace CI or deploy the analytics pipeline. The initial cadence is daily at 06:00 America/New_York, attached to the current Codex chat. Local execution requires the machine and repository to be available. The first scheduled run must verify its actual execution and record a receipt; saving a schedule alone is not execution evidence.
+
+## Sources and scope
+
+- [PRD](PRD.md), [technical design](TECHNICAL_DESIGN.md), [status](STATUS.md), [evidence](EVIDENCE.md): intended and implemented behavior.
+- [Evaluation](EVALUATION.md), [decoding gates](DECODING_CONFIDENCE.md), [spend attribution](SPEND_ATTRIBUTION.md), [dashboard testing](DASHBOARD_TESTING.md): accounting and acceptance oracles.
+- [Improvement queue](compounding/SOP.md): one durable register for defects, missing verification and proposals. Use distinct descriptions; a planned feature is not automatically a defect. Existing USD, adoption/cohort and cloud-delivery roadmap items remain in their maintained contracts.
+- [Run receipts](quality/README.md): inspected revision, checks, findings, limitations and next actions. An empty eligible queue is not zero unresolved findings.
+
+The installed queue assets are canonical v8. Repository policy takes precedence over their generic examples: our PRD and technical index stay at their existing paths above, no journal auto-merge workflow is installed, and this worker never merges any PR. Use `codex/quality-<date>` for a hygiene batch and include queue keys in the PR body/title. Verify current PRs and branches independently before pickup; the selector is advisory and may have incomplete remote visibility.
+
+## Daily procedure
+
+1. Read AGENTS.md and this contract. Verify the remote is `MSilb7/tempo-mpp-dashboard`, fetch `origin/main`, inspect local changes and open maintenance PRs. Do not reset, stash, switch or overwrite another chat's dirty work. Use an isolated worktree based on current main for repairs. Reuse an existing matching review instead of duplicating it. If this setup is not merged yet, report that dependency and its actual CI state; do not silently recreate it or merge it.
+2. Run `node scripts/compounding-status.mjs --json`. Separately verify remote branch/PR access; a warning or failed lookup means coordination is incomplete even if the selector exits successfully. Inspect failed CI on the current revision, unresolved queue items and recent feedback. Do not interpret unavailable GitHub/browser/dependencies as a clean scan.
+3. Run the local gates below, then inspect one new bounded scenario from the rotation. Record exactly what was exercised. Triage findings as **SAFE-FIX** (small, well-understood, reversible and verifiable) or **PROPOSE** (semantic, uncertain or larger). Deduplicate against existing queue IDs and reviews. Every unresolved finding needs expected/observed behavior, synthetic reproduction, owner, next action and acceptance criteria in a dated queue entry. Reopen the same finding on recurrence; preserve prior resolution evidence.
+4. Repair at most **three** SAFE-FIX items sequentially. Reproduce a behavioral defect with a failing regression, implement the narrow fix, then pass the regression and affected gates. Before requesting review, run the full local gate on the final candidate and check for unrelated changes. Never delete/loosen tests, change golden totals or renew verification dates merely to get green. New accounting semantics, labels, supported tokens and classifier validity require a reviewed decision; they are not housekeeping.
+5. Commit exact reviewed paths and open/update one **draft PR** with the punch list, fixes, regression evidence and deferred items. Scan the complete diff for credentials and private/live evidence before pushing. CI must pass `offline-validation` and `container-smoke` on that exact PR head, including the network-disabled container eval. Watch the result; fix failures within scope or record their concrete blocker. Never merge, push main, force-push, deploy, provision, acquire live data or run paid/remote database tests from this loop.
+6. Keep repaired-but-unmerged findings OPEN, referencing the PR. Mark DONE only after verifying the fix landed on main with applicable checks. Record a sanitized receipt even for a no-change, failed or blocked run. Update canonical docs when facts change; capture findings instead of writing repetitive status prose. Report meaningful fixes, failures or decisions, with before/after unresolved counts. Continue independent checks when one area is blocked, without claiming full verification.
+
+If another run already owns a repair, inspect its progress but do not start a competing implementation. If skills are available, invoke `repository-hygiene` in run mode and use the canonical `compounding` tools; this document supplies the repository-specific contract and works without those skills.
+
+## Local gate
+
+Use the pinned Python 3.13 environment from [onboarding](START_HERE.md). All inputs below are synthetic; reports remain ignored. Run commands separately and record exit codes. A missing executable, timeout or skipped command is a failed/incomplete gate, not a pass.
+
+```sh
+python3 -m json.tool data/demo.json
+python3 -m json.tool data/dashboard-demo.json
+node --check app.js
+node --test test/*.test.mjs scripts/compounding-status.test.mjs
+node scripts/demo-ingestion.mjs
+.local/venv/bin/python -m unittest discover -s analytics/tests -v
+.local/venv/bin/python -m analytics.evaluate --report .local/quality/system-eval.json
+git diff --check
+```
+
+Create `.local/quality/` first. A shared read-only pinned venv may be used from an isolated worktree; record its path/version, do not copy credentials or existing warehouses. Unit tests/eval use disposable warehouses. Exercise the fresh-warehouse onboarding/repeat-import commands in CI as well. For UI/projection changes, exercise the actual synthetic browser workflow in DASHBOARD_TESTING.md; Node aggregation checks alone do not verify rendering. Container acceptance is obtained from CI or a local network-disabled image run; an unavailable local Docker runtime is not a container pass.
+
+## Explore beyond existing tests
+
+Use the New York weekday and choose an edge case not already exhausted by the previous receipt. Record the chosen case and remaining gaps. Prefer deterministic synthetic inputs and independent expected outcomes.
+
+| Day | Scenario family |
+| --- | --- |
+| Monday | Receipt decoding, duplicate log aliases, malformed/future memos and exact token amounts |
+| Tuesday | Checkpoint interruption/resume, overlapping acquisitions and incomplete windows |
+| Wednesday | Source correction/retraction, SQLMesh backfill, failed publication and last-good recovery |
+| Thursday | FIFO mixed origins, self/internal transfers, fees/withdrawals, incomplete history and token isolation |
+| Friday | Rendered dashboard filters, set-union counts, reported/inferred separation and visible provenance |
+| Saturday | Preview privacy/access boundaries, tracked artifacts, docs/implementation drift and stale rules |
+| Sunday | Queue/review age, missed runs, acceptance gaps and coverage/unknown-denominator honesty |
+
+No live endpoints, wallet accounts or ignored production evidence are needed. HTTP 402 must remain fail-closed. The provisional mint rule's exclusive end remains `2026-12-01T00:00:00Z`; elapsed time never authorizes extending it. Unknown origin is not free funding. FIFO remains an accounting assumption, and funding/customer/provider legs must not be summed into demand.
+
+## Before saying “zero”
+
+A zero claim requires all of the following for the stated revision and scope: no OPEN findings (including blocked and review-pending ones); all local gates passed; exact-head offline/container CI passed; applicable rendered synthetic checks passed; today's exploratory review completed; and a receipt no older than 48 hours with no missing checks. The claim is **zero known discrepancies within that inspected scope as of that time**, never complete-chain coverage, complete funding history or absence of unknown defects.
+
+A fixture matching itself, an empty queue, a passing subset or yesterday's CI on a different revision cannot satisfy this contract. If a future run is missed, evidence becomes stale; this scheduler cannot guarantee its own availability. Inspect its run history when resuming. No automatic merge or production repair is authorized by this goal.

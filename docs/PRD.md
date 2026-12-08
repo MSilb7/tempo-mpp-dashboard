@@ -77,7 +77,9 @@ The connection adapter, portable container definition and offline benchmark harn
 
 ## System quality and improvement
 
-User requested end-to-end evaluation to support ongoing improvement. The first implementation provides offline acceptance from acquisition through audited publication and machine-readable diagnostics. Live canaries, scheduled repair agents and automatic merging are not enabled by this work; changes to metric semantics and ground truth remain explicit reviewed decisions.
+User requested end-to-end evaluation to support ongoing improvement. The first implementation provides offline acceptance from acquisition through audited publication and machine-readable diagnostics. Changes to metric semantics and ground truth remain explicit reviewed decisions.
+
+2026-12-08: user requested a recurring zero-discrepancies goal/loop like other repositories. The [continuous quality contract](CONTINUOUS_QUALITY.md) defines daily synthetic checks, rotating exploratory review, an explicit findings queue and up to three bounded safe repairs per run through draft PRs. Blocked/unverified findings remain visible; passing tests do not prove complete coverage or no unknown bugs. Scheduling is a client adapter, not the production analytics pipeline. Live canaries, automatic merges and paid tests remain disabled.
 
 ## Known workflow validation
 
