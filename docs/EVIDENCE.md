@@ -1,5 +1,9 @@
 # Research basis
 
+## BI product-direction reconciliation — 2026-12-08
+
+User feedback on the deployed page identifies an overly report/promotional layout and confirms BI-tool, DefiLlama and Artemis style as the target. Existing objectives and ADOPTION_CONTRACT already capture the spending, funding, growth, cohort and conversion questions. Classification: IMPLEMENTATION-DRIFT for the current presentation; NEW-UNCAPTURED for explicit BI information hierarchy. PRD and [dashboard design](DASHBOARD_DESIGN.md) now preserve that direction and distinguish completed data validation from outstanding product/UI acceptance. References are user-supplied design direction, not independently researched feature comparisons. No screenshot, live data or credentials are committed; no UI deployment or paid validation is implied by these documentation changes.
+
 ## Ordered PR review — 2026-12-08
 
 PR #10 review found no blocking issue in synthetic browser isolation, fixed totals, evidence separation, negative controls or the CI gate. All three jobs passed on `68e7260` in [run 48160224832](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48160224832), then the user-authorized merge produced `8a414a7`. C-UI1 is closed.

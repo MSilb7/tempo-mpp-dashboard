@@ -1,0 +1,44 @@
+# Business intelligence dashboard design
+
+User-confirmed direction, 2026-12-08. Build an interactive business analysis dashboard for Mercator adoption and agentic payments, using BI tools, DefiLlama and Artemis as design references. These are references for analytical information hierarchy and interaction, not a requirement to copy their branding or a claim of feature parity. The current public static page is a data-publication/validation prototype; its report-like layout does not satisfy this target.
+
+[PRD](PRD.md) owns product scope, [objectives](OBJECTIVES.md) owns outcomes, and [adoption contract](ADOPTION_CONTRACT.md) and [metrics](METRICS.md) own definitions. This document owns presentation and interaction acceptance. It does not mark missing models or data as implemented.
+
+## Questions the interface must answer
+
+| Business question | Analytical view | Key measures / breakdowns |
+| --- | --- | --- |
+| Is adoption growing, and what changed? | Overview: compact KPI strip, multi-period time series and period comparison | Payment volume, transactions, active payer addresses or evidenced accounts, active services/operators; DAU/WAU/MAU explicitly distinguished from calendar chart cadence; configurable spend thresholds |
+| What are people using, and where is spending going? | Sortable tool/service rankings, share and trend charts, tool drilldowns | Customer tool spend and provider settlement shown as separate populations; token amounts, valued USD, payment/transaction/address counts; service category and unknown attribution |
+| Is activity funded by trial credits or paid top-ups? | Funding composition and trends, top-up and repeat-top-up analysis | Free, user-reported paid, operator-reported paid, inferred paid and unknown; FIFO allocations retain evidence/confidence; inbound funding stays separate from spending |
+| Who returns, leaves or comes back? | Weekly growth accounting and retention cohort heatmaps | Acquired, retained, resurrected, churned and censored; weekly signup cohorts where creation events exist; maturity and incomplete-history treatment |
+| Where do accounts progress or stall? | Conversion paths and milestone timing distributions | Signup, first funding, first use, repeat/retained use and paid top-up; configurable X→Y intervals; optional $1-spent milestone; completion and censoring |
+| Which segments explain differences? | Shared filters and comparative breakdowns | Token, tool/service category, spend tier, payer/operator tenure, role, evidence basis; protocol comparison later |
+
+A paid top-up can occur before first use, retention or $1 spent. The conversion UI must allow these paths; do not force all users through a single ordered funnel. Thresholds and tenure bands follow the measurement contracts and remain configurable rather than inventing new fixed definitions here.
+
+## Information hierarchy and interaction
+
+- Use a compact application header and navigation for Overview, Usage/tools, Funding, Retention/cohorts and Conversion/milestones. This is a proposed organization of the confirmed analyses; detailed navigation can evolve.
+- Put a concise global filter bar first: population, date range, daily/weekly/monthly analysis, token and segment. Distinguish rolling activity windows from chart grouping. Keep selections visible and consistent across cards, charts and tables.
+- Lead with a restrained row of KPIs, useful trend charts and period comparisons. Desktop users should see primary metrics and a chart without scrolling through an introduction or methodology block. Use aligned numbers, readable axes, units, legends and sortable analytical tables; avoid oversized promotional headlines and large mostly-empty cards.
+- Use tooltips, inline definitions and expandable methodology/evidence panels for detail. Keep a compact, always-visible coverage/freshness indicator and material per-metric qualifications: partial USD valuation, inferred funding, incomplete periods and unavailable account linkage must remain apparent beside the relevant values. Friendly dates belong in the main view; exact timestamps belong in details.
+- Drilldowns should explain changes by tool, token, cohort or funding origin while retaining the same population and filters. Detail available in a private preview must never become public merely because the UI supports a drilldown.
+- On mobile, prioritize KPIs and the primary chart, collapse secondary filters into a clearly labeled control, and contain wide tables in scrollable regions. Maintain readable labels, keyboard access and evidence distinctions at narrow widths.
+- Show concise unavailable states with the missing prerequisite when a metric cannot be supported. Never invent growth, USD values, account counts, tool labels or retention from a small sample. A single observed day is not a trend; insufficient comparison coverage must not produce a percentage-change claim.
+
+## Data and publication boundaries
+
+The same analytical design principles apply to the public and private views, but their data contracts differ. The existing public release permits only chain-derived aggregates. Tool attribution, funding provenance, account milestones and cohorts require additional audited models and an explicitly reviewed public aggregate export before appearing publicly. Public privacy controls must be preserved during redesign.
+
+Keep calculations in audited models/publication contracts and use the browser for presentation and supported interactions. Cross-filtered distinct counts must be computed at the selected population grain; never sum daily distinct counts or per-tool counts into an all-user total. New filters may require additional aggregate cells or a serving API; the current fixed-window file cannot support every planned analysis by itself.
+
+## Delivery and acceptance
+
+1. Build the compact BI shell and overview using synthetic multi-period data first. Reuse the existing semantic metric contracts and browser tests; keep the existing small public sample honest about its limits.
+2. Add usage/tool and funding panels as their permitted publication inputs become available; keep reported and inferred paid funding separate in rendered charts, legends, tables and totals.
+3. Implement and validate weekly growth accounting, signup cohorts and milestone/path marts, then connect their views. Do not imply this work is complete because navigation or placeholder panels exist.
+4. Verify representative business tasks in browser tests: change date/cadence/segment, explain a trend through a ranked breakdown, inspect funding evidence, and read cohort/path measures with correct denominators. Use synthetic multi-week histories and negative controls, not live evidence fixtures.
+5. Review both desktop and mobile against this design: metrics and charts lead, filters are usable, the interface supports comparison and investigation, and methodology does not overwhelm the default view. Keep browser, offline pipeline and container eval gates. No paid tests are required.
+
+The full BI product remains incomplete until the relevant models, data coverage and rendered analysis are accepted. A successful ingestion run, privacy-safe deployment or green CI does not by itself meet this product-design goal.
