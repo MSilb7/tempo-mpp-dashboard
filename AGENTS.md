@@ -4,7 +4,7 @@ This public repository builds a Tempo MPP analytics dashboard. Teammates start w
 
 Read docs/STATUS.md, docs/PRD.md, docs/TECHNICAL_DESIGN.md and docs/EVIDENCE.md before substantive work. Maintain those sources alongside implementation changes. Keep provider-specific instructions as pointers to this file.
 
-Run `node scripts/compounding-status.mjs` at session start; preserve concurrent claims and treat unavailable remote coordination as incomplete. Capture actionable gaps in docs/compounding/ under its SOP. Follow docs/CONTINUOUS_QUALITY.md for the daily bounded zero-discrepancies loop: at most three safe fixes, draft PR review, no automatic merges. Keep PRD/design, validation evidence, queue status and next actions current in the same substantive change; route repeated procedures into a maintained runbook or skill. Zero eligible items is not zero unresolved findings.
+Run `node scripts/compounding-status.mjs` at session start; preserve concurrent claims and treat unavailable remote coordination as incomplete. Capture actionable gaps in docs/compounding/ under its SOP. Follow docs/CONTINUOUS_QUALITY.md for the daily bounded zero-discrepancies loop: at most three safe fixes, draft PR review, then merge eligible reviewed changes after all final-head CI gates pass under docs/MERGE_POLICY.md. Do not wait for another user prompt for straightforward in-scope PRs. Keep PRD/design, validation evidence, queue status and next actions current in the same substantive change; route repeated procedures into a maintained runbook or skill. Zero eligible items is not zero unresolved findings.
 
 Never commit credentials, private job IDs, user prompts, outputs or authenticated API responses. Use synthetic fixtures unless publication is explicitly authorized. Do not spend funds or submit paid jobs for validation.
 
@@ -13,6 +13,8 @@ Separate chain facts, operator assertions and model inferences in both storage a
 Validation: `python3 -m json.tool data/demo.json`, `node --check app.js`, and `node --test test/*.test.mjs`. Exercise offline ingestion with `node scripts/demo-ingestion.mjs`. Preview using the command in README.md. Node.js 22+ ingestion and the static prototype have no dependencies or build step. Live snapshots belong in ignored `.local/`; the default UI is synthetic; explicit localhost-only private preview accepts minimized audited publications (docs/DASHBOARD_TESTING.md).
 
 Analytics uses pinned SQLMesh + DuckDB on Python 3.13; setup and local label workflow are in analytics/README.md. Run `.local/venv/bin/python -m unittest discover -s analytics/tests -v`. Use `load-snapshot` in an isolated warehouse for verified ingestion JSON; `init-demo` remains synthetic-only. Never mix live and synthetic data. Source-label changes require explicit restatement; serve validated publication files, not partially rebuilt internal tables.
+
+The default local BI preview uses an explicitly invented eight-week scenario; `--demo acceptance` selects the audited SQLMesh synthetic fixture. Keep these provenance modes separate and never enable scenario comparisons for incomplete real data. See docs/DASHBOARD_DESIGN.md.
 
 Rendered acceptance uses the test-only pinned Playwright package in `browser/`: follow docs/DASHBOARD_TESTING.md for installation, then `npm --prefix browser test`. Use only the bundled synthetic fixture and owned loopback preview. Require CI's `dashboard-browser` job in addition to offline validation and the container eval; browser artifacts stay ignored under `.local/browser-tests/`.
 

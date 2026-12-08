@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = {'/', '/index.html', '/app.js', '/style.css', '/lib/dashboard-model.mjs', '/data/demo.json'}
+ASSETS = {'/', '/index.html', '/app.js', '/style.css', '/lib/dashboard-model.mjs', '/lib/dashboard-overview.mjs', '/lib/dashboard-charts.mjs', '/overview.css', '/data/demo.json'}
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
@@ -62,16 +62,23 @@ def make_server(payload, port=8000):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--warehouse', type=Path)
+    parser.add_argument('--demo', choices=('acceptance', 'overview'), help='Synthetic scenario; defaults to overview without a warehouse')
     parser.add_argument('--private', action='store_true', help='Explicitly allow a live local publication')
     parser.add_argument('--port', type=int, default=8000)
     args = parser.parse_args()
+    if args.warehouse and args.demo:
+        parser.error('--demo cannot be combined with --warehouse')
     if args.warehouse:
         import sys
         sys.path.insert(0, str(ROOT))
         from analytics.dashboard import load_dashboard
         payload = load_dashboard(args.warehouse, args.private)
     else:
-        payload = json.loads((ROOT / 'data/dashboard-demo.json').read_text())
+        if args.demo == 'acceptance':
+            payload = json.loads((ROOT / 'data/dashboard-demo.json').read_text())
+        else:
+            import subprocess
+            payload = json.loads(subprocess.check_output(['node', str(ROOT / 'scripts/overview-demo.mjs')], text=True))
         if payload['synthetic'] is not True:
             raise ValueError('Default fixture must be synthetic')
     server = make_server(payload, args.port)

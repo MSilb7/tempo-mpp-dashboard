@@ -10,13 +10,13 @@ class PreviewTests(unittest.TestCase):
         handler = object.__new__(PreviewHandler)
         handler.server = SimpleNamespace(server_port=8000)
         handler.headers = {'Host': '127.0.0.1:8000'}
-        for path in ['/', '/index.html', '/app.js', '/style.css', '/data/demo.json?cache=1']:
+        for path in ['/', '/index.html', '/app.js', '/style.css', '/overview.css', '/lib/dashboard-overview.mjs', '/lib/dashboard-charts.mjs', '/data/demo.json?cache=1']:
             handler.path = path
             with patch.object(SimpleHTTPRequestHandler, 'send_head', return_value='asset') as serve:
                 self.assertEqual(handler.send_head(), 'asset')
                 serve.assert_called_once()
         for path in ['/.local/live-analytics/latest.json', '/.env', '/.git/config',
-                     '/docs/', '/data/', '/data/../.local/private.json', '/%2elocal/private.json']:
+                     '/scripts/overview-demo.mjs', '/docs/', '/data/', '/data/../.local/private.json', '/%2elocal/private.json']:
             handler.path = path
             with patch.object(handler, 'send_error') as error, patch.object(SimpleHTTPRequestHandler, 'send_head') as serve:
                 handler.send_head()

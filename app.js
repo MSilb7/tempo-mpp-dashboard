@@ -1,4 +1,6 @@
-import {select, formatAmount} from './lib/dashboard-model.mjs';
+import {formatAmount} from './lib/dashboard-model.mjs';
+import {overview,percentChange,shiftDay} from './lib/dashboard-overview.mjs';
+import {activityChart,fundingChart} from './lib/dashboard-charts.mjs';
 const $ = id => document.getElementById(id);
 const names = {free_credit:'Free credit', paid_reported:'Reported paid', paid_inferred:'Inferred paid', unknown:'Unknown', paid_top_up:'Paid top-up', refund:'Refund', customer_charge:'Customer charge', provider_settlement:'Provider settlement', funding:'Funding', internal:'Internal', fee:'Fee'};
 const name = value => names[value] || value;
@@ -15,14 +17,41 @@ function render(data) {
   const f=Object.fromEntries(['token','role','tool','from','to','cadence'].map(id=>[id,$(id).value]));
   const token=data.tokens.find(t=>t.id===f.token);
   if (!token) { $('status').textContent='No eligible token activity in this publication.'; return; }
-  const result=select(data,f);
+  const result=overview(data,f);
+  $('filter-summary').textContent=`${f.from} – ${f.to}`;
+  $('selection-label').textContent=`${name(f.role==='all'?'All roles':f.role)} · ${f.from} – ${f.to}`;
+  $('volume-title').textContent=f.role==='customer_charge'?'Customer spending':f.role==='provider_settlement'?'Provider settlement':'Transfer volume';
+  $('tool-count').textContent=result.tools.filter(t=>t.tool!=='unknown').length;
+  $('tool-note').textContent=result.tools.some(t=>t.tool==='unknown')?'Plus unresolved tool activity':'Resolved tool labels in selection';
+  for(const [id,value,prior] of [['amount-change',result.amount,result.previous?.amount],['payment-change',result.payments.length,result.previous?.payments.length],['payer-change',result.payers,result.previous?.payers]]) {
+    const change=percentChange(value,prior??null);
+    $(id).textContent=change===null?'':`${change} vs previous period`;
+    $(id).classList.toggle('negative',change?.startsWith('−')??false);
+  }
+  $('comparison-note').textContent=result.comparisonAvailable?`Synthetic scenario comparison: ${result.previousFrom} – ${result.previousTo}. A zero prior value has no percentage change.`:'Period comparison unavailable: a complete preceding window is required.';
+  const metric=$('chart-metric').value;
+  activityChart($('activity-chart'),result.timeline,metric,token);
+  $('chart-subtitle').textContent=metric==='amount'?`${token.symbol||'Atomic units'} · ${f.cadence==='week'?'UTC calendar weeks':f.cadence==='month'?'UTC calendar months':'UTC days'}`:metric==='payers'?'Distinct addresses within each calendar bucket':'Canonical payment movements';
+  $('chart-note').textContent=result.completeSyntheticSpan?'Invented scenario; empty buckets are zero only within its complete date span.':'Selected observations only. Gaps are unobserved; no complete trend or growth claim.';
+  fundingChart($('funding-composition'),result.groups,result.amount,token,name);
+  $('tool-rows').replaceChildren();
+  const rank=$('rank-by').value;
+  const rankValue=t=>rank==='amount'?t.amount:BigInt(rank==='payments'?t.payments:t.payers.size);
+  for(const t of result.tools.sort((a,b)=>rankValue(a)>rankValue(b)?-1:rankValue(a)<rankValue(b)?1:a.tool.localeCompare(b.tool))) {
+    const tr=document.createElement('tr');
+    const share=result.amount?(t.amount*1000n+result.amount/2n)/result.amount:0n;
+    for(const value of [t.tool,formatAmount(t.amount,token),`${share/10n}.${share%10n}%`,t.payments,t.payers.size]) tr.append(cell(String(value)));
+    const action=cell('');const button=document.createElement('button');button.textContent='Filter';button.setAttribute('aria-label',`Filter to ${t.tool}`);
+    button.addEventListener('click',()=>{$('tool').value=t.tool;render(data);});action.append(button);tr.append(action);$('tool-rows').append(tr);
+  }
+  if(!result.tools.length) row('tool-rows',['No observed tools','','','','','']);
   $('status').textContent=f.from && f.to && f.from>f.to ? 'The start date is after the end date.' : result.payments.length ? '' : 'No observed payments match these filters. This does not establish zero chain activity.';
   $('amount').textContent=formatAmount(result.amount,token);
   $('payment-count').textContent=result.payments.length;
   $('tx-count').textContent=result.transactions;
   $('payer-count').textContent=result.payers;
   $('recipient-count').textContent=result.recipients;
-  $('amount-note').textContent=`${f.role==='all'?'Gross transfers across roles; not customer demand.':name(f.role)+', based on the evidence below.'} USD unavailable.`;
+  $('amount-note').textContent=`${f.role==='all'?'Gross transfers across roles; not customer demand.':name(f.role)+'.'} USD unavailable.`;
   for (const id of ['funding-rows','payment-rows','credit-rows','timeline']) $(id).replaceChildren();
   for (const g of result.groups) row('funding-rows',[name(g.origin),g.evidence,g.confidence,formatAmount(g.amount,token),g.ids.size]);
   const maximum=result.timeline.reduce((n,g)=>g.amount>n?g.amount:n,1n);
@@ -46,15 +75,25 @@ async function start() {
   if (!response.ok) throw new Error('Dashboard publication is unavailable. Start scripts/preview.py with a validated warehouse or use the synthetic preview.');
   const data=await response.json();
   if (data.schemaVersion!==1 || typeof data.synthetic!=='boolean') throw new Error('Unsupported dashboard publication.');
-  $('mode').textContent=data.synthetic?'Synthetic acceptance sample':'Private saved production sample';
+  const multi=data.synthetic===true && data.scenario?.id==='overview-eight-weeks-v1';
+  $('mode').textContent=multi?'Synthetic multi-week scenario':data.synthetic?'Synthetic acceptance sample':'Private saved production sample';
   const c=data.coverage;
   $('coverage').textContent=`Observed dates: ${c.start} through ${c.end}. ${c.scope} Incomplete daily coverage; selection bias applies. Acquired ${c.acquiredFrom} through ${c.acquiredThrough}. Self-transfers excluded: ${c.selfTransfersExcluded}.`;
-  for (const t of data.tokens) option('token',t.id,`${t.symbol || 'Unreviewed token'} — ${t.id}`);
+  $('coverage-summary').textContent=multi?'8 invented weeks • UI validation only':`${c.start} – ${c.end} • Selected receipts • Incomplete coverage`;
+  $('scenario-note').textContent=multi?'This invented UI scenario is not an audited SQLMesh publication or evidence of actual adoption. Funding mixes are supplied synthetic allocations, not a new FIFO calculation.':'Saved observed activity; missing history cannot establish acquisition, retention or churn.';
+  for (const t of data.tokens) option('token',t.id,t.symbol || 'Unreviewed token');
   for (const tool of [...new Set(data.payments.map(p=>p.tool))].sort()) option('tool',tool,tool);
-  $('from').value=c.start; $('to').value=c.end;
+  $('from').value=multi?shiftDay(c.end,-27):c.start; $('to').value=c.end;
+  if(multi) { $('role').value='customer_charge';$('cadence').value='week';$('range-presets').hidden=false; }
+  $('last-four').addEventListener('click',()=>{$('from').value=shiftDay(c.end,-27);$('to').value=c.end;render(data);});
+  $('all-eight').addEventListener('click',()=>{$('from').value=c.start;$('to').value=c.end;render(data);});
+  $('filter-panel').open=!matchMedia('(max-width:800px)').matches;
   $('rule').textContent=data.rule?`Provisional funding rule v${data.rule.version}: ${data.rule.confidence} confidence, ${data.rule.status}. Applies to event times from ${data.rule.validFrom} until ${data.rule.validTo} (exclusive). Later events remain unknown unless separately evidenced.`:'No provisional funding rule selected.';
   $('footer').textContent=`Publication ${data.publication}.${data.fundingPolicy ? ' Funding policy '+data.fundingPolicy.reference+', recorded '+data.fundingPolicy.recordedAt+'; registry '+data.fundingPolicy.registryRef+'.' : ''} Frozen local preview; restart after a successful rebuild to load a new publication. Opaque references are not anonymization; keep this sample private.`;
-  for (const id of ['token','role','tool','from','to','cadence']) $(id).addEventListener('change',()=>render(data));
+  if(data.synthetic) $('footer').textContent=`${multi?'Invented UI scenario':'Audited synthetic acceptance publication'}: ${data.publication}. No live acquisition or paid calls. Refresh by restarting the local preview.`;
+  for (const id of ['token','role','tool','from','to','cadence','chart-metric','rank-by']) $(id).addEventListener('change',()=>render(data));
+  for(const link of document.querySelectorAll('a[href="#methodology"]')) link.addEventListener('click',()=>{$('methodology').open=true;});
   $('dashboard').hidden=false; render(data);
+  window.addEventListener('resize',()=>render(data));
 }
 start().catch(error=>{ $('dashboard').hidden=true; $('status').textContent=error.message; });

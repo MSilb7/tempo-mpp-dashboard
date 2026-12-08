@@ -12,6 +12,8 @@ Build a business intelligence dashboard that explains agentic-payment adoption, 
 
 The user already specified the business questions and key metrics. The intended end product is a compact, interactive BI dashboard, with DefiLlama and Artemis as analytical design references: KPI summaries, time-series comparisons, shared filters, service rankings, funding breakdowns, retention cohorts and conversion/milestone analysis. Metrics and charts lead; detailed methodology and provenance use contextual or expandable views while material qualifications remain visible. The deployed page's report/promotional presentation is implementation drift, not the accepted final design. [Dashboard design](DASHBOARD_DESIGN.md) owns layout, interactions, metric-to-question mapping and acceptance.
 
+Implementation slice (2026-12-08): the local overview now offers compact KPIs, responsive time-series bars, shared filters, ranked tool drilldowns and separately labeled funding composition on an invented eight-week scenario. Synthetic-only comparisons cannot imply complete real-data coverage. The hosted public page and future adoption/cohort/valuation models remain separate work.
+
 Reconciled 2026-12-08 against the user's screenshot and explicit design correction. This clarifies the existing product goal; it does not authorize new public disclosure or claim that missing adoption models are implemented.
 
 ## Confirmed decisions
@@ -89,7 +91,7 @@ The connection adapter, portable container definition and offline benchmark harn
 
 User requested end-to-end evaluation to support ongoing improvement. The first implementation provides offline acceptance from acquisition through audited publication and machine-readable diagnostics. Changes to metric semantics and ground truth remain explicit reviewed decisions.
 
-2026-12-08: user requested a recurring zero-discrepancies goal/loop like other repositories. The [continuous quality contract](CONTINUOUS_QUALITY.md) defines daily synthetic checks, rotating exploratory review, an explicit findings queue and up to three bounded safe repairs per run through draft PRs. Blocked/unverified findings remain visible; passing tests do not prove complete coverage or no unknown bugs. Scheduling is a client adapter, not the production analytics pipeline. Live canaries, automatic merges and paid tests remain disabled.
+2026-12-08: user requested a recurring zero-discrepancies goal/loop like other repositories. The [continuous quality contract](CONTINUOUS_QUALITY.md) defines daily synthetic checks, rotating exploratory review, an explicit findings queue and up to three bounded safe repairs per run through draft PRs. Blocked/unverified findings remain visible; passing tests do not prove complete coverage or no unknown bugs. Scheduling is a client adapter, not the production analytics pipeline. Live canaries and paid tests remain disabled. A later user instruction on 2026-12-08 authorizes agents to finish straightforward reviewed PRs, including bounded SAFE-FIX work, through merge once all final-head checks pass; [merge policy](MERGE_POLICY.md) owns eligibility and boundaries. This supersedes the initial blanket no-merge rule.
 
 ## Known workflow validation
 

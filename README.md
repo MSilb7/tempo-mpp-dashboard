@@ -6,7 +6,7 @@ For the opt-in MotherDuck adapter, portable container and offline benchmark harn
 
 Explore machine-payment activity without confusing settled transfers with workflow purpose.
 
-The dashboard defaults to an audited synthetic acceptance sample. It also supports an explicit localhost-only preview of a minimized saved-production publication. See [dashboard testing](docs/DASHBOARD_TESTING.md) for synthetic checks, private preview and data boundaries. Ingestion, SQLMesh and publication run locally; no hosted operator integration is connected.
+The local BI dashboard defaults to an explicitly invented eight-week scenario for testing charts and filters; `--demo acceptance` selects the original audited synthetic SQLMesh fixture. The hosted public snapshot is a separate interface and is unchanged by this local redesign. It also supports an explicit localhost-only preview of a minimized saved-production publication. See [dashboard testing](docs/DASHBOARD_TESTING.md) for synthetic checks, private preview and data boundaries. Ingestion, SQLMesh and publication run locally; no hosted operator integration is connected.
 
 ## Start here
 
