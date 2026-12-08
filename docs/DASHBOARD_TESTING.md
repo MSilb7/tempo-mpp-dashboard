@@ -72,7 +72,7 @@ Seven baseline Chromium checks verify:
 
 The seven tests include a negative control: only the served test copy of `app.js` relabels inferred paid as reported paid, while totals stay correct. The **same funding-table oracle** used by the positive case must reject that specific mismatch; a timeout or unrelated error cannot satisfy it. Repository application code and warehouses are never mutated by this control.
 
-Two additional overview tests verify fixed multi-week totals, comparisons, responsive charts, funding evidence, ranked-tool drilldown, token/cadence controls and empty selections; a separate public-release test brings the suite to ten. Synthetic desktop/mobile review screenshots remain ignored under `.local/browser-tests/`.
+Two additional overview tests verify fixed multi-week totals, comparisons, responsive charts, funding evidence, ranked-tool drilldown, token/cadence controls and empty selections; a separate public-release test plus a sparse-count/zero-bar regression bring the suite to eleven. Synthetic desktop/mobile review screenshots remain ignored under `.local/browser-tests/`.
 
 CI's `dashboard-browser` job runs on PRs and main alongside `offline-validation` and `container-smoke`. All three must pass on the reviewed revision before accepting a browser-related change. The browser job is separate from the portable analytics container; its rendering result is not implied by the container eval. Tests have no retries and fail on focused tests. Local failure screenshots/traces stay in ignored `.local/browser-tests/`; CI retains assertion diagnostics in job logs, with no automatic trace upload. To inspect a local synthetic trace, run `npx --no-install playwright show-trace ../.local/browser-tests/<case>/trace.zip` from `browser/`.
 

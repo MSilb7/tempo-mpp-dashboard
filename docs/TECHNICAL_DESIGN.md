@@ -1,5 +1,7 @@
 # Technical design
 
+Review-to-merge orchestration follows [MERGE_POLICY.md](MERGE_POLICY.md): agents may complete eligible reviewed PRs after exact-head browser, offline and container checks. This is a workflow policy, not a change to analytics semantics or automatic deployment.
+
 ## Target analytical interface
 
 [Dashboard design](DASHBOARD_DESIGN.md) owns the confirmed BI experience and its question-to-view map. Implement compact shared filters, KPI/trend panels, tool rankings, evidence-aware funding views, cohort heatmaps and milestone paths over audited publication contracts. The current public file supports only fixed-window chain aggregates; richer filters and adoption views require appropriate aggregate grains and additional models, without promoting private labels into public data. Preserve distinct-count semantics, shared filter state, confidence labels and browser acceptance. The first local overview slice is implemented; the hosted public page and missing adoption/cohort models do not yet satisfy the full target. `scripts/overview-demo.mjs` constructs an explicitly invented eight-week scenario on the projection interface; it is not passed off as a SQLMesh publication. `lib/dashboard-overview.mjs` reuses exact selection/set-union logic for ranking and equal-length prior-window comparisons, gated to the complete synthetic scenario only. Responsive SVGs and separate funding indicators are presentation code in `lib/dashboard-charts.mjs`; no FIFO or accounting rules move into the UI. `overview.css` is separate from the public release stylesheet.

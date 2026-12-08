@@ -54,3 +54,13 @@ test('mobile overview prioritizes metrics and chart with accessible collapsed fi
   await expect(page.locator('#activity-chart')).toContainText('No observed activity');
   await expect(page.locator('#funding-composition')).toContainText('No funding allocations');
 });
+
+test('count axes use truthful integer ticks and zero buckets have no positive bar',async({page,previewURL})=>{
+  await page.goto(previewURL);
+  await page.getByRole('combobox',{name:'Chart metric',exact:true}).selectOption('payments');
+  await expect(page.locator('#activity-chart text[text-anchor="end"]')).toHaveText(['0','1','2','3','4']);
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('day');
+  await expect(page.locator('#activity-chart [data-period="2026-02-05"]')).toHaveAttribute('height','0');
+  await expect(page.locator('#activity-chart [data-period="2026-02-05"]')).toHaveAttribute('aria-label','2026-02-05: 0 movements');
+  await expect(page.locator('#payment-count')).toHaveText('12');
+});

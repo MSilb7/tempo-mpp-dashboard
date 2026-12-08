@@ -1,5 +1,9 @@
 # Research basis
 
+## BI review and merge policy — 2026-12-08
+
+Review reproduced duplicate integer labels on the count axis: a maximum of three yielded ticks 0,0,1,2,3 at quarter-scale positions. Zero buckets also received a one-pixel bar. A synthetic browser regression failed before the fix. The scale now uses four exact integer-unit intervals and zero values have zero-height bars; payment totals and evidence classifications are unchanged. The current PR #12 checks own final browser/offline/container validation. The standing merge preference is recorded in MERGE_POLICY.md; no paid test, live acquisition or deployment is part of this review.
+
 PR #11 ordered merge completed as `6440938` after candidate `0ec707b` passed [browser, offline and container CI](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48174796799). The connector recovered from the earlier approval-review timeouts; no browser sign-in was needed. The BI overview is tracked separately in [draft PR #12](https://github.com/MSilb7/tempo-mpp-dashboard/pull/12), now targeting main.
 
 ## Synthetic BI overview — 2026-12-08
