@@ -1,0 +1,45 @@
+# Public aggregate dashboard
+
+Deployed site: [Tempo MPP Observatory](https://tempo-mpp-observatory.msilb7.workers.dev/). Initial release code `cf03d23` passed [all three CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480) and hosted browser/readback verification. Deployment receipt and generated data remain in ignored local release storage. Source review and final checks are recorded in [PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11), retargeted to main after browser PR #10 merged. Deployment and Git review are separate actions.
+
+The user authorized an ungated Cloudflare site using real payment aggregates on 2026-12-08. Unshared URLs are still public. Public chain facts do not make authenticated API responses, user/operator reports, wallet ownership or workflow associations public. This release deliberately excludes those private inputs.
+
+## Release boundary
+
+`analytics.public_site` reads an existing immutable audited publication through the checked dashboard loader, then constructs a new allowlisted aggregate schema. It uses only positive MPP payment facts excluding self-transfers and token metadata from the checked-in public token registry. All role/tool assertions, funding credits/allocations, wallet membership, source text, evidence references, payment IDs, transaction IDs, wallet identifiers and opaque identity hashes are discarded. No public classification is inferred from private labels. Consequently the site shows gross MPP transfer volume, not tool spending, customer demand or free/paid funding attribution. Unknown remains unavailable, not free or confirmed paid.
+
+Amounts stay exact atomic-unit strings, per token. Counts are computed from identity sets locally for each observed window and each calendar bucket; identity sets are never exported. The browser selects a precomputed window rather than summing daily distinct counts. Daily, UTC Monday weekly, monthly and all-observed windows are available. Missing periods are unobserved, not zero ecosystem activity. Small aggregate cells are not a guarantee of anonymity.
+
+Acquisition dates, observed dates, selection bias and incomplete coverage remain visible. Export generation time is not acquisition freshness. This is a frozen saved-data snapshot; ingestion, SQLMesh, durable checkpoints and private evidence remain local. No cloud model runner, remote database or automatic refresh is provisioned.
+
+## Build and review a release
+
+Use the pinned analytics venv. Choose a **new ignored output directory**; the builder refuses overwriting an existing release and copies only six serving files plus the header configuration.
+
+```sh
+.local/venv/bin/python -m analytics.public_site \
+  --home .local/approved-audited-warehouse \
+  --output .local/public-releases/release-name \
+  --allow-live-public-aggregates
+node deploy/make-bundle.mjs .local/public-releases/release-name > .local/deploy-bundle.json
+```
+
+Without the explicit live-export flag, live input is rejected. The output must remain under ignored `.local/`; even approved live aggregates are not committed as test fixtures. Compare exact amount/movement/transaction/address counts against the source publication independently. Scan the output against source identity/provenance references. Inspect every emitted file; never upload a warehouse, `latest.json`, repository root, `.local/` directory or private preview projection.
+
+Run exporter unit tests, Node tests and the synthetic browser suite. Require `dashboard-browser`, `offline-validation` and `container-smoke` on the release code revision. Public UI tests use invented aggregate responses; saved production evidence never becomes a fixture. The container includes the public exporter/assets so the release contract travels with the runner.
+
+## Hosting and deployment
+
+Use **Workers Static Assets, with no Worker script or bindings**, at a dedicated `tempo-mpp-observatory` project. Static asset requests/storage are free under the [documented billing model](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). No paid API, compute benchmark or analytics backend is used. No custom domain is required; the account's existing workers.dev subdomain supplies HTTPS.
+
+The connected Cloudflare API can deploy the reviewed bundle using `deploy/cloudflare-static.mjs`. Pass an authenticated `cloudflare.request` adapter, standard `fetch`, the chosen account ID, site name and parsed bundle. The implementation registers the complete six-file manifest, uploads only requested hashes using the temporary upload JWT, and redeems the completion JWT in a metadata-only Worker upload. JWTs stay in memory and are neither returned nor stored. It then enables workers.dev and disables version-preview URLs. It refuses unexpected paths, a private-preview payload, unexpected nested keys and invalid scalar types before any network call. Version 1 accepts ordinal token IDs, bounded ASCII ticker symbols, exact atomic integer strings and fixed observed-window labels; it does not accept arbitrary free text. This guard is schema validation, not a substitute for reviewing the exporter and the six asset files. `_headers` is passed as asset configuration, not a public file.
+
+API reference: [direct static asset uploads](https://developers.cloudflare.com/workers/static-assets/direct-upload/). This repository uses the connected API, so it has no new Wrangler/CLI configuration or stored credentials. Teammates need their own scoped authorized connector; if using a CLI later, follow the current Cloudflare skill's `cf` workflow.
+
+The public asset list is `/index.html`, `/app.js`, `/style.css`, `/404.html`, `/robots.txt` and `/public-data.json`. Missing paths return 404; no API route exposes the private dashboard. Same-origin CSP, no-store, no-referrer and nosniff headers are configured. Robots/noindex is a search-engine hint, **not access control**.
+
+After deployment, verify HTTPS responses, mode/coverage, exact totals and filters, plus 404s for `/api/dashboard`, `/latest.json`, `/.local/` and `/data/dashboard-demo.json`. Compare the served aggregate JSON byte-for-byte with the reviewed release. Record the version and URL in the local release receipt and sanitized status docs. Actual deployment is only claimed after readback.
+
+## Refresh and recovery
+
+Every refresh repeats the audited local build, public export review, tests and explicit upload. Uploads create a new asset version; prior successful assets remain in Cloudflare version history. If validation/upload fails before the final metadata update, the previous deployed version is unchanged. If enabling the public route fails after upload, inspect actual Worker/version state before retrying. For rollback, redeploy the prior reviewed six-file bundle (kept in ignored local release storage), then verify readback. Do not expose a private warehouse as a recovery shortcut.

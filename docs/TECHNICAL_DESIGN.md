@@ -1,10 +1,18 @@
 # Technical design
 
+## Target analytical interface
+
+[Dashboard design](DASHBOARD_DESIGN.md) owns the confirmed BI experience and its question-to-view map. Implement compact shared filters, KPI/trend panels, tool rankings, evidence-aware funding views, cohort heatmaps and milestone paths over audited publication contracts. The current public file supports only fixed-window chain aggregates; richer filters and adoption views require appropriate aggregate grains and additional models, without promoting private labels into public data. Preserve distinct-count semantics, shared filter state, confidence labels and browser acceptance. This target is not implemented by the current report-like static page.
+
+## Public static release
+
+`analytics.public_site` adds a separate chain-only aggregate export from immutable audited publications. Explicit scalar fields and locally computed distinct sets produce per-token observed-window summaries and day/week/month series; no identity sets, payment rows, private assertion labels or provenance references leave the warehouse. `public-site/` renders those precomputed cells without summing distinct counts across buckets. `deploy/` implements an allowlisted Workers Static Assets upload with metadata-only hosting and in-memory upload tokens. Before contacting Cloudflare, it independently validates exact nested keys and scalar formats across the entire public JSON contract; synthetic cross-language tests keep the Python exporter and JavaScript guard compatible. [Public deployment](PUBLIC_DEPLOYMENT.md) owns policy, rollback, validation and frozen-snapshot limitations.
+
 [System diagrams](ARCHITECTURE.md) visualize these contracts; [Start here](START_HERE.md) is the teammate walkthrough.
 
 ## Selected cloud target
 
-MotherDuck Lite is the selected v1 analytical backend; SQLMesh and DuckDB dialect remain. Proposed execution uses Cloudflare orchestration and a portable Linux container, with validated publications as the serving boundary. A managed PostgreSQL state connection needs validation/provider selection. [Backend decision](BACKEND_DECISION.md) defines required scale/backfill/recovery benchmarks and portable backend boundaries; a small VM with ordinary DuckDB is the first alternative before a larger subscription, with DuckLake a later option. The adapter and portable container definition are implemented, with offline configuration and local benchmark tests. Container build and network-disabled execution passed CI on 2026-11-21. Real MotherDuck/PostgreSQL connections and cloud deployment remain unverified. See [runner runbook](RUNNER.md).
+MotherDuck Lite is the selected v1 analytical backend; SQLMesh and DuckDB dialect remain. Proposed execution uses Cloudflare orchestration and a portable Linux container, with validated publications as the serving boundary. A managed PostgreSQL state connection needs validation/provider selection. [Backend decision](BACKEND_DECISION.md) defines required scale/backfill/recovery benchmarks and portable backend boundaries; a small VM with ordinary DuckDB is the first alternative before a larger subscription, with DuckLake a later option. The adapter and portable container definition are implemented, with offline configuration and local benchmark tests. Container build and network-disabled execution passed CI on 2026-11-21. Real MotherDuck/PostgreSQL connections and cloud analytics execution remain unverified; the separate public static release above is deployed. See [runner runbook](RUNNER.md).
 
 ## Current implementation
 

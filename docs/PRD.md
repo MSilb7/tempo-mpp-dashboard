@@ -1,8 +1,18 @@
 # Product brief
 
+## Public snapshot release — 2026-12-08
+
+User authorized an ungated Cloudflare site with real aggregates and private details excluded. The [public release contract](PUBLIC_DEPLOYMENT.md) publishes only chain-derived amounts/counts with explicit observed coverage. Private role/tool/funding assertions and all payment-level identifiers/provenance stay out. No login, new paid tests or live refresh is required for this first frozen release; cloud analytics execution remains separate future work.
+
 ## Goal
 
-Make MPP payment flows understandable while exposing the limits of public evidence about underlying use cases. [Objectives and delivery gates](OBJECTIVES.md) prioritize the Mercator adoption work and its acceptance criteria.
+Build a business intelligence dashboard that explains agentic-payment adoption, usage, retention and conversion to paid funding, starting with Mercator/MPP. Make payment flows and the limits of the underlying evidence understandable through interactive analysis. [Objectives and delivery gates](OBJECTIVES.md) prioritize the Mercator adoption work and its acceptance criteria.
+
+## Dashboard experience — confirmed 2026-12-08
+
+The user already specified the business questions and key metrics. The intended end product is a compact, interactive BI dashboard, with DefiLlama and Artemis as analytical design references: KPI summaries, time-series comparisons, shared filters, service rankings, funding breakdowns, retention cohorts and conversion/milestone analysis. Metrics and charts lead; detailed methodology and provenance use contextual or expandable views while material qualifications remain visible. The deployed page's report/promotional presentation is implementation drift, not the accepted final design. [Dashboard design](DASHBOARD_DESIGN.md) owns layout, interactions, metric-to-question mapping and acceptance.
+
+Reconciled 2026-12-08 against the user's screenshot and explicit design correction. This clarifies the existing product goal; it does not authorize new public disclosure or claim that missing adoption models are implemented.
 
 ## Confirmed decisions
 
@@ -11,7 +21,7 @@ Make MPP payment flows understandable while exposing the limits of public eviden
 - Public-chain analytics and published-workflow analytics must remain distinguishable.
 - Prioritize ingestion, data modeling and storage before dashboard UX (2026-11-18).
 - Primary v1 population: MPP-tagged transfers; broader Tempo activity is a separately labeled comparison.
-- V1 UI can be simple metric cards/charts with date, cadence and segment controls. Detailed UX comes later.
+- V1 can start with basic cards/charts and date, cadence and segment controls, within the BI dashboard direction above. The earlier decision to defer detailed UX did not make a report-style page the end design.
 - Use SQLMesh with DuckDB initially; expect AI-assisted development and frequent historical label backfills. SQLMesh learning is welcome; dbt familiarity is not a deciding constraint.
 
 - V1 analytical backend: MotherDuck Lite (confirmed 2026-11-20), retaining SQLMesh and DuckDB SQL. DuckLake is a future migration option. See [backend decision and acceptance work](BACKEND_DECISION.md).

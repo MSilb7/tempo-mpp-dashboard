@@ -1,5 +1,7 @@
 # Tempo MPP Dashboard
 
+[Open the public aggregate dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/) — a frozen, selected real-payment snapshot with explicit incomplete coverage. Private evidence stays local; refresh is manual. See [deployment and data boundaries](docs/PUBLIC_DEPLOYMENT.md).
+
 For the opt-in MotherDuck adapter, portable container and offline benchmark harness, see the [runner runbook](docs/RUNNER.md). Local DuckDB remains the default; remote execution and provisioning are not enabled.
 
 Explore machine-payment activity without confusing settled transfers with workflow purpose.

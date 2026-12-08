@@ -1,5 +1,25 @@
 # Research basis
 
+## BI product-direction reconciliation — 2026-12-08
+
+User feedback on the deployed page identifies an overly report/promotional layout and confirms BI-tool, DefiLlama and Artemis style as the target. Existing objectives and ADOPTION_CONTRACT already capture the spending, funding, growth, cohort and conversion questions. Classification: IMPLEMENTATION-DRIFT for the current presentation; NEW-UNCAPTURED for explicit BI information hierarchy. PRD and [dashboard design](DASHBOARD_DESIGN.md) now preserve that direction and distinguish completed data validation from outstanding product/UI acceptance. References are user-supplied design direction, not independently researched feature comparisons. No screenshot, live data or credentials are committed; no UI deployment or paid validation is implied by these documentation changes.
+
+## Ordered PR review — 2026-12-08
+
+PR #10 review found no blocking issue in synthetic browser isolation, fixed totals, evidence separation, negative controls or the CI gate. All three jobs passed on `68e7260` in [run 48160224832](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48160224832), then the user-authorized merge produced `8a414a7`. C-UI1 is closed.
+
+PR #11 review found that the deployment client validated only top-level JSON keys; an unexpected nested private field could pass its upload guard. The exporter itself already emits explicit aggregate fields, and no leak in the deployed release was observed. The client now validates exact keys and scalar types throughout coverage, tokens, windows, cells and chart series before any network call. Synthetic mutation tests reject nested references and malformed metric objects, and a Python-to-JavaScript test verifies the real export satisfies this independent guard. The tests make no Cloudflare calls. The current [PR #11 checks](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11/checks) are the final acceptance record, including browser, offline pipeline and container eval. Live evidence and credentials remain ignored; no refresh, redeployment or paid tests are part of this review.
+
+
+## Public deployment verification — 2026-12-08
+
+Release code `cf03d23` passed [CI run 48163843480](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480): dashboard-browser, offline-validation and container-smoke, including network-disabled eval. The authorized [public site](https://tempo-mpp-observatory.msilb7.workers.dev/) was uploaded as assets-only (no Worker script or bindings), deployment `1d79636255c44f10adc8860a9b41fe78`. Workers.dev is enabled and version-preview URLs disabled. After an initial transient HTTP 403, HTTPS readback passed: serving paths return 200; `/api/dashboard`, `/latest.json`, `/.local/` and `/data/dashboard-demo.json` return 404. The served aggregate JSON matches the reviewed local bytes; CSP and no-store headers are present. The rendered real-data mode, exact totals, observed-day selection and weekly chart were exercised in the hosted browser. The generated release and receipt remain ignored locally. No private assertions or identity/provenance references were exported; no new acquisition or paid tests ran. [PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11) records source review and final CI/merge status; #10 has since merged and #11 now targets main. CI evidence above applies to deployed code, before the documentation-only deployment receipt.
+
+
+## Public aggregate release preparation — 2026-12-08
+
+User approved ungated hosting of real aggregates with private details excluded. The new exporter strips all private labels, funding/account associations and payment/transaction/wallet/provenance references, and computes exact per-token window counts locally. Three synthetic exporter tests, 49 Node tests (including mock deployment failure/privacy checks) and eight Chromium tests pass. A saved audited production publication was exported into ignored `.local/public-releases/`, with independently checked totals/counts and identity/reference exclusion. No acquired evidence or live aggregate file is committed. Actual Cloudflare upload/readback and final CI are separate acceptance steps; no new acquisition or paid API tests occurred.
+
 ## Automated rendered acceptance — 2026-12-08
 
 Pinned Playwright 1.65.2/Chromium tests exercise the real application and ephemeral synthetic preview through DOM interactions, without importing frontend aggregation helpers. Seven local browser tests pass: mixed-origin totals/provenance; deliberate label-corruption rejection; role/tool separation and provider unknowns; inclusive/empty/inverted dates; UTC calendar buckets; supplemental second-token exactness above the safe-integer limit; and narrow-layout/keyboard focus. The negative control changes only a served test script and must fail the same fixed funding-table oracle used by the normal case, with correct totals still present. No application file or warehouse is modified.

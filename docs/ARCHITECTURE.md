@@ -1,6 +1,6 @@
 # System diagrams
 
-These diagrams describe the implemented local system unless explicitly marked proposed. [Start here](START_HERE.md) provides runnable commands; [technical design](TECHNICAL_DESIGN.md) owns detailed contracts.
+These diagrams describe the implemented local pipeline and separate public static release unless explicitly marked proposed. [Start here](START_HERE.md) provides runnable commands; [technical design](TECHNICAL_DESIGN.md) owns detailed contracts.
 
 ## Acquisition, modeling and serving boundary
 
@@ -25,10 +25,16 @@ flowchart TD
     PUB --> PROJECTION[Minimal dashboard projection]
     DEMO[data/dashboard-demo.json synthetic fixture] --> PREVIEW[Loopback-only frozen preview]
     PROJECTION --> PREVIEW
+    PROJECTION --> EXPORT[Explicit chain-only aggregate export]
+    EXPORT --> REVIEW[Privacy and exact-total release checks]
+    REVIEW --> STATIC[Cloudflare static assets]
+    STATIC --> PUBLIC[Ungated frozen aggregate dashboard]
     PREVIEW --> UI[Evidence-aware browser filters and charts]
 ```
 
-The browser receives a minimized projection through the local preview, with an explicit private opt-in for live data. Full publications and raw evidence are not served. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
+The public release discards payment identities, all private assertions and provenance references before upload. It serves only precomputed per-token aggregate cells and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
+
+The private browser receives a minimized projection through the local preview, with an explicit private opt-in for live data. Full publications and raw evidence are not served. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
 
 The [durable acquisition coordinator](INGESTION.md) now checkpoints discovery windows and receipt batches in SQLite, then invokes this same snapshot/SQLMesh boundary. Its ledger includes empty and unfinished windows; publication provenance includes imported windows only.
 
