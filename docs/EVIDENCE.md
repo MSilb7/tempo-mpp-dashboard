@@ -1,5 +1,13 @@
 # Research basis
 
+## Continuous quality setup — 2026-12-08
+
+Added the [zero-discrepancies contract](CONTINUOUS_QUALITY.md), canonical v8 improvement queue/selector and selector tests in CI. The [setup receipt](quality/2026-12-08-2030.md) distinguishes current maintenance validation from prior PR #8 pipeline/container evidence. Local Node validation passes 46 tests; one automated-browser verification gap remains OPEN. Daily local scheduling was created and read back as ACTIVE; actual first execution remains unverified. No live acquisition, ignored production evidence, paid tests or cloud deployment were used. Zero discrepancies is a bounded evidence-backed goal, not a current claim.
+
+PR #9 review reproduced a coordination mismatch: a `codex/quality-*` PR with its queue key only in the body leaves an otherwise ready item ELIGIBLE; putting the key in its title yields IN-PROGRESS. The contract now requires every claimed key in the title, independent remote checks, isolated validation and inspection of receipts on open PRs. Ready/operator/review blockers cannot be bypassed by a generic safe-fix classification. These are procedure corrections; canonical selector assets and accounting behavior remain unchanged. The PR's exact final-head offline/container checks gate the user-authorized merge; the scheduled worker still cannot merge.
+
+## Initial research — 2026-11-18
+
 Reviewed 2026-11-18. Revalidate evolving implementations before production ingestion.
 
 - MPP memo implementation: https://github.com/wevm/mppx/blob/main/src/tempo/Attribution.ts

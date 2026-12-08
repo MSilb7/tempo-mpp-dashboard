@@ -4,6 +4,8 @@ This project turns selected Tempo payment receipts into evidence-aware MPP metri
 
 Read this guide, then [system diagrams](ARCHITECTURE.md) and [current state](STATUS.md). Modelers and dashboard builders should start with [objectives and delivery gates](OBJECTIVES.md), then read the [adoption contract](ADOPTION_CONTRACT.md) and [decoding confidence gates](DECODING_CONFIDENCE.md). No Cloudflare account, wallet, API key or paid service is needed for the walkthrough.
 
+Ongoing maintenance follows the [zero-discrepancies loop](CONTINUOUS_QUALITY.md), with a shared improvement queue, daily synthetic checks and bounded fixes through review.
+
 ## 1. Prepare a checkout
 
 ```sh
