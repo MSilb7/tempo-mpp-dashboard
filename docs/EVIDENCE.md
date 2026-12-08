@@ -1,5 +1,15 @@
 # Research basis
 
+## Automated rendered acceptance — 2026-12-08
+
+Pinned Playwright 1.65.2/Chromium tests exercise the real application and ephemeral synthetic preview through DOM interactions, without importing frontend aggregation helpers. Seven local browser tests pass: mixed-origin totals/provenance; deliberate label-corruption rejection; role/tool separation and provider unknowns; inclusive/empty/inverted dates; UTC calendar buckets; supplemental second-token exactness above the safe-integer limit; and narrow-layout/keyboard focus. The negative control changes only a served test script and must fail the same fixed funding-table oracle used by the normal case, with correct totals still present. No application file or warehouse is modified.
+
+Initial test development corrected the accessible select locator, independently verified the fixture's one shared recipient, and recognized that the default policy has no provisional mint rule selected. Keyboard checks cover focus traversal rather than assuming identical native select-popup behavior across operating systems. These were test-expectation corrections, not changes to accounting or evidence labels.
+
+Existing Node validation passes 46 tests. The new CI job installs only test dependencies and Chromium, then runs against the owned loopback preview with external browser requests blocked. Python/model and network-disabled container gates remain separate. Saved production previews and their open browser tabs were not touched. Local failure artifacts remain ignored in `.local/browser-tests/`; no live data, credentials, paid requests or cloud resources were used. Remote acceptance and merge are still required before closing C-UI1.
+
+[PR #10](https://github.com/MSilb7/tempo-mpp-dashboard/pull/10) owns review and exact-head CI acceptance: dashboard-browser, offline-validation and container-smoke. Consult its final checks and merge state rather than treating the local results as remote verification.
+
 ## Continuous quality setup — 2026-12-08
 
 Added the [zero-discrepancies contract](CONTINUOUS_QUALITY.md), canonical v8 improvement queue/selector and selector tests in CI. The [setup receipt](quality/2026-12-08-2030.md) distinguishes current maintenance validation from prior PR #8 pipeline/container evidence. Local Node validation passes 46 tests; one automated-browser verification gap remains OPEN. Daily local scheduling was created and read back as ACTIVE; actual first execution remains unverified. No live acquisition, ignored production evidence, paid tests or cloud deployment were used. Zero discrepancies is a bounded evidence-backed goal, not a current claim.

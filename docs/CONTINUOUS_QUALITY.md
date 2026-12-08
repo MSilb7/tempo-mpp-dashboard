@@ -36,10 +36,11 @@ node --test test/*.test.mjs scripts/compounding-status.test.mjs
 node scripts/demo-ingestion.mjs
 .local/venv/bin/python -m unittest discover -s analytics/tests -v
 .local/venv/bin/python -m analytics.evaluate --report .local/quality/system-eval.json
+npm --prefix browser test
 git diff --check
 ```
 
-Create `.local/quality/` first. A shared read-only pinned venv may be used from an isolated worktree; record its path/version, do not copy credentials or existing warehouses. Unit tests/eval use disposable warehouses. Exercise the fresh-warehouse onboarding/repeat-import commands in CI as well. For UI/projection changes, exercise the actual synthetic browser workflow in DASHBOARD_TESTING.md; Node aggregation checks alone do not verify rendering. Container acceptance is obtained from CI or a local network-disabled image run; an unavailable local Docker runtime is not a container pass.
+Create `.local/quality/` first. Install the pinned browser test package/Chromium following DASHBOARD_TESTING.md before running the browser gate; missing dependencies block that gate. A shared read-only pinned venv may be used from an isolated worktree; record its path/version, do not copy credentials or existing warehouses. Unit tests/eval use disposable warehouses. Exercise the fresh-warehouse onboarding/repeat-import commands in CI as well. For UI/projection changes, pass the automated synthetic browser gate and any applicable manual restatement/restart checks in DASHBOARD_TESTING.md; Node aggregation checks alone do not verify rendering. Require the separate `dashboard-browser` job along with offline-validation and container-smoke. Container acceptance is obtained from CI or a local network-disabled image run; an unavailable local Docker runtime is not a container pass.
 
 ## Explore beyond existing tests
 

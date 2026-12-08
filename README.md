@@ -18,6 +18,8 @@ For the full offline system acceptance test and proposed improvement loop, see [
 
 Requires Node.js 22 or newer. No install or build step.
 
+The separate [rendered browser test suite](docs/DASHBOARD_TESTING.md#automated-synthetic-browser-gate) has a pinned test-only Playwright/Chromium installation and runs in CI. Application serving and the ingestion tests below remain dependency-free.
+
 ```sh
 node --test test/*.test.mjs
 node scripts/demo-ingestion.mjs
