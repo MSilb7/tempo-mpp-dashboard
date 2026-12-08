@@ -2,6 +2,8 @@
 
 Follow [the zero-discrepancies loop](../CONTINUOUS_QUALITY.md). Write one sanitized `YYYY-MM-DD-HHMM.md` receipt per actual run, using UTC in the filename and an explicit timestamp in the content. Keep command logs/reports in ignored `.local/quality/`; preserve earlier receipts. Include receipts in the maintenance draft PR, including a report-only PR when needed. Do not make a commit solely to renew evidence without actually running checks.
 
+Before a new run, inspect both main and open maintenance PRs for the latest receipt; an unmerged receipt still records performed work. Label its candidate revision and review state explicitly. If GitHub is unavailable, preserve the receipt in the owned local worktree, report that publication is blocked, and retry through review later; do not discard failed-run evidence or treat it as published.
+
 Required receipt fields:
 
 - Run time, scheduler/manual source, base/main SHA and candidate SHA (or explicitly uncommitted changes); inspected scope and environment.
