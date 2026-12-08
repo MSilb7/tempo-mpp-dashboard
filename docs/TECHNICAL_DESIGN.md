@@ -107,3 +107,9 @@ The funding CLI now defaults to the reviewed chain/address registry in `data/tok
 ## Durable spend/funding integration
 
 [Spend attribution](SPEND_ATTRIBUTION.md) extends snapshot warehouses with additive payment context, append-only role/tool assertions and supersession, versioned whole-wallet policies, derived FIFO allocations and three FULL SQLMesh models. Raw receipt facts remain unchanged. Source changes queue bounded-history rebuilds; independent correspondence/conservation audits and saved-source replay gate atomic publication. User reports are a separate evidence basis in both research and durable interfaces. The existing token registry and classifier are reused; no automatic promotion, refresh, USD conversion or FIFO history-completeness inference occurs.
+
+## Dashboard projection and private serving — 2026-12-04
+
+`analytics/dashboard.py` checks the immutable publication digest and projects only dashboard fields. `scripts/preview.py` serves a frozen projection on loopback with explicit private opt-in, Host/Origin checks, a same-origin content policy and no-store responses. No raw evidence, policy or free-text source is served. Opaque identifier/source references support deduplication and private evidence reconciliation; they are not anonymization. `lib/dashboard-model.mjs` uses BigInt and set unions, while the UI presents separate role/tool and source-evidence dimensions. Unallocated payments become unknown funding. Self-transfers are excluded from this balance-changing view. See [contract and acceptance](DASHBOARD_TESTING.md).
+
+Review hardening (2026-12-08): missing index assets return 404 rather than listing repository directories. The projection and UI also retain opaque source references/evidence for wallet membership and complete-history assumptions separately from funding-source assertions; absent confidence is unknown.
