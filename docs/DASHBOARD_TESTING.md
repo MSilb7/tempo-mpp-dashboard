@@ -38,7 +38,39 @@ These are token amounts, not USD. Four funding-row movement counts must not turn
 - Inspect the source and assertion references, evidence basis, confidence, wallet-membership validity and separate complete-history assumptions. Missing assumption confidence stays unknown. Reported funding does not make FIFO a chain fact.
 - Check an empty selection, narrow screen layout, keyboard focus and the coverage notice.
 
-The Python/Node suites automate projection, conservation, identity unions, exact arithmetic, replay/overlap, corrections and serving boundaries. Browser rendering is a separate acceptance check; the offline system eval alone does not claim to test it. Recorded rendered acceptance is in EVIDENCE.md.
+The Python/Node suites automate projection, conservation, identity unions, exact arithmetic, replay/overlap, corrections and serving boundaries. The browser suite below automates the baseline rendered acceptance; policy/tool restatement and restart examples above remain covered by Python integration and manual browser checks. The offline system eval alone does not claim to test rendering. Recorded acceptance is in EVIDENCE.md.
+
+## Automated synthetic browser gate
+
+From the repository root (Node 22+, Python 3 on PATH):
+
+```sh
+npm ci --prefix browser --ignore-scripts --no-audit --no-fund
+cd browser
+npx --no-install playwright install chromium
+cd ..
+npm --prefix browser test
+```
+
+The test-only package pins Playwright 1.65.2 and its Chromium revision through `browser/package-lock.json`. Linux setup may need `playwright install --with-deps chromium` to install OS libraries, as CI does. Package/browser installation uses the network; test execution uses no payment API, cloud database or paid service. These dependencies do not change the dependency-free application or ingestion CLI.
+
+Each worker launches the real `scripts/preview.py` on a new ephemeral loopback port, serves the bundled SQLMesh-generated synthetic publication and shuts its server down afterwards. There is no configurable target URL, warehouse or private mode and no reuse of an already running preview. A fresh browser context blocks service workers, WebSockets and requests outside its owned preview. The default fixture must have `synthetic: true`; uncaught page errors or external requests fail the suite.
+
+Seven Chromium checks verify:
+
+- Fixed customer totals, payment/transaction/address set counts and four distinct funding rows, retaining user versus operator reports and low-confidence inference.
+- Visible source/assertion references, wallet membership, separate history assumptions, incomplete coverage and unavailable USD.
+- Role/tool filters, provider unknown funding and the separate inbound-funding population.
+- Inclusive dates, empty and inverted ranges, reset behavior and clearing stale rows/totals.
+- Daily, UTC Monday weekly and monthly chart buckets, recomputed after filtering.
+- A supplemental browser-only second-token response with exact amounts above JavaScript's safe integer limit; this invented response is not a second audited SQLMesh publication.
+- A 390×844 viewport without document-level horizontal overflow and keyboard-reachable filters.
+
+The seven tests include a negative control: only the served test copy of `app.js` relabels inferred paid as reported paid, while totals stay correct. The **same funding-table oracle** used by the positive case must reject that specific mismatch; a timeout or unrelated error cannot satisfy it. Repository application code and warehouses are never mutated by this control.
+
+CI's `dashboard-browser` job runs on PRs and main alongside `offline-validation` and `container-smoke`. All three must pass on the reviewed revision before accepting a browser-related change. The browser job is separate from the portable analytics container; its rendering result is not implied by the container eval. Tests have no retries and fail on focused tests. Local failure screenshots/traces stay in ignored `.local/browser-tests/`; CI retains assertion diagnostics in job logs, with no automatic trace upload. To inspect a local synthetic trace, run `npx --no-install playwright show-trace ../.local/browser-tests/<case>/trace.zip` from `browser/`.
+
+This checks Chromium on a desktop and narrow emulated viewport, not Safari/Firefox, physical-device acceptance, private data, hosted delivery or a full accessibility audit. Missing browser dependencies are a blocked check, never a pass.
 
 ## Private saved-production preview
 
