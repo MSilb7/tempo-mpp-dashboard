@@ -269,3 +269,5 @@ Review reproduced an unsafe fallback: a missing index asset allowed the standard
 The regenerated synthetic fixture and rendered customer-charge check preserve 9.5 token units, two payments and the four separate free/reported/inferred evidence groups. Both history and membership provenance are visible. The review uses only synthetic/offline validation; saved live evidence stays ignored and no paid calls are run. PR checks will be the authoritative container acceptance record.
 
 Final local review validation passes 65 Python tests, 26 Node tests and all 20 standalone offline eval checks. The missing-index regression passed after failing before the fix. Synthetic browser checks verify unchanged amounts/counts, separate reported/inferred groups and visible history/membership provenance. Public-file privacy scanning, JSON, syntax and whitespace checks pass.
+
+Review and remote acceptance: [PR #8](https://github.com/MSilb7/tempo-mpp-dashboard/pull/8). Its final-head offline-validation and container-smoke checks record remote validation, including the network-disabled container suite and system eval.
