@@ -13,6 +13,7 @@
 !data/
 !data/token-registry.json
 !data/mach-purchase-rule.json
+!data/dashboard-demo.json
 **/__pycache__/**
 **/.cache/**
 **/logs/**

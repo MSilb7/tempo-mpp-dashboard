@@ -1,0 +1,511 @@
+{
+  "allocations": [
+    {
+      "allocationBasis": "model-inferred",
+      "amount": "5000000",
+      "evidence": {
+        "assertionRef": "2a2ad368e70351bd3437cf6a",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "historyComplete": true,
+      "historyEvidence": {
+        "assertionRef": null,
+        "basis": "operator-reported",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": "614507a4561d13ddd6bd795f"
+      },
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "method": "fifo-v1",
+      "origin": "free_credit",
+      "payment": "4a6ed4cc086ec350d17ca795"
+    },
+    {
+      "allocationBasis": "model-inferred",
+      "amount": "3000000",
+      "evidence": {
+        "assertionRef": "3b580e41512f9ecbee306ed6",
+        "basis": "user-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "historyComplete": true,
+      "historyEvidence": {
+        "assertionRef": null,
+        "basis": "operator-reported",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": "614507a4561d13ddd6bd795f"
+      },
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "method": "fifo-v1",
+      "origin": "paid_reported",
+      "payment": "4a6ed4cc086ec350d17ca795"
+    },
+    {
+      "allocationBasis": "model-inferred",
+      "amount": "500000",
+      "evidence": {
+        "assertionRef": "277ef01c49a8856f51d737aa",
+        "basis": "model-inferred",
+        "confidence": "low",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "historyComplete": true,
+      "historyEvidence": {
+        "assertionRef": null,
+        "basis": "operator-reported",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": "614507a4561d13ddd6bd795f"
+      },
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "method": "fifo-v1",
+      "origin": "paid_inferred",
+      "payment": "4a6ed4cc086ec350d17ca795"
+    },
+    {
+      "allocationBasis": "model-inferred",
+      "amount": "1500000",
+      "evidence": {
+        "assertionRef": "277ef01c49a8856f51d737aa",
+        "basis": "model-inferred",
+        "confidence": "low",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "historyComplete": true,
+      "historyEvidence": {
+        "assertionRef": null,
+        "basis": "operator-reported",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": "614507a4561d13ddd6bd795f"
+      },
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "method": "fifo-v1",
+      "origin": "paid_inferred",
+      "payment": "482ed76eb75263b9ade7fb41"
+    },
+    {
+      "allocationBasis": "model-inferred",
+      "amount": "1000000",
+      "evidence": {
+        "assertionRef": "b1b03f332abaec315f9a3f79",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "historyComplete": true,
+      "historyEvidence": {
+        "assertionRef": null,
+        "basis": "operator-reported",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": "614507a4561d13ddd6bd795f"
+      },
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "method": "fifo-v1",
+      "origin": "unknown",
+      "payment": "482ed76eb75263b9ade7fb41"
+    },
+    {
+      "allocationBasis": "model-inferred",
+      "amount": "1000000",
+      "evidence": {
+        "assertionRef": "2d0c6edfda87a747538c7e03",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "4953db2010238e90358142b8"
+      },
+      "historyComplete": true,
+      "historyEvidence": {
+        "assertionRef": null,
+        "basis": "operator-reported",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": "614507a4561d13ddd6bd795f"
+      },
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "method": "fifo-v1",
+      "origin": "paid_reported",
+      "payment": "dac736c9756b9f2b93d65d44"
+    },
+    {
+      "allocationBasis": "unknown",
+      "amount": "2000000",
+      "evidence": {
+        "assertionRef": null,
+        "basis": "unknown",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": null
+      },
+      "historyComplete": false,
+      "historyEvidence": {
+        "assertionRef": null,
+        "basis": "unknown",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": null
+      },
+      "membershipEvidence": [],
+      "method": "unavailable",
+      "origin": "unknown",
+      "payment": "2efbaebd316b1672dc803597"
+    }
+  ],
+  "availability": {
+    "accounts": false,
+    "fundingPolicy": true,
+    "retention": false,
+    "usd": false
+  },
+  "coverage": {
+    "acquiredFrom": "2026-02-01T00:00:00+00:00",
+    "acquiredThrough": "2026-02-01T00:00:00+00:00",
+    "completeForDays": false,
+    "end": "2026-01-10",
+    "scope": "Selected positive MPP transfers, excluding self-transfers; not chain-wide activity.",
+    "selfTransfersExcluded": 1,
+    "start": "2026-01-01"
+  },
+  "credits": [
+    {
+      "amount": "5000000",
+      "date": "2026-01-01",
+      "evidence": {
+        "assertionRef": "2a2ad368e70351bd3437cf6a",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "id": "2dfc3f017b5b97cedd91ae2a",
+      "inferenceConflict": false,
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "purpose": "free_credit",
+      "recipient": "0a831d6054363d32b5132e75",
+      "ruleReason": null,
+      "ruleVersion": null,
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "transaction": "dfdf8e316ba0377b09fe2620"
+    },
+    {
+      "amount": "3000000",
+      "date": "2026-01-02",
+      "evidence": {
+        "assertionRef": "3b580e41512f9ecbee306ed6",
+        "basis": "user-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "id": "731cd6d9670d7798f7ce6ea0",
+      "inferenceConflict": false,
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "purpose": "paid_top_up",
+      "recipient": "0a831d6054363d32b5132e75",
+      "ruleReason": null,
+      "ruleVersion": null,
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "transaction": "db966af6ba27610760acfbf6"
+    },
+    {
+      "amount": "2000000",
+      "date": "2026-01-03",
+      "evidence": {
+        "assertionRef": "277ef01c49a8856f51d737aa",
+        "basis": "model-inferred",
+        "confidence": "low",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "id": "d66ebaa16714a5e570f0947b",
+      "inferenceConflict": false,
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "purpose": "paid_top_up",
+      "recipient": "0a831d6054363d32b5132e75",
+      "ruleReason": null,
+      "ruleVersion": null,
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "transaction": "e704d72d32c4a0c034934077"
+    },
+    {
+      "amount": "1000000",
+      "date": "2026-01-04",
+      "evidence": {
+        "assertionRef": "b1b03f332abaec315f9a3f79",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "fb2da5ea73dde568a9ba290e"
+      },
+      "id": "809b1f8efdb8ace0b5bbfe86",
+      "inferenceConflict": false,
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "purpose": "refund",
+      "recipient": "0a831d6054363d32b5132e75",
+      "ruleReason": null,
+      "ruleVersion": null,
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "transaction": "918b4173f600897173a66053"
+    },
+    {
+      "amount": "1000000",
+      "date": "2026-01-07",
+      "evidence": {
+        "assertionRef": "2d0c6edfda87a747538c7e03",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-01T00:00:00Z",
+        "sourceRef": "4953db2010238e90358142b8"
+      },
+      "id": "1e6b57b430134152e797f5ec",
+      "inferenceConflict": false,
+      "membershipEvidence": [
+        {
+          "assertionRef": "88b25ebd15621261264ec868",
+          "basis": "operator-reported",
+          "confidence": "unknown",
+          "recordedAt": "2026-02-01T00:00:00Z",
+          "sourceRef": "b51408f9d6470864eb95df48",
+          "validFrom": "2026-01-01",
+          "validTo": null
+        }
+      ],
+      "purpose": "paid_top_up",
+      "recipient": "0a831d6054363d32b5132e75",
+      "ruleReason": null,
+      "ruleVersion": null,
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "transaction": "8ac50abb4b869d6a18991b27"
+    }
+  ],
+  "fundingPolicy": {
+    "recordedAt": "2026-02-02T00:00:00Z",
+    "reference": "a4ff0489792b98d023631104",
+    "registryRef": "790b76ae3ba3095781304f7e"
+  },
+  "payments": [
+    {
+      "amount": "8500000",
+      "date": "2026-01-05",
+      "id": "4a6ed4cc086ec350d17ca795",
+      "payer": "0a831d6054363d32b5132e75",
+      "recipient": "2b77b06f45f9d43659a7e054",
+      "role": "customer_charge",
+      "roleEvidence": {
+        "assertionRef": "d2365185758dfbef58856044",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-02T00:00:00+00:00",
+        "sourceRef": "4f902d97886d8d1a0be19c14"
+      },
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "tool": "synthetic_search",
+      "toolEvidence": {
+        "assertionRef": "ac01676ec98f303f0eb0629d",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-02T00:00:00+00:00",
+        "sourceRef": "4f902d97886d8d1a0be19c14"
+      },
+      "transaction": "67fafd0d954f9c29806a8467"
+    },
+    {
+      "amount": "2500000",
+      "date": "2026-01-06",
+      "id": "482ed76eb75263b9ade7fb41",
+      "payer": "0a831d6054363d32b5132e75",
+      "recipient": "2b77b06f45f9d43659a7e054",
+      "role": "fee",
+      "roleEvidence": {
+        "assertionRef": "770206c26fd56877d4440872",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-02T00:00:00+00:00",
+        "sourceRef": "4f902d97886d8d1a0be19c14"
+      },
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "tool": "unknown",
+      "toolEvidence": {
+        "assertionRef": null,
+        "basis": "unknown",
+        "confidence": "unknown",
+        "recordedAt": null,
+        "sourceRef": null
+      },
+      "transaction": "5ba1a1cbf2fe47a1fbf17b69"
+    },
+    {
+      "amount": "1000000",
+      "date": "2026-01-08",
+      "id": "dac736c9756b9f2b93d65d44",
+      "payer": "0a831d6054363d32b5132e75",
+      "recipient": "2b77b06f45f9d43659a7e054",
+      "role": "customer_charge",
+      "roleEvidence": {
+        "assertionRef": "a84df5e74179140b8f5a1d90",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-02T00:00:00+00:00",
+        "sourceRef": "4f902d97886d8d1a0be19c14"
+      },
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "tool": "synthetic_search",
+      "toolEvidence": {
+        "assertionRef": "4ea3ba41b313b3c183ca0989",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-02T00:00:00+00:00",
+        "sourceRef": "4f902d97886d8d1a0be19c14"
+      },
+      "transaction": "1c4977a9adb834aeb6e0a75b"
+    },
+    {
+      "amount": "2000000",
+      "date": "2026-01-10",
+      "id": "2efbaebd316b1672dc803597",
+      "payer": "d3558c45f92d9d5a9376bcc7",
+      "recipient": "2b77b06f45f9d43659a7e054",
+      "role": "provider_settlement",
+      "roleEvidence": {
+        "assertionRef": "a76f623a3966a3af16f2bd8b",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-02T00:00:00+00:00",
+        "sourceRef": "4f902d97886d8d1a0be19c14"
+      },
+      "token": "4217:0x20c0000000000000000000000000000000000001",
+      "tool": "synthetic_parallel",
+      "toolEvidence": {
+        "assertionRef": "3b2b36785fb25ddac24d1bbc",
+        "basis": "operator-reported",
+        "confidence": "reported",
+        "recordedAt": "2026-02-02T00:00:00+00:00",
+        "sourceRef": "4f902d97886d8d1a0be19c14"
+      },
+      "transaction": "9b0c29d7fdbeeb5fa28ac87d"
+    }
+  ],
+  "publication": "306f779104a0ac1e17fd0efba16e26833cd31bbae6379f558da5d7bc219a0fda",
+  "rule": null,
+  "schemaVersion": 1,
+  "synthetic": true,
+  "tokens": [
+    {
+      "decimals": 6,
+      "id": "4217:0x20c0000000000000000000000000000000000001",
+      "metadataReviewedAt": "2026-11-30",
+      "symbol": "USDC.e"
+    }
+  ]
+}

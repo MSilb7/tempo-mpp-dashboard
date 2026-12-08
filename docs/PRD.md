@@ -100,3 +100,7 @@ User clarification (2026-11-30): paid versus free funding is the required distin
 ## Integrated spend and funding slice
 
 The [implemented local workflow](SPEND_ATTRIBUTION.md) connects role/tool assertions, SQLMesh publication and wallet funding/FIFO without merging customer charges with provider settlement. FIFO is inferred accounting; user-reported, operator-reported and model-inferred funding must remain distinct through serving. Unknown origins remain unknown when opening/history is incomplete. Valuation, supported refund/conversion linkage and adoption/dashboard work remain pending.
+
+## Private dashboard acceptance slice — 2026-12-04
+
+The local dashboard connects audited publications to token/date/role/tool filters, UTC calendar buckets, exact amounts and unioned transaction/address counts. Funding origins preserve reported versus inferred evidence, user versus operator reports and unknown history. Separate inbound funding must not be added to customer charges or provider settlement. Default data is synthetic; saved production data requires explicit private localhost preview. USD, account retention/cohorts and hosted delivery remain unavailable. [Dashboard testing](DASHBOARD_TESTING.md) owns acceptance and serving boundaries.

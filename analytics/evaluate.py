@@ -128,6 +128,17 @@ def run():
             check('tool_retraction_preserves_role_and_volume',
                   all(r['tool']=='unknown' for r in output()['spend']['daily']) and
                   sum(int(r['amount_atomic']) for r in output()['spend']['daily'])==18014398509481986)
+            from analytics.dashboard import load_dashboard
+            dashboard = load_dashboard(warehouse)
+            check('dashboard_projection_exact_and_private',
+                  sum(int(p['amount']) for p in dashboard['payments']) == 18014398509481986
+                  and len(dashboard['payments']) == 2
+                  and {p['role'] for p in dashboard['payments']} == {'funding','provider_settlement'}
+                  and all(p['tool']=='unknown' for p in dashboard['payments'])
+                  and all('source' not in p and 'transaction_id' not in p for p in dashboard['payments']))
+            check('dashboard_unknown_funding_conserves_amount',
+                  {a['origin'] for a in dashboard['allocations']} == {'unknown'}
+                  and sum(int(a['amount']) for a in dashboard['allocations']) == 18014398509481986)
             stage = 'gated_source_rejection'
             prior = (warehouse/'latest.json').read_bytes()
             source.reject_discovery = True

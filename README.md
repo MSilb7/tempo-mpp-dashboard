@@ -4,7 +4,7 @@ For the opt-in MotherDuck adapter, portable container and offline benchmark harn
 
 Explore machine-payment activity without confusing settled transfers with workflow purpose.
 
-The dashboard is a synthetic prototype. A separate dependency-free Node.js command ingests bounded, read-only Tempo receipts; its output is not yet connected to the UI. No operator integration is connected.
+The dashboard defaults to an audited synthetic acceptance sample. It also supports an explicit localhost-only preview of a minimized saved-production publication. See [dashboard testing](docs/DASHBOARD_TESTING.md) for synthetic checks, private preview and data boundaries. Ingestion, SQLMesh and publication run locally; no hosted operator integration is connected.
 
 ## Start here
 

@@ -1,3 +1,31 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tempo / MPP Observatory</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><span>TEMPO / MPP OBSERVATORY</span><span class="badge">SYNTHETIC PROTOTYPE</span></header><h1>Payments are observable.<br>Purpose needs evidence.</h1><p class="intro">Explore payment activity and published workflows without conflating chain facts with operator claims.</p><section class="metrics"><article><small>Sample customer spend</small><strong>$1.00</strong><p>Operator-assigned payment role</p></article><article><small>Sample provider spend</small><strong>$1.00</strong><p>Separate downstream transfers</p></article><article><small>Combined transfer volume</small><strong>$2.00</strong><p>Not $2 of customer demand</p></article></section><section><div class="section-title"><h2>Workflow evidence</h2><label>Show <select id="filter"><option value="all">All records</option><option value="operator-reported">Operator-reported</option><option value="unlinked">Unlinked</option></select></label></div><div class="scroll"><table><thead><tr><th>Workflow</th><th>Use case</th><th>Calls</th><th>Evidence</th></tr></thead><tbody id="rows"></tbody></table></div><p id="status" role="status"></p></section><footer>Illustrative figures only. No live chain data is loaded. Use-case coverage reflects published records, not all MPP activity.</footer></main><script src="app.js"></script></body></html>
+<body><main>
+<header><span>Tempo / MPP Observatory</span><span id="mode" class="badge">Loading sample</span></header>
+<h1>Payment activity, with evidence.</h1>
+<p class="intro">Explore observed transfers and their funding sources. Customer charges, provider settlements and funds added are separate views.</p>
+<aside id="coverage" aria-label="Dataset coverage"></aside>
+<p id="status" role="status">Loading audited publication…</p>
+<section id="dashboard" hidden>
+<div class="filters" aria-label="Payment filters">
+<label>Token <select id="token"></select></label>
+<label>Payment role <select id="role"><option value="all">All roles — gross transfers</option><option value="customer_charge">Customer charges</option><option value="provider_settlement">Provider settlements</option><option value="funding">Funding transfers</option><option value="refund">Refunds</option><option value="internal">Internal transfers</option><option value="fee">Fees</option><option value="unknown">Unknown role</option></select></label>
+<label>Tool <select id="tool"><option value="all">All tools</option></select></label>
+<label>From <input id="from" type="date"></label><label>Through <input id="to" type="date"></label>
+<label>Group chart by <select id="cadence"><option value="day">Day</option><option value="week">Calendar week (UTC Monday)</option><option value="month">Calendar month (UTC)</option></select></label>
+</div>
+<section class="metrics" aria-label="Selected payment metrics">
+<article><h2>Observed transfer amount</h2><strong id="amount">—</strong><p id="amount-note">Per token; not revenue. USD unavailable.</p></article>
+<article><h2>Payment movements</h2><strong id="payment-count">—</strong><p><span id="tx-count">—</span> distinct transactions; not tool calls.</p></article>
+<article><h2>Payer addresses</h2><strong id="payer-count">—</strong><p><span id="recipient-count">—</span> recipient addresses. Addresses are not people.</p></article>
+</section>
+<section><h2>Observed activity</h2><p>Only observed periods are shown. Missing dates are unobserved; partial periods are not comparable population rates.</p><div id="timeline" class="timeline"></div></section>
+<section><h2>Funding used by selected payments</h2><p>FIFO is an accounting assumption. Reported source evidence does not make an allocation a chain fact. Incomplete funding history stays unknown.</p>
+<div class="scroll"><table><thead><tr><th>Funding origin</th><th>Source evidence</th><th>Confidence</th><th>Amount</th><th>Movements touched</th></tr></thead><tbody id="funding-rows"></tbody></table></div>
+<p class="note">A split-funded payment can appear in multiple rows. Movement counts across funding rows are not additive.</p></section>
+<section><h2>Payment evidence</h2><p>Assertion and source references identify the private evidence record without exposing its contents.</p><div class="scroll"><table><thead><tr><th>Date</th><th>Role / tool</th><th>Amount</th><th>Role evidence</th><th>Tool evidence</th><th>Funding provenance</th></tr></thead><tbody id="payment-rows"></tbody></table></div></section>
+<section><h2>Wallet funding received</h2><p>Uses token and date filters only. Inbound wallet flows include mints and non-MPP transfers; they are not additional customer spending.</p><p id="rule"></p><div class="scroll"><table><thead><tr><th>Date</th><th>Purpose</th><th>Amount</th><th>Evidence / provenance</th><th>Inference status</th></tr></thead><tbody id="credit-rows"></tbody></table></div></section>
+<section class="availability"><h2>Not available in this sample</h2><p>USD valuation, account signup funnels, retention and cohort metrics. Selected receipts do not establish complete wallet or ecosystem history. Unlinked refunds and token conversions do not establish a funding origin.</p></section>
+</section>
+<footer id="footer">Local preview only. No external requests, telemetry or public evidence hosting.</footer>
+</main><script type="module" src="app.js"></script></body></html>

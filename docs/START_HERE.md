@@ -1,6 +1,6 @@
 # Start here
 
-This project turns selected Tempo payment receipts into evidence-aware MPP metrics. Today it runs locally: Node acquires and verifies receipts, DuckDB stores facts and assertions, SQLMesh builds metrics, and a Python workflow publishes audited JSON. The browser is a separate synthetic prototype.
+This project turns selected Tempo payment receipts into evidence-aware MPP metrics. Today it runs locally: Node acquires and verifies receipts, DuckDB stores facts and assertions, SQLMesh builds metrics, and a Python workflow publishes audited JSON. The browser reads a minimized audited publication, using a synthetic sample by default and an explicit private localhost preview for saved production data. See [dashboard testing](DASHBOARD_TESTING.md).
 
 Read this guide, then [system diagrams](ARCHITECTURE.md) and [current state](STATUS.md). Modelers and dashboard builders should start with [objectives and delivery gates](OBJECTIVES.md), then read the [adoption contract](ADOPTION_CONTRACT.md) and [decoding confidence gates](DECODING_CONFIDENCE.md). No Cloudflare account, wallet, API key or paid service is needed for the walkthrough.
 
@@ -15,7 +15,7 @@ python3.13 -m venv .local/venv
 .local/venv/bin/python -m pip install -r analytics/requirements.lock.txt
 ```
 
-The command checks out `main`. The preview binds only to loopback and serves an explicit allowlist of synthetic UI assets; repository files and `.local/` are inaccessible.
+The command checks out `main`. The preview binds only to loopback and serves an explicit allowlist of UI assets plus one minimized dashboard endpoint; repository files and `.local/` paths are inaccessible.
 
 Use Node.js 22+ and Python 3.13 on macOS/Linux (the writer lock uses Unix `fcntl`; native Windows is not supported). Python dependencies are pinned; Node has no dependencies or build step. Initial installation needs package-network access. Subsequent examples are offline. Run all commands from the repository root. The checkout must contain `analytics/` and `scripts/`; see STATUS for remote synchronization status.
 

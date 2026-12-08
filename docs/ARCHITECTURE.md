@@ -22,10 +22,13 @@ flowchart TD
     QUEUE --> MESH
     MESH --> AUDIT[Evidence-to-fact, identity and metric audits]
     AUDIT --> PUB[Immutable publication and atomic latest.json]
-    DEMO[data/demo.json synthetic fixture] --> UI[Static browser prototype]
+    PUB --> PROJECTION[Minimal dashboard projection]
+    DEMO[data/dashboard-demo.json synthetic fixture] --> PREVIEW[Loopback-only frozen preview]
+    PROJECTION --> PREVIEW
+    PREVIEW --> UI[Evidence-aware browser filters and charts]
 ```
 
-There is currently **no edge from publication to browser**. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
+The browser receives a minimized projection through the local preview, with an explicit private opt-in for live data. Full publications and raw evidence are not served. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
 
 The [durable acquisition coordinator](INGESTION.md) now checkpoints discovery windows and receipt batches in SQLite, then invokes this same snapshot/SQLMesh boundary. Its ledger includes empty and unfinished windows; publication provenance includes imported windows only.
 
@@ -132,4 +135,4 @@ flowchart LR
     Audit --> Pub[Private validated JSON]
 ```
 
-All source changes pass through durable pending/retry state before replacing the publication. Reported and inferred funding are separate dimensions; FIFO itself is model-inferred. No arrow to the synthetic browser or public deployment is implied. See [runbook and limitations](SPEND_ATTRIBUTION.md).
+All source changes pass through durable pending/retry state before replacing the publication. Reported and inferred funding are separate dimensions; FIFO itself is model-inferred. The minimized projection now feeds the local browser; public deployment is not implemented. See [runbook and limitations](SPEND_ATTRIBUTION.md).

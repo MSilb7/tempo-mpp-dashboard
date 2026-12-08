@@ -42,3 +42,5 @@ Snapshot integration tests intentionally corrupt a typed amount and run a real S
 ## Attribution extension
 
 The offline eval additionally checks funding/provider separation, tool and address counts, exact assertion replay and tool retraction. A corrupted spend-role negative control must fail. FIFO integration tests use fixed expected mixed-origin amounts through real SQLMesh publication and exercise policy correction/recovery and corruption rejection. These are serving-JSON tests, not rendered-dashboard verification.
+
+Dashboard follow-up (2026-12-04): the offline eval now also verifies exact/minimized projection and unknown-funding conservation (20 checks total). Python/Node tests cover mixed origins, set unions, token isolation, corrections and HTTP serving boundaries. Actual rendered synthetic and private acceptance is recorded separately in EVIDENCE.md; follow DASHBOARD_TESTING.md to repeat it. Browser CI is not yet implemented.
