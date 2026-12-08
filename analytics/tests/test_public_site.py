@@ -2,6 +2,7 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -65,3 +66,27 @@ class PublicSiteTests(unittest.TestCase):
             with patch('analytics.public_site.load_dashboard', return_value=self.data) as loader:
                 build_site('authorized-home', Path(directory) / 'live', allow_live=True)
                 loader.assert_called_once_with('authorized-home', private=True)
+
+
+    def test_export_matches_independent_deployment_contract(self):
+        # Exercise the actual Python -> JavaScript release boundary with only
+        # invented input; the mock stops before any network operation.
+        script = """
+import {deployStatic} from './deploy/cloudflare-static.mjs';
+import {readFileSync} from 'node:fs';
+const data = JSON.parse(readFileSync(0, 'utf8'));
+const paths = ['/index.html','/app.js','/style.css','/404.html','/robots.txt','/public-data.json'];
+const files = Object.fromEntries(paths.map(path => [path, {base64: Buffer.from(
+  path === '/public-data.json' ? JSON.stringify(data) : 'synthetic').toString('base64')} ]));
+let validated = false;
+try {
+  await deployStatic(async () => { validated = true; throw new Error('stop-before-network'); },
+    async () => { throw new Error('unexpected-fetch'); }, 'ACCOUNT', 'synthetic-site', {files});
+} catch (error) {
+  if (!validated || error.message !== 'stop-before-network') throw error;
+}
+if (!validated) throw new Error('contract was not checked');
+"""
+        subprocess.run(['node', '--input-type=module', '-e', script], cwd=ROOT,
+                       input=json.dumps(public_aggregates(self.data)), text=True,
+                       capture_output=True, check=True)
