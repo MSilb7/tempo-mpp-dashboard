@@ -119,4 +119,5 @@ A local [wallet funding report](WALLET_FUNDING.md) analyzes verified all-movemen
 
 [Expanded token coverage](TOKEN_COVERAGE.md) adds USDC.e, MACH, pathUSD, OUSD and USDT0 under an exact-address registry, with a trusted-source refresh and 41 additional official-list assets queued for review. Five USDC.e memo matches revealed two credit-funded customer candidates behind a shared settlement payer. Four verified wallet-history batches yielded 400 selected wallet movements; all four discovery directions were capped, with resumable cursors saved locally. No exhaustive coverage, confirmed withdrawal count, new deployed monitor or automatic token approval is claimed.
 
+
 Wallet-funding checkpoint `cd04aea` is integrated locally, excluding its seeded-experiment parent. See [handoff](WALLET_FUNDING_HANDOFF.md). Combined-main validation and SQLMesh attribution integration follow in this worktree.

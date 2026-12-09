@@ -64,9 +64,11 @@ PR #10 review found no blocking issue in synthetic browser isolation, fixed tota
 
 PR #11 review found that the deployment client validated only top-level JSON keys; an unexpected nested private field could pass its upload guard. The exporter itself already emits explicit aggregate fields, and no leak in the deployed release was observed. The client now validates exact keys and scalar types throughout coverage, tokens, windows, cells and chart series before any network call. Synthetic mutation tests reject nested references and malformed metric objects, and a Python-to-JavaScript test verifies the real export satisfies this independent guard. The tests make no Cloudflare calls. The current [PR #11 checks](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11/checks) are the final acceptance record, including browser, offline pipeline and container eval. Live evidence and credentials remain ignored; no refresh, redeployment or paid tests are part of this review.
 
+
 ## Public deployment verification — 2026-12-08
 
 Release code `cf03d23` passed [CI run 48163843480](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480): dashboard-browser, offline-validation and container-smoke, including network-disabled eval. The authorized [public site](https://tempo-mpp-observatory.msilb7.workers.dev/) was uploaded as assets-only (no Worker script or bindings), deployment `1d79636255c44f10adc8860a9b41fe78`. Workers.dev is enabled and version-preview URLs disabled. After an initial transient HTTP 403, HTTPS readback passed: serving paths return 200; `/api/dashboard`, `/latest.json`, `/.local/` and `/data/dashboard-demo.json` return 404. The served aggregate JSON matches the reviewed local bytes; CSP and no-store headers are present. The rendered real-data mode, exact totals, observed-day selection and weekly chart were exercised in the hosted browser. The generated release and receipt remain ignored locally. No private assertions or identity/provenance references were exported; no new acquisition or paid tests ran. [PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11) records source review and final CI/merge status; #10 has since merged and #11 now targets main. CI evidence above applies to deployed code, before the documentation-only deployment receipt.
+
 
 ## Public aggregate release preparation — 2026-12-08
 
@@ -171,6 +173,7 @@ Added a self-contained offline walkthrough and Mermaid diagrams for acquisition/
 
 Executed the new walkthrough in fresh ignored warehouses: offline ingestion, snapshot load, exact repeat with byte-identical publication, demo initialization, historical label submission and no-op resume all passed. Relative Markdown file links resolve; 17 Node tests and 7 Python integration tests passed, along with demo JSON parsing, app syntax and `git diff --check`. Mermaid source diagrams were reviewed but not rendered in this validation. Dependencies used the existing pinned environment; a fresh package installation was not repeated. At that validation checkpoint changes were local/uncommitted. The subsequent publication preparation uses `codex/ingestion-sqlmesh-onboarding` and updates the walkthrough to select it pending merge.
 
+
 ## PR #1 correctness and onboarding review — 2026-11-18
 
 Review found two substantive gaps: conservation alone could publish stale labels or incorrect daily/rolling aggregates, and the generic repository-root HTTP server exposed ignored local evidence. Added source-label/provenance comparison plus independent Python recomputation of all published metric fields; regression tests corrupt outputs while preserving raw totals. Replaced the preview command with a loopback-only asset allowlist and tested private paths and traversal rejection. Initial demo-bootstrap failure is now distinguished from resumable snapshot/label failures in the walkthrough.
@@ -185,11 +188,13 @@ User-authorized side-chat research reports a bounded scan of 16 accessible publi
 
 The unresolved observed target fingerprint (identifier excluded from this public repository) remains PRESENT but identity UNRESOLVED and originating interface UNKNOWN. Its purchased service cannot establish its app identity. These are research handoff findings, not a deployed resolver or independent re-verification in this implementation. The growing reference table, recurring reviewed enrichment and whole-pipeline cloud execution requirements are now recorded in PRD and DATA_PLATFORM. No cloud resources, recurring automation or paid calls were created.
 
+
 ## Durable acquisition checkpoint verification — 2026-11-19
 
 Added SQLite jobs/windows/batches with synchronous transactions, fixed finalized range anchors, immutable fsynced snapshot files and post-publication acknowledgment. Receipt snapshots carry validated discovery context into SQLMesh source manifests. Requested, empty and pending windows remain in the checkpoint ledger; completed work never asserts chain completeness. Deterministic inputs resume an existing job; explicit observation keys support later rescans.
 
 Validation passed 19 Node and 14 Python tests. A child process exits abruptly after actual SQLMesh publication, leaving no acknowledgment; resume reuses its saved snapshot and completes remaining work. Overlapping jobs plus a same-range rescan retain three canonical payments / 600 atomic units, identical daily/rolling metrics and eight acquisition-observation links. Tests also cover interrupted discovery/receipt acquisition/import, empty windows, completed no-op reruns, changed anchors/source, corrupted files and invalid completeness claims. The Node adapter independently tests finalized bounds, chain identity and existing discovery/receipt verification. All fixtures are synthetic; no live requests, credentials, paid jobs or cloud deployment were used. Existing CI discovers the new test files automatically. This implementation remains local/uncommitted at this checkpoint.
+
 
 ## Checkpoint PR review — 2026-11-20
 
@@ -201,9 +206,11 @@ Review validation: 19 Node and 16 Python tests pass, including the new concurren
 
 Remote publication and final CI/merge status are tracked in [PR #2](https://github.com/MSilb7/tempo-mpp-dashboard/pull/2).
 
+
 ## MotherDuck Lite decision handoff — 2026-11-20
 
 User selected MotherDuck Lite for v1, retaining SQLMesh/DuckDB dialect and keeping DuckLake as a future migration option. [Backend decision](BACKEND_DECISION.md) records the required incremental, historical-service and broad-taxonomy benchmarks, recovery/interval/publication checks, adapter/export/container portability and explicit upgrade boundary. Official MotherDuck pricing and SQLMesh MotherDuck integration documentation were checked during reconciliation; pricing is a dated reference, not benchmark evidence or a forecast. Managed PostgreSQL state remains a recommendation to validate, not a selected provider. No account setup, backend migration, provisioning or paid benchmark was performed. This update changes documentation only.
+
 
 ## 2026-11-20 — Backend adapter and portable runner
 
@@ -215,6 +222,7 @@ Added a non-root Python 3.13/Node 22 container definition with an allowlisted bu
 
 Remaining offline checks also pass: 19 Node tests, synthetic ingestion, demo JSON parsing, app syntax and diff whitespace. No live artifacts or credentials were added to the implementation/build context.
 
+
 ## Adapter/container review — 2026-11-21
 
 Review removed an extra restatement from the incremental benchmark: normal refresh now uses SQLMesh run and a second no-op refresh verifies byte-identical publication. SQLMesh's NOTHING_TO_DO result is accepted as a successful retry. Failed session setup now closes the acquired database connection, with a mocked credential-safe regression. State documentation specifies an isolated state database per analytical target. MotherDuck/PostgreSQL tests remain offline/mocked; no paid or live warehouse benchmark was run. Container acceptance is gated on the PR's network-disabled smoke job.
@@ -223,9 +231,11 @@ Review validation passes 23 Python tests and 19 Node tests, offline ingestion, J
 
 Both jobs passed in [CI run 44869402477](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/44869402477) for commit `1dde2ec`: offline validation/onboarding and container build plus network-disabled Python tests and synthetic benchmark. This supersedes the earlier image-unverified status. PR #3 records final CI/merge status. Remote MotherDuck/PostgreSQL connectivity remains untested.
 
+
 ## Offline system eval — 2026-11-21
 
 `analytics.evaluate` passes all 14 named checks on synthetic transport responses through production discovery pagination, receipt parsing, checkpoints, snapshot import, SQLMesh and publication. A separate negative-control test corrupts the published payment count and confirms the eval reports failure. Remote-backend execution is rejected before acquisition. The complete local suite passes 26 Python and 19 Node tests; Node syntax, demo JSON and whitespace checks pass. The new explicit CI eval steps are local changes and have not run remotely. No live requests, paid benchmarks, provisioning, scheduled jobs or autonomous code changes were enabled. See EVALUATION.md for scope and the proposed reviewed improvement loop.
+
 
 ## End-to-end eval review — 2026-11-21
 
@@ -323,6 +333,7 @@ Offline walkthrough passes load → role/tool assertion → funding policy → p
 
 Final integrated validation passes 59 Python tests and 23 Node tests. The standalone system eval passes all 18 checks; the final FIFO cases include same-block log ordering, unknown nonzero opening balance, token isolation and rejection of retroactive funding. The local walkthrough and both private acceptance cases pass exact replay. Source-only implementation remains local on `codex/spend-attribution`; no remote CI/container run or new push is claimed.
 
+
 ## Combined attribution PR review — 2026-11-30
 
 Review identified two FIFO edge cases and added failing-before/fixed-after synthetic regressions. Self-transfers now preserve balance and lot order without creating debit allocations; the independent conservation audit uses the same balance-changing population. A complete-history opening now requires continuous wallet membership through the last selected event; gaps could otherwise hide intervening debits. Adjacent intervals are accepted and incomplete histories retain unknown origins. This membership check is necessary, but does not establish provider or chain-history completeness.
@@ -330,6 +341,7 @@ Review identified two FIFO edge cases and added failing-before/fixed-after synth
 Final local review validation: 61 Python tests, 23 Node tests and all 18 offline system eval checks pass. The self-transfer regression exercises SQLMesh publication; the membership regression exercises gap rejection, adjacent intervals and unknown provenance. No new live requests or paid tests were run. Remote CI, including network-disabled container tests/eval, remains a merge gate. Actual dashboard rendering is still unverified and remains a separate acceptance item in SPEND_ATTRIBUTION.md.
 
 Review and remote acceptance: [PR #7](https://github.com/MSilb7/tempo-mpp-dashboard/pull/7). Both offline-validation and container-smoke must pass on the final PR head before merge; the latter runs the full Python suite and system eval with networking disabled. Consult the PR checks for the final remote result.
+
 
 ## Dashboard and private saved-production acceptance — 2026-12-04
 
@@ -340,6 +352,7 @@ Actual rendered synthetic acceptance passed in the local browser: customer charg
 Private acceptance rebuilt saved production acquisitions in a separate ignored warehouse, retaining their original provenance. It reconciled ten known provider payments, exact per-token amount and operator-reported tool linkage. Both programmatic and rendered checks preserve two user-reported purchase anchors, one user-reported free claim and one operator-reported refund. Complete wallet history remains unasserted, so all spending origins remain unknown. The rule's exclusive December 1 event-time end remains visible and unchanged. Raw identifiers/source text are excluded from the browser projection. Exact import/assertion/policy replay is byte-identical; overlapping saved acquisitions retain unique canonical metrics. No new live acquisition, paid request or external publication occurred.
 
 Validation: 64 Python tests, 26 Node tests and 20 standalone offline system-eval checks passed. Targeted projection tests passed again after adding source recording time/policy references. HTTP tests exercise private mode, Host/Origin rejection, blocked repository/private paths and no-store responses. JSON, JavaScript syntax, whitespace and private-identifier scans pass. Browser acceptance is recorded separately from the offline eval; no automated browser CI or new container execution is claimed. New work remains local and uncommitted on `codex/dashboard-private-preview`. [Dashboard testing](DASHBOARD_TESTING.md) provides the portable walkthrough and exact acceptance values; ignored `.local/dashboard/` contains private acceptance reports and local test logs.
+
 
 ## Dashboard PR review — 2026-12-08
 
