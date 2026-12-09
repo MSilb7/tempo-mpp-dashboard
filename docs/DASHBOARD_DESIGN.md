@@ -52,3 +52,15 @@ Representative task: switch token and observed window, group by week, compare th
 ## Aggregate-first exploration — 2026-12-08
 
 User clarification: aggregates matter most. Prioritize publicly sourced tool/service and workflow accounting over explorer-like transaction browsing. Later, offer a small largest-transfer table or links behind a selected metric, with the same filters and population; rank within tokens until USD valuation exists. Public labels are eligible with provenance, not automatically private. Exact prompts and outputs stay excluded. [Public attribution](PUBLIC_ATTRIBUTION.md) separates public workflow observations from verified public payment joins and private account annotations.
+
+## Approved usage-first layout and calendar controls — 2026-12-09
+
+User approved the revised wireframe for implementation with **Tempo MPP Dashboard** as the display name. General usage and where it comes from lead the Overview: compact usage KPIs, a time series, comparison drivers when supported, and tool/service rankings. Growth accounting and retention are secondary and have their own **Growth & retention** tab. **Funding** is a separate tab. This supersedes any interim proposal to lead the overview with adoption metrics. The approved design does not imply missing models or data exist.
+
+Keep token, role/tool (where supported), cadence and date selections shared across tabs. Provide common period presets plus native calendar start/end pickers. Dates are inclusive UTC; frozen-data presets end at the last observed date and disclose that anchor. Clearing a date or reversing the range must clear stale results and show a useful validation message.
+
+The public aggregate contract is unchanged. Exact precomputed ranges retain audited distinct counts. Other custom ranges can sum observed daily volume and movement counts only; transaction/payer/recipient distincts and corresponding chart/sort options remain unavailable. Never sum daily distinct counts. Gaps remain unobserved, and arbitrary calendar selection establishes no new completeness or freshness.
+
+Growth accounting and cohorts are explicitly unavailable until audited models, complete enough history, censoring and maturity handling exist. Signup cohorts additionally need authoritative account creation records. Funding uses the existing evidence-separated local publication when available; the public chain-only view labels it unavailable. Purchased services do not identify originating interfaces, and transfers do not prove delivered tool calls.
+
+Acceptance task: choose a preset, edit both calendar boundaries, inspect usage and tool contribution, move through Growth & retention and Funding without losing the selection, and return to Overview. Verify unavailable states, exact range counts, custom-range nonadditivity, invalid/empty dates, narrow-screen navigation and separate reported/inferred funding. The review wireframe used invented values; those values are not production fixtures or implementation ground truth.

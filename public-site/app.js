@@ -50,15 +50,46 @@ function chart(rows, token) {
   });
   target.append(svg);
 }
+
+const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+function selected(data) {
+  const from=$('from').value,to=$('to').value,token=$('token').value;
+  const exact=data.windows.find(w=>w.start===from && w.end===to);
+  if(exact) return {cell:exact.cells.find(c=>c.token===token),exact:true};
+  const invalid=!from||!to||from>to;
+  const source=data.windows.find(w=>w.id==='all') || data.windows[0];
+  const days=invalid?[]:source.cells.find(c=>c.token===token).series.day.filter(r=>r.period>=from && r.period<=to);
+  const group=cadence=>{
+    const groups=new Map();
+    for(const row of days) {
+      let date=row.period;
+      if(cadence==='month') date=date.slice(0,7)+'-01';
+      if(cadence==='week') {const d=new Date(date+'T00:00:00Z');date=shiftDay(date,-(d.getUTCDay()+6)%7);}
+      if(!groups.has(date)) groups.set(date,{period:date,amountAtomic:'0',movements:0,transactions:null,payerAddresses:null,recipientAddresses:null});
+      const g=groups.get(date);g.amountAtomic=String(BigInt(g.amountAtomic)+BigInt(row.amountAtomic));g.movements+=row.movements;
+    }
+    return [...groups.values()].sort((a,b)=>a.period.localeCompare(b.period));
+  };
+  return {exact:false,invalid,cell:{amountAtomic:days.reduce((n,r)=>n+BigInt(r.amountAtomic),0n).toString(),movements:days.reduce((n,r)=>n+r.movements,0),transactions:null,payerAddresses:null,recipientAddresses:null,series:{day:group('day'),week:group('week'),month:group('month')}}};
+}
+
 function render(data) {
   const token=data.tokens.find(t=>t.id===$('token').value);
-  const window=data.windows.find(w=>w.id===$('window').value);
-  const cell=window.cells.find(c=>c.token===token.id);
-  $('amount').textContent=amount(cell.amountAtomic,token);
-  for(const [id,key] of [['payment-count','movements'],['tx-count','transactions'],['payer-count','payerAddresses'],['recipient-count','recipientAddresses']]) $(id).textContent=cell[key];
-  $('status').textContent=cell.movements?'':'No observed payments in this selection; this does not establish zero chain activity.';
-  $('selection-label').textContent=`${token.symbol || 'Unreviewed token'} · ${window.label}`;
-  $('filter-summary').textContent=`· ${token.symbol || token.id}`;
+  const {cell,exact,invalid}=selected(data);
+  for(const id of ['chart-metric','sort-by']) {
+    for(const option of $(id).options) option.disabled=!exact && ['transactions','payerAddresses'].includes(option.value);
+    if($(id).selectedOptions[0].disabled) $(id).value='amountAtomic';
+  }
+  $('amount').textContent=invalid?'—':amount(cell.amountAtomic,token);
+  for(const [id,key] of [['payment-count','movements'],['tx-count','transactions'],['payer-count','payerAddresses'],['recipient-count','recipientAddresses']]) {
+    $(id).textContent=invalid?'—':cell[key]===null?'Unavailable':cell[key];
+    $(id).classList.toggle('count-unavailable',cell[key]===null);
+  }
+  $('status').textContent=invalid?(!$('from').value||!$('to').value?'Choose both a start and end date.':'The start date is after the end date.'):
+    cell.movements?'':'No observed payments in this selection; this does not establish zero chain activity.';
+  $('selection-label').textContent=`${token.symbol || 'Unreviewed token'} · ${$('from').value || 'Start date'} – ${$('to').value || 'End date'} (inclusive UTC)`;
+  $('filter-summary').textContent=`· ${token.symbol || token.id} · ${$('from').value} – ${$('to').value}`;
+  $('date-note').textContent=invalid?'':exact?'Exact precomputed window. Presets end at the last observed date, not today.':'Custom range: observed volume and movements only. Distinct counts unavailable without an exact precomputed window; daily distincts are never summed.';
   const days=cell.series.day.length;
   $('comparison-note').textContent=days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
   $('chart-subtitle').textContent=`${metricNames[$('chart-metric').value]} · ${days} observed ${days===1?'day':'days'} in selection`;
@@ -71,7 +102,7 @@ function render(data) {
   for(const row of sorted) {
     const tr=document.createElement('tr');
     for(const value of [row.period,amount(row.amountAtomic,token),row.movements,row.transactions,row.payerAddresses,row.recipientAddresses]) {
-      const td=document.createElement('td');td.textContent=value;tr.append(td);
+      const td=document.createElement('td');td.textContent=value===null?'Unavailable':value;tr.append(td);
     }
     $('aggregate-rows').append(tr);
   }
@@ -87,13 +118,36 @@ async function start() {
   $('coverage').textContent=`Observed dates: ${c.start} through ${c.end}. Acquired ${c.acquiredFrom || 'at an unknown time'} through ${c.acquiredThrough || 'an unknown time'}. Export time is not acquisition freshness.`;
   for(const t of data.tokens) option('token',t.id,`${t.symbol || 'Unreviewed token'} · ${t.id}`);
   for(const w of data.windows) option('window',w.id,w.label);
-  for(const id of ['token','window','cadence','chart-metric','sort-by']) $(id).addEventListener('change',()=>render(data));
-  $('all-observed').addEventListener('click',()=>{$('window').value='all';render(data);});
+  option('window','last7','Last 7 days');option('window','last28','Last 4 weeks');option('window','last90','Last 90 days');option('window','custom','Custom dates');
+  const all=data.windows.find(w=>w.id==='all') || data.windows[0];
+  $('window').value=all.id;$('from').value=all.start;$('to').value=all.end;
+  $('window').addEventListener('change',()=>{
+    const value=$('window').value;
+    if(value==='custom') {$('from').focus();return;}
+    const preset=data.windows.find(w=>w.id===value);
+    $('from').value=preset?preset.start:shiftDay(c.end,1-Number(value.slice(4)));
+    $('to').value=preset?preset.end:c.end;render(data);
+  });
+  for(const id of ['from','to']) $(id).addEventListener('change',()=>{
+    const exact=data.windows.find(w=>w.start===$('from').value && w.end===$('to').value);
+    $('window').value=exact?exact.id:'custom';render(data);
+  });
+  for(const id of ['token','cadence','chart-metric','sort-by']) $(id).addEventListener('change',()=>render(data));
+  $('all-observed').addEventListener('click',()=>{$('window').value=all.id;$('from').value=all.start;$('to').value=all.end;render(data);});
   $('footer').textContent=`Public aggregate export generated ${data.generatedAt}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
   document.querySelectorAll('a[href="#methodology"]').forEach(a=>a.addEventListener('click',()=>{$('methodology').open=true;}));
   const mobile=matchMedia('(max-width:800px)');
   const layout=()=>{$('filter-panel').open=!mobile.matches;};layout();mobile.addEventListener('change',layout);
+
+  function showTab(tab) {
+    for(const id of ['overview','growth','funding']) $(id+'-panel').hidden=id!==tab;
+    document.querySelectorAll('[data-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tab===tab)));
+    $('view-title').textContent={overview:'Overview',growth:'Growth & retention',funding:'Funding'}[tab];
+    render(data);
+  }
+  document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>showTab(button.dataset.tab)));
+  document.querySelector('.brand').addEventListener('click',()=>showTab('overview'));
   $('dashboard').hidden=false;render(data);
-  new ResizeObserver(()=>chart(data.windows.find(w=>w.id===$('window').value).cells.find(c=>c.token===$('token').value).series[$('cadence').value],data.tokens.find(t=>t.id===$('token').value))).observe($('activity-chart'));
+  new ResizeObserver(()=>chart(selected(data).cell.series[$('cadence').value],data.tokens.find(t=>t.id===$('token').value))).observe($('activity-chart'));
 }
 start().catch(()=>{$('dashboard').hidden=true;$('status').textContent='Aggregate snapshot unavailable or unsupported. Reload to try again.';});

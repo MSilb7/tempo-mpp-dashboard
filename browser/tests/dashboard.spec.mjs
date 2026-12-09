@@ -162,5 +162,7 @@ test('narrow viewport preserves visible evidence and keyboard-reachable filters'
   await page.keyboard.press('Tab');
   await expect(page.getByRole('combobox', {name: 'Tool', exact: true})).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('combobox', {name: 'Period', exact: true})).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('From', {exact: true})).toBeFocused();
 });

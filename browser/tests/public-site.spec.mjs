@@ -52,7 +52,7 @@ test('public BI synchronizes chart, precomputed counts, sorting and window filte
   await page.getByRole('combobox',{name:'Chart metric',exact:true}).selectOption('movements');
   await expect(bars.first()).toHaveAttribute('aria-label','2026-01-05: 3 movements');
   await expect(page.locator('#activity-chart text[text-anchor=end]')).toHaveText(['0','1','2','3','4']);
-  await page.getByRole('combobox',{name:'Observed window',exact:true}).selectOption('day:2026-01-08');
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('day:2026-01-08');
   await expect(page.locator('#amount')).toHaveText('1 SYN');
   await expect(page.locator('#payment-count')).toHaveText('1');
   await expect(page.locator('#comparison-note')).toHaveText('One observed day; no trend or growth comparison.');
@@ -64,7 +64,7 @@ test('public BI synchronizes chart, precomputed counts, sorting and window filte
   await expect(page.locator('#methodology')).toHaveAttribute('open','');
   await expect(page.locator('#coverage')).toContainText('Acquired 2026-02-01');
   await expect(page.locator('#payment-rows, #funding-rows, #funding-composition')).toHaveCount(0);
-  await expect(page.locator('.availability')).toContainText('Reported and inferred funding are excluded');
+  await expect(page.locator('#funding-panel')).toContainText('Reported and inferred funding are excluded');
 });
 
 test('public BI isolates exact token amounts and treats empty sample cells as unobserved',async({page,previewURL})=>{
@@ -72,7 +72,7 @@ test('public BI isolates exact token amounts and treats empty sample cells as un
   await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
   await expect(page.locator('#amount')).toHaveText('9007199254740993 atomic units');
   await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 9007199254740993 atomic units');
-  await page.getByRole('combobox',{name:'Observed window',exact:true}).selectOption('day:2026-01-08');
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('day:2026-01-08');
   await expect(page.locator('#amount')).toHaveText('0 atomic units');
   await expect(page.getByRole('status')).toContainText('does not establish zero chain activity');
   await expect(page.locator('#activity-chart')).toContainText('No observed payments');
@@ -87,7 +87,7 @@ test('public BI mobile keeps coverage, metrics and chart visible with collapsed 
   expect(await page.locator('#activity-chart').evaluate(el=>el.getBoundingClientRect().top<innerHeight)).toBe(true);
   await page.screenshot({path:testInfo.outputPath('public-bi-mobile.png'),fullPage:true});
   await page.locator('#filter-panel summary').click();
-  await page.getByRole('combobox',{name:'Observed window',exact:true}).selectOption('day:2026-01-08');
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('day:2026-01-08');
   await expect(page.locator('#amount')).toHaveText('1 SYN');
 });
 
@@ -100,6 +100,46 @@ test('one-day incomplete public sample never becomes synthetic trend or funding 
   await expect(page.locator('#mode')).toHaveText('Real data · frozen snapshot');
   await expect(page.locator('#comparison-note')).toHaveText('One observed day; no trend or growth comparison.');
   await expect(page.locator('#activity-chart [data-period]')).toHaveCount(1);
-  await expect(page.locator('.availability')).toContainText('Unknown origin is not free or confirmed paid');
-  await expect(page.locator('#role, #tool, #from, #to')).toHaveCount(0);
+  await expect(page.locator('#funding-panel')).toContainText('Unknown origin is not free or confirmed paid');
+  await expect(page.locator('#role, #tool')).toHaveCount(0);
+});
+
+
+test('public calendar ranges sum only additive facts and retain selection across tabs',async({page,previewURL})=>{
+  await openPublic(page,previewURL);
+  await expect(page).toHaveTitle('Tempo MPP Dashboard');
+  await expect(page.locator('#from')).toHaveAttribute('type','date');
+  await expect(page.locator('#to')).toHaveAttribute('type','date');
+  await page.getByLabel('Through',{exact:true}).fill('2026-01-08');
+  await expect(page.locator('#window')).toHaveValue('custom');
+  await expect(page.locator('#amount')).toHaveText('9.5 SYN');
+  await expect(page.locator('#payment-count')).toHaveText('3');
+  for(const id of ['payer-count','tx-count','recipient-count']) await expect(page.locator('#'+id)).toHaveText('Unavailable');
+  await expect(page.locator('#chart-metric option[value=payerAddresses]')).toBeDisabled();
+  await expect(page.locator('#date-note')).toContainText('daily distincts are never summed');
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('week');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 9.5 SYN');
+  await page.getByRole('button',{name:'Growth & retention',exact:true}).click();
+  await expect(page.locator('#overview-panel')).toBeHidden();
+  await expect(page.locator('#growth-panel')).toBeVisible();
+  await expect(page.locator('#growth-panel .unavailable')).toHaveText(['Unavailable','Unavailable']);
+  await expect(page.locator('#to')).toHaveValue('2026-01-08');
+  await page.getByRole('button',{name:'Funding',exact:true}).click();
+  await expect(page.locator('#funding-panel')).toBeVisible();
+  await expect(page.locator('#funding-panel')).toContainText('Unknown origin is not free');
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('last7');
+  await expect(page.locator('#from')).toHaveValue('2026-01-13');
+  await expect(page.locator('#to')).toHaveValue('2026-01-19');
+  await page.getByRole('button',{name:'Overview',exact:true}).click();
+  await expect(page.locator('#amount')).toHaveText('2 SYN');
+  await page.getByLabel('From',{exact:true}).fill('2026-01-20');
+  await expect(page.getByRole('status')).toHaveText('The start date is after the end date.');
+  await expect(page.locator('#amount')).toHaveText('—');
+  await expect(page.locator('#aggregate-rows tr')).toHaveCount(0);
+  await page.getByLabel('From',{exact:true}).fill('');
+  await expect(page.getByRole('status')).toHaveText('Choose both a start and end date.');
+  await page.getByRole('button',{name:'All observed dates',exact:true}).click();
+  await expect(page.locator('#amount')).toHaveText('11.5 SYN');
+  await expect(page.locator('#payer-count')).toHaveText('1');
+  await expect(page.locator('#chart-metric option[value=payerAddresses]')).toBeEnabled();
 });
