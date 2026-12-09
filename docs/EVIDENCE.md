@@ -1,5 +1,11 @@
 # Research basis
 
+## Approved layout and calendar acceptance — 2026-12-09
+
+The user approved the revised usage-first wireframe, Tempo MPP Dashboard name, separate Growth & retention/Funding tabs, and presets plus calendar date selection. Synthetic browser acceptance passes 16 Chromium tests: selection survives tab changes, calendars are inclusive, missing/inverted dates clear stale results, public custom ranges never sum daily distinct counts, exact windows recover precomputed counts, and reported/inferred funding remain separate. Desktop/mobile screenshots were inspected under ignored browser-test output. Initial new test failures were selector errors (implicit select labels include option text); accessible combobox-name selectors fixed the tests without weakening metric or privacy assertions.
+
+Local validation also passes 69 Python tests, 32 Node application/ingestion tests, 20 queue-selector tests, JSON/syntax/whitespace checks, offline demo ingestion and the complete offline system eval. A separate diff review checked tab visibility, data boundaries, inclusive UTC selection, distinct-count nonadditivity and unchanged public export schema. No acquisition, payment API, private fixture, publication refresh or deployment occurred. Final-head GitHub browser/offline/container gates remain the authoritative merge record.
+
 ## Anonymous reverse-lookup controls — 2026-12-09
 
 Known public receipt: 200. Funding/provider transaction hashes normalized to 64-hex share IDs: 404 each. Their memo challenge references: 404 each (invalid share-ID length). Missing 64-hex control: identical 404 body. Anonymous job listing: 401. Refreshed documentation/discovery sources and the sample explorer supplied no public transaction-to-job link; Mercator source repository metadata returned anonymous 404. The positive receipt control rules out expiry of that receipt as an explanation for these substitutions failing. It does not rule out undocumented lookup mechanisms. No private job read executed. [Research contract](PUBLIC_ATTRIBUTION.md#anonymous-reverse-lookup-experiment--2026-12-09) records method, bounds and next dependency; ignored `.local/public-attribution/reverse-lookup/` retains response digests and status matrices. No paid requests or deployed changes.

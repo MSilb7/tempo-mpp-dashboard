@@ -28,7 +28,7 @@ test('BI overview synchronizes fixed multi-week totals, chart, ranking and fundi
   await page.getByRole('combobox',{name:'Chart metric',exact:true}).selectOption('payers');
   await expect(bars.first()).toHaveAttribute('aria-label','2026-02-02: 1 payer addresses');
   await page.getByRole('combobox',{name:'Tool',exact:true}).selectOption('all');
-  await page.getByRole('button',{name:'All 8 weeks',exact:true}).click();
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('all');
   await expect(page.locator('#amount')).toHaveText('124 USDC.e');
   await expect(page.locator('#amount-change')).toBeEmpty();
   await expect(page.locator('#comparison-note')).toContainText('unavailable');
@@ -63,4 +63,42 @@ test('count axes use truthful integer ticks and zero buckets have no positive ba
   await expect(page.locator('#activity-chart [data-period="2026-02-05"]')).toHaveAttribute('height','0');
   await expect(page.locator('#activity-chart [data-period="2026-02-05"]')).toHaveAttribute('aria-label','2026-02-05: 0 movements');
   await expect(page.locator('#payment-count')).toHaveText('12');
+});
+
+
+test('approved layout leads with usage, preserves calendar selection across tabs and labels unsupported metrics',async({page,previewURL},testInfo)=>{
+  await page.goto(previewURL);
+  await expect(page).toHaveTitle('Tempo MPP Dashboard');
+  await expect(page.locator('#overview-panel')).toBeVisible();
+  await expect(page.locator('#funding-panel')).toBeHidden();
+  await expect(page.locator('#change-drivers')).toContainText('Search');
+  await expect(page.locator('#change-drivers')).toContainText('+32 USDC.e');
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('7');
+  await expect(page.locator('#from')).toHaveValue('2026-02-23');
+  await expect(page.locator('#to')).toHaveValue('2026-03-01');
+  await page.getByLabel('From',{exact:true}).fill('2026-02-02');
+  await page.getByLabel('Through',{exact:true}).fill('2026-02-08');
+  await expect(page.locator('#period')).toHaveValue('custom');
+  await expect(page.locator('#amount')).toHaveText('17 USDC.e');
+  await page.getByRole('button',{name:'Growth & retention',exact:true}).click();
+  await expect(page.locator('#growth-panel')).toBeVisible();
+  await expect(page.locator('#growth-panel .unavailable')).toHaveText(['Unavailable','Unavailable']);
+  await page.screenshot({path:testInfo.outputPath('growth-unavailable.png'),fullPage:true});
+  await page.getByRole('button',{name:'Funding',exact:true}).click();
+  await expect(page.locator('#funding-composition')).toBeVisible();
+  await expect(page.locator('#funding-composition')).toContainText('1.7 USDC.e');
+  await expect(page.locator('#from')).toHaveValue('2026-02-02');
+  await expect(page.locator('#to')).toHaveValue('2026-02-08');
+  await page.getByRole('combobox',{name:'Tool',exact:true}).selectOption('Search');
+  await expect(page.locator('#funding-composition [data-kind=inferred]')).toContainText('1 USDC.e');
+  await page.screenshot({path:testInfo.outputPath('funding-tab.png'),fullPage:true});
+  await page.getByRole('button',{name:'Overview',exact:true}).click();
+  await expect(page.locator('#amount')).toHaveText('10 USDC.e');
+  await page.getByLabel('Through',{exact:true}).fill('');
+  await expect(page.getByRole('status')).toHaveText('Choose both a start and end date.');
+  await expect(page.locator('#tool-rows')).toContainText('No observed tools');
+  await expect(page.locator('#change-drivers')).toContainText('Unavailable');
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('all');
+  await expect(page.locator('#from')).toHaveValue('2026-01-05');
+  await expect(page.locator('#to')).toHaveValue('2026-03-01');
 });
