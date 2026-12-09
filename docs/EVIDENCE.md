@@ -1,5 +1,9 @@
 # Research basis
 
+## First scheduled quality and catalog execution — 2026-12-09
+
+The [scheduled receipt](quality/2026-12-09-1109.md) records the inspected revision, independent remote coordination, all synthetic gates, Wednesday last-good publication recovery and one successful anonymous catalog refresh with unchanged mappings. Raw catalog evidence and synthetic logs stay ignored. The receipt PR owns final-head review/CI acceptance. No payment acquisition, deployment or private evidence access occurred; one blocked workflow-discovery finding remains unresolved.
+
 ## Multi-day campaign, overlap and coverage acceptance — 2026-12-09
 
 Four anonymous Tempo REST timestamp lookups and eight anonymous RPC boundary checks established exact UTC-day block ranges for November 18–20. The campaign then queried all 51 planned log windows across five reviewed tokens, selecting the public Mercator server-or-client fingerprint. Twelve explicit bounded runs consumed 8,703 RPC requests, including 51 log queries and 3,000 receipt attempts; no request retry/payment path or private job data was used. All cumulative/per-run counters remain in the ignored fsynced ledger.
@@ -20,7 +24,7 @@ Independent reviews fixed lost-checkpoint budget reset, needless control calls a
 
 ## Public catalog, service projection and bounded pilot — 2026-12-09
 
-The existing daily quality automation was updated and read back ACTIVE with the bounded public catalog step, unchanged schedule and target chat. First scheduled execution remains unverified. The scheduler refuses unsafe/dirty checkout updates and does not acquire chain data or deploy.
+The existing daily quality automation was updated and read back ACTIVE with the bounded public catalog step, unchanged schedule and target chat. First scheduled execution is subsequently verified in the [daily receipt](quality/2026-12-09-1109.md). The scheduler refuses unsafe/dirty checkout updates and does not acquire chain data or deploy.
 
 The formerly fixed public directory returned anonymous HTTP 308 to `mpp.dev`; the source was explicitly changed to `https://mpp.dev/api/services`, retaining no-redirect/no-auth/no-payment behavior. One bounded request returned HTTP 200 and normalized 141 service records (139 active, one maintenance, one beta). Immutable raw/normalized hashes and review records remain ignored. The approved catalog resolves ten saved provider chain movements as Parallel, while the original funding movement remains unknown. No private job data or private join was used. Current labels have unverified historical validity and unauthenticated memo evidence.
 
