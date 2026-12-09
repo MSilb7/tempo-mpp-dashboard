@@ -16,7 +16,7 @@
 !data/dashboard-demo.json
 !public-site/
 !public-site/**
-!style.css
+!overview.css
 !deploy/
 !deploy/cloudflare-static.mjs
 **/__pycache__/**

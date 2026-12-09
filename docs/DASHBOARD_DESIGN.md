@@ -1,6 +1,6 @@
 # Business intelligence dashboard design
 
-User-confirmed direction, 2026-12-08. Build an interactive business analysis dashboard for Mercator adoption and agentic payments, using BI tools, DefiLlama and Artemis as design references. These are references for analytical information hierarchy and interaction, not a requirement to copy their branding or a claim of feature parity. The current public static page is a data-publication/validation prototype; its report-like layout does not satisfy this target.
+User-confirmed direction, 2026-12-08. Build an interactive business analysis dashboard for Mercator adoption and agentic payments, using BI tools, DefiLlama and Artemis as design references. These are references for analytical information hierarchy and interaction, not a requirement to copy their branding or a claim of feature parity. The initial public static page was a data-publication/validation prototype. Its BI migration reuses the accepted compact overview while preserving the narrower public aggregate contract.
 
 [PRD](PRD.md) owns product scope, [objectives](OBJECTIVES.md) owns outcomes, and [adoption contract](ADOPTION_CONTRACT.md) and [metrics](METRICS.md) own definitions. This document owns presentation and interaction acceptance. It does not mark missing models or data as implemented.
 
@@ -42,3 +42,9 @@ Keep calculations in audited models/publication contracts and use the browser fo
 5. Review both desktop and mobile against this design: metrics and charts lead, filters are usable, the interface supports comparison and investigation, and methodology does not overwhelm the default view. Keep browser, offline pipeline and container eval gates. No paid tests are required.
 
 The full BI product remains incomplete until the relevant models, data coverage and rendered analysis are accepted. A successful ingestion run, privacy-safe deployment or green CI does not by itself meet this product-design goal.
+
+## Public overview slice — 2026-12-08
+
+Reuse the accepted blue/slate compact BI shell and shared typography. The first viewport has a concise frozen-sample coverage strip, token/precomputed-window/calendar controls, four KPIs, a metric-switching activity chart and a small availability panel. A sortable observed-period table supports inspection; detailed methodology is collapsed. On mobile, filters collapse while the selected token/window, metrics and chart stay primary. No new visual direction or new public data fields are introduced.
+
+Representative task: switch token and observed window, group by week, compare the exact window total with its period rows, sort periods by volume, and inspect coverage. Window distinct counts must remain unchanged by cadence and must not be sums of period counts. Charts preserve calendar spacing and never fill gaps or show growth percentages. A single observed day must say no trend is established. Tool, role, funding, retention and conversion inputs remain unavailable publicly. The saved real JSON is unchanged by this UI-only release.

@@ -1,5 +1,17 @@
 # Research basis
 
+## Public BI hosted acceptance — 2026-12-08
+
+Release code `77a51d74b0e1bb51d5f28a9b14630a2482faea7e` passed [run 48193843037](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48193843037): dashboard-browser, offline-validation and container-smoke, including network-disabled eval. The authorized six-file static bundle deployed as `603ea915b5324a1286af61268fad7f0a`. All served assets match the reviewed local release byte-for-byte, including the unchanged prior real aggregate JSON. No-store, nosniff and same-origin CSP remain present. An initial default-client private-path probe returned 403; the consistent identified release-check client verified the expected 404 response and exact custom 404 body for `/api/dashboard`, `/latest.json`, `/.local/`, `/data/dashboard-demo.json` and `/lib/dashboard-model.mjs`.
+
+The hosted browser verifies the new BI layout, real/frozen mode, exact totals, weekly window/cadence, movement metric, explicit one-day/no-growth message, acquisition timestamps and unavailable private funding/tool attribution. The overview was restored after testing. Cloudflare still has zero bindings, workers.dev enabled and version previews disabled. The local receipt and generated release remain ignored; no live acquisition, private data export or paid call occurred. [PR #14](https://github.com/MSilb7/tempo-mpp-dashboard/pull/14) tracks final source/receipt merge checks separately from deployed-code CI.
+
+## Public BI migration validation — 2026-12-08
+
+The public UI now reuses the accepted compact BI layout against the existing chain-only aggregate schema. Local validation passed 52 Node tests, four exporter/contract tests and 14 synthetic Chromium tests, including multi-week spacing, unchanged precomputed distinct counts, token/window/cadence/metric filters, sorted periods, exact large atomic amounts, empty selections, one-day limitations and responsive layout. Desktop/mobile screenshots were inspected and remain ignored. The portable runner explicitly packages the shared stylesheet; remote container eval remains a release gate.
+
+A new ignored release retains the prior approved aggregate JSON byte-for-byte, independently compared with the current hosted JSON. The deployment guard accepts the complete six-file bundle with networking mocked out. No private projection, new live acquisition, paid request or deployment is part of this preparation; actual release/readback will be recorded after CI.
+
 ## BI merge acceptance — 2026-12-08
 
 [PR #12](https://github.com/MSilb7/tempo-mpp-dashboard/pull/12) merged as `4009236cf74a1c4a403e7e7dd4348eeec405ca42`. All three jobs in [run 48190540694](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48190540694) succeeded on final head `9da74625106625474757f1a482b32422ced2c4ed`: dashboard-browser, offline-validation and container-smoke, including network-disabled eval. The review regression failed before the chart fix; the full local suite then passed 11 Chromium and 52 Node tests. PR comments were checked with no blocking findings, and merge used the expected head SHA. C-BI1 is closed for the scoped local overview; no public deployment or new live-data claim follows from that closure.

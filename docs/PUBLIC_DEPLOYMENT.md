@@ -1,6 +1,8 @@
 # Public aggregate dashboard
 
-Deployed site: [Tempo MPP Observatory](https://tempo-mpp-observatory.msilb7.workers.dev/). Initial release code `cf03d23` passed [all three CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480) and hosted browser/readback verification. Deployment receipt and generated data remain in ignored local release storage. Source review and final checks are recorded in [PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11), retargeted to main after browser PR #10 merged. Deployment and Git review are separate actions.
+Deployed site: [Tempo MPP Observatory](https://tempo-mpp-observatory.msilb7.workers.dev/). The BI overview release `77a51d7` passed [all CI gates](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48193843037), then deployed as `603ea915b5324a1286af61268fad7f0a`. Hosted asset/data byte comparisons, headers, private-path 404s and browser controls passed. The original approved aggregate JSON and its timestamps are unchanged; source review is in [PR #14](https://github.com/MSilb7/tempo-mpp-dashboard/pull/14).
+
+Initial release code `cf03d23` passed [all three CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480) and hosted browser/readback verification. Deployment receipt and generated data remain in ignored local release storage. Source review and final checks are recorded in [PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11), retargeted to main after browser PR #10 merged. Deployment and Git review are separate actions.
 
 The user authorized an ungated Cloudflare site using real payment aggregates on 2026-12-08. Unshared URLs are still public. Public chain facts do not make authenticated API responses, user/operator reports, wallet ownership or workflow associations public. This release deliberately excludes those private inputs.
 
@@ -14,7 +16,7 @@ Acquisition dates, observed dates, selection bias and incomplete coverage remain
 
 ## Build and review a release
 
-Use the pinned analytics venv. Choose a **new ignored output directory**; the builder refuses overwriting an existing release and copies only six serving files plus the header configuration.
+Use the pinned analytics venv. Choose a **new ignored output directory**; the builder refuses overwriting an existing release and copies only six serving files plus the header configuration. The shared BI stylesheet `overview.css` is served as `style.css`.
 
 ```sh
 .local/venv/bin/python -m analytics.public_site \
@@ -25,6 +27,8 @@ node deploy/make-bundle.mjs .local/public-releases/release-name > .local/deploy-
 ```
 
 Without the explicit live-export flag, live input is rejected. The output must remain under ignored `.local/`; even approved live aggregates are not committed as test fixtures. Compare exact amount/movement/transaction/address counts against the source publication independently. Scan the output against source identity/provenance references. Inspect every emitted file; never upload a warehouse, `latest.json`, repository root, `.local/` directory or private preview projection.
+
+For a UI-only migration with no data refresh, create a new ignored release directory; copy `index.html`, `app.js`, `404.html`, `robots.txt` and `_headers` from `public-site/`, `overview.css` as `style.css`, and `public-data.json` byte-for-byte from the prior reviewed release. Confirm the source JSON matches the existing hosted JSON and preserve its original generated/acquired timestamps. Run `make-bundle.mjs` on the new directory and invoke `deployStatic` with a mock request that stops before networking to exercise its independent contract guard. Keep the previous release intact for rollback. Do not use this procedure to substitute private projections or refresh data without the audited exporter.
 
 Run exporter unit tests, Node tests and the synthetic browser suite. Require `dashboard-browser`, `offline-validation` and `container-smoke` on the release code revision. Public UI tests use invented aggregate responses; saved production evidence never becomes a fixture. The container includes the public exporter/assets so the release contract travels with the runner.
 
