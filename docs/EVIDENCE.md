@@ -1,5 +1,11 @@
 # Research basis
 
+## Public versus account-only attribution — 2026-12-08
+
+Free, unauthenticated HTTP probes verified a known public accounting receipt (200), its PNG card (200), and wallet history (401). The inspected OpenAPI explicitly separates `/jobs/shared/{shareId}` from private job-ID or payer-authenticated results. Browser inspection confirms that the public card reports service/category, tool-call count, net token cost, status and date; no payment hashes or wallet ownership were visible. The source URL was obtained from saved account evidence, so access to the public page does not establish publicly discoverable transaction linkage or ecosystem-wide receipt coverage. The homepage Markdown exposed no shared receipt links and the inspected spec supplied no receipt enumeration or transaction lookup route.
+
+[Public attribution](PUBLIC_ATTRIBUTION.md) records the corrected policy and next acceptance boundaries. Responses and source-specific identifiers stay ignored under `.local/public-attribution/`; no prompts, provider outputs, authenticated job reads, paid execution or production changes were used. This is source-access research, not a new audited metric or implemented public receipt ingestor.
+
 ## Public BI hosted acceptance — 2026-12-08
 
 Release code `77a51d74b0e1bb51d5f28a9b14630a2482faea7e` passed [run 48193843037](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48193843037): dashboard-browser, offline-validation and container-smoke, including network-disabled eval. The authorized six-file static bundle deployed as `603ea915b5324a1286af61268fad7f0a`. All served assets match the reviewed local release byte-for-byte, including the unchanged prior real aggregate JSON. No-store, nosniff and same-origin CSP remain present. An initial default-client private-path probe returned 403; the consistent identified release-check client verified the expected 404 response and exact custom 404 body for `/api/dashboard`, `/latest.json`, `/.local/`, `/data/dashboard-demo.json` and `/lib/dashboard-model.mjs`.

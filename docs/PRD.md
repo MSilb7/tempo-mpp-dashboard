@@ -4,6 +4,10 @@
 
 User authorized an ungated Cloudflare site with real aggregates and private details excluded. The [public release contract](PUBLIC_DEPLOYMENT.md) publishes only chain-derived amounts/counts with explicit observed coverage. Private role/tool/funding assertions and all payment-level identifiers/provenance stay out. No login, new paid tests or live refresh is required for this first frozen release; cloud analytics execution remains separate future work.
 
+## Public-source clarification — 2026-12-08
+
+Aggregates are the priority; later transaction links or largest-transfer drilldowns provide context, not a block-explorer product. Publicly online service, funding and wallet labels are eligible public inputs with sourced confidence. Do not call all transaction detail or operator attribution private. Exact prompts, outputs, credentials and private capabilities stay excluded. [Public attribution](PUBLIC_ATTRIBUTION.md) distinguishes public receipt facts, public payment joins and account-only annotations. This supersedes blanket exclusion as a future product rule; the currently deployed chain-only export remains narrower until a reviewed attribution path is implemented.
+
 ## Goal
 
 Build a business intelligence dashboard that explains agentic-payment adoption, usage, retention and conversion to paid funding, starting with Mercator/MPP. Make payment flows and the limits of the underlying evidence understandable through interactive analysis. [Objectives and delivery gates](OBJECTIVES.md) prioritize the Mercator adoption work and its acceptance criteria.

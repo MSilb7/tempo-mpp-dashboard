@@ -6,6 +6,10 @@ Initial release code `cf03d23` passed [all three CI jobs](https://github.com/MSi
 
 The user authorized an ungated Cloudflare site using real payment aggregates on 2026-12-08. Unshared URLs are still public. Public chain facts do not make authenticated API responses, user/operator reports, wallet ownership or workflow associations public. This release deliberately excludes those private inputs.
 
+## Publication policy versus current schema
+
+The deployed schema's omission of transaction-level records and labels is narrower than the accepted product policy. Public chain details and publicly sourced operator/service/funding/wallet labels may be published with their provenance and uncertainty; exact prompts, outputs, credentials and private capabilities remain excluded. [Public attribution](PUBLIC_ATTRIBUTION.md) defines the next reviewed extension. Do not bypass the current upload allowlist to add these fields; extend and test the contract first. Aggregate analytics takes priority over transaction drilldowns.
+
 ## Release boundary
 
 `analytics.public_site` reads an existing immutable audited publication through the checked dashboard loader, then constructs a new allowlisted aggregate schema. It uses only positive MPP payment facts excluding self-transfers and token metadata from the checked-in public token registry. All role/tool assertions, funding credits/allocations, wallet membership, source text, evidence references, payment IDs, transaction IDs, wallet identifiers and opaque identity hashes are discarded. No public classification is inferred from private labels. Consequently the site shows gross MPP transfer volume, not tool spending, customer demand or free/paid funding attribution. Unknown remains unavailable, not free or confirmed paid.
