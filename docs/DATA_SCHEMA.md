@@ -616,4 +616,3 @@ CREATE TABLE windows (
         job_id TEXT NOT NULL, seq INTEGER NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,
         discovery TEXT, PRIMARY KEY(job_id,seq));
 ```
-

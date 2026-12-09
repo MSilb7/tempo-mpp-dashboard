@@ -187,7 +187,7 @@ def _render_worker(models_dir):
                 lines.extend(['Stored SQLite declaration:', '', '```sql', ddl.strip() + ';', '```', ''])
         finally:
             checkpoints.close()
-    return '\n'.join(lines) + '\n'
+    return '\n'.join(lines).rstrip() + '\n'
 
 
 def check_reference(path, rendered):
