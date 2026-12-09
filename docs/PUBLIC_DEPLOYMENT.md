@@ -1,6 +1,8 @@
 # Public aggregate dashboard
 
-Deployed site: [Tempo MPP Observatory](https://tempo-mpp-observatory.msilb7.workers.dev/). The BI overview release `77a51d7` passed [all CI gates](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48193843037), then deployed as `603ea915b5324a1286af61268fad7f0a`. Hosted asset/data byte comparisons, headers, private-path 404s and browser controls passed. The original approved aggregate JSON and its timestamps are unchanged; source review is in [PR #14](https://github.com/MSilb7/tempo-mpp-dashboard/pull/14).
+Deployed site: [Tempo MPP Dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/). The approved layout release `410d986` ([PR #18](https://github.com/MSilb7/tempo-mpp-dashboard/pull/18)) passed all three CI gates on its reviewed head, then deployed on 2026-12-09 as `48a9c6d5514b4650bf345754a29b011c`. Six hosted assets match the reviewed release byte-for-byte; the prior approved JSON and generated/acquired timestamps are unchanged. Live Chromium desktop/mobile acceptance verified the usage-first layout, native calendar popup, presets/custom boundaries, tab selection persistence, unavailable states and exact totals. No runtime bindings or version-preview URLs were enabled.
+
+Previous BI overview release `77a51d7` deployed as `603ea915b5324a1286af61268fad7f0a`; its reviewed release remains available locally for rollback. Source review is in [PR #14](https://github.com/MSilb7/tempo-mpp-dashboard/pull/14).
 
 Initial release code `cf03d23` passed [all three CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48163843480) and hosted browser/readback verification. Deployment receipt and generated data remain in ignored local release storage. Source review and final checks are recorded in [PR #11](https://github.com/MSilb7/tempo-mpp-dashboard/pull/11), retargeted to main after browser PR #10 merged. Deployment and Git review are separate actions.
 
