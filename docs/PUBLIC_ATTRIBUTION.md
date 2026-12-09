@@ -64,6 +64,28 @@ Raw documents, response bodies/digests and sanitized status matrices remain igno
 
 **Next external dependency:** establish whether Mercator offers a public index from `(chain_id, transaction_hash)` to an intentionally public receipt, or can expose public payment references on receipts plus bounded discovery. Any proposed index should distinguish customer charges from provider payments, retain movement-level ambiguity and token amounts, and exclude job capabilities/prompts/outputs. A challenge lookup would additionally need collision handling for truncated memo references. No operator contact has been sent. Public receipt-only aggregates remain possible separately, subject to the extraction and selected-coverage gates below.
 
+## Public service attribution without a job log — 2026-12-09
+
+**A public job log was not found, but service-level memo attribution is feasible for some payments.** This is independent of the still-unresolved transaction-to-job/receipt lookup. Do not contact Mercator; the user explicitly selected public-source investigation instead.
+
+The free [Mercator Parallel catalog record](https://mercator.sh/v1/services/parallel) and [MPP service directory](https://mpp.sh/api/services) both name `parallelmpp.dev` as Parallel's realm. Parallel's own [launch article](https://parallel.ai/blog/tempo-stripe-mpp) identifies this gateway. Hashing that public realm with Keccak-256 and taking the first ten bytes exactly matches the server fingerprint on all ten selected provider movements. All ten client fingerprints similarly match the public string `mercator.sh`. The original funding movement instead has the Mercator server fingerprint. The public RPC hash function was used only on public strings, with the known MPP tag as a control; no transaction submission, paid endpoint or login was used.
+
+This comparison uses public catalogs and previously verified on-chain memo fields, **not** the private job-to-payment mapping. The saved job records remain an independent known-case check, not the publication basis for these identity labels. Result digests/counts are retained in ignored `.local/public-attribution/service-identification/`.
+
+| What can be supported | What remains unsupported |
+| --- | --- |
+| Catalog-supported interpretation of a server fingerprint as Parallel's payment realm | Authenticated proof that Parallel delivered a service |
+| Memo-declared Mercator client identity on those downstream transfers | Proof of a particular Mercator job, customer, originating UI or prompt |
+| Per-token amounts and movement/transaction/address counts for uniquely resolved realm groups | Exact endpoint, search versus research call, successful tool-call count or net customer spending |
+
+There are material resolution limits. The same public directory lists multiple services under shared realms such as `mpp.tempo.xyz` and `mpp.orthogonal.com`; do not choose a downstream project from those fingerprints alone. Preserve shared gateway/ambiguous states and raw identity. Catalogs describe current identities, not automatically their historical validity. Record retrieval and validity basis; historical use without historical corroboration remains explicitly qualified. Memos are unauthenticated declarations, so exact hash equality is not cryptographic authentication of a merchant or client. Keep source assertions and model-derived labels separate from the chain fact of the memo bytes.
+
+Recipient labels are complementary only when independently sourced, chain/token scoped and time-valid. The ten sample provider payments have ten distinct recipients, so one fixed destination list does not resolve this case. Do not propagate a label by amount/timing similarity or assume a shared intermediary identifies its downstream service.
+
+**Dashboard disposition:** inspection confirms the deployed public UI has no tool ranking, project filter or tool-call metric; it exposes an unavailable-attribution note. Keep unsupported breakdowns absent. Preserve synthetic tool charts as explicitly invented acceptance fixtures. The service-analysis goal should remain: enable a public **memo-attributed services** view only after a versioned resolver and public export contract pass synthetic ambiguity, unknown, temporal, evidence-separation and rendered coverage tests. Do not turn the present sample research into a production label backfill or expose saved job links.
+
+**Next delivery slice:** build the public realm dictionary/resolver independently of receipt discovery. Resolve only unambiguous public identities, retain gateway and unknown buckets, and publish attribution coverage alongside per-token transfer metrics. This can make project-level analytics useful without waiting for a global job log; workflow-level reporting still needs its own public linkage evidence.
+
 ## Analytics design
 
 Maintain public workflow observations at receipt grain, separately from canonical on-chain payment movements. Deduplicate a public receipt and version its mutable accounting state. Preserve token identity, observed/retrieved time, source URL/digest, public access basis and operator-reported confidence. Include only fields reproducibly available from the public source; keep missing call counts or costs unknown.
@@ -72,7 +94,7 @@ A service name or cost appearing on a receipt is eligible for public workflow an
 
 Publicly sourced paid/free/refund labels follow the same rule. Public visibility does not remove reported-versus-inferred separation, FIFO assumptions, token isolation or the requirement to keep unknown origins unknown. Likewise, public ownership labels do not make address counts equivalent to people.
 
-## Next delivery slice
+## Public receipt delivery slice
 
 Build a bounded public-receipt ingestion/projection path with synthetic parser and privacy regressions, then publish permitted service/category/call-count/cost aggregates with their own coverage. Establish reproducible extraction and source discovery before claiming automated or population-wide coverage. Record public payment-link evidence separately and expose attribution coverage among the selected chain population only when those joins are supported. The current deployed `public-chain-aggregates-v1` exporter remains unchanged until that new contract is tested and reviewed.
 
