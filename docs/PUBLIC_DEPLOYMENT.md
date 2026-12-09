@@ -14,7 +14,7 @@ Acquisition dates, observed dates, selection bias and incomplete coverage remain
 
 ## Build and review a release
 
-Use the pinned analytics venv. Choose a **new ignored output directory**; the builder refuses overwriting an existing release and copies only six serving files plus the header configuration.
+Use the pinned analytics venv. Choose a **new ignored output directory**; the builder refuses overwriting an existing release and copies only six serving files plus the header configuration. The shared BI stylesheet `overview.css` is served as `style.css`.
 
 ```sh
 .local/venv/bin/python -m analytics.public_site \
@@ -25,6 +25,8 @@ node deploy/make-bundle.mjs .local/public-releases/release-name > .local/deploy-
 ```
 
 Without the explicit live-export flag, live input is rejected. The output must remain under ignored `.local/`; even approved live aggregates are not committed as test fixtures. Compare exact amount/movement/transaction/address counts against the source publication independently. Scan the output against source identity/provenance references. Inspect every emitted file; never upload a warehouse, `latest.json`, repository root, `.local/` directory or private preview projection.
+
+For a UI-only migration with no data refresh, create a new ignored release directory; copy `index.html`, `app.js`, `404.html`, `robots.txt` and `_headers` from `public-site/`, `overview.css` as `style.css`, and `public-data.json` byte-for-byte from the prior reviewed release. Confirm the source JSON matches the existing hosted JSON and preserve its original generated/acquired timestamps. Run `make-bundle.mjs` on the new directory and invoke `deployStatic` with a mock request that stops before networking to exercise its independent contract guard. Keep the previous release intact for rollback. Do not use this procedure to substitute private projections or refresh data without the audited exporter.
 
 Run exporter unit tests, Node tests and the synthetic browser suite. Require `dashboard-browser`, `offline-validation` and `container-smoke` on the release code revision. Public UI tests use invented aggregate responses; saved production evidence never becomes a fixture. The container includes the public exporter/assets so the release contract travels with the runner.
 

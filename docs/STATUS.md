@@ -1,5 +1,7 @@
 # Current state
 
+2026-12-08 public BI migration: implementing the accepted compact overview for the existing public aggregate schema, with token/window/cadence filters, exact KPI counts, metric-switching charts and sortable periods. The frozen real aggregate JSON will be reused byte-for-byte; no new acquisition, private fields or funding labels. Synthetic browser, exporter and container acceptance plus hosted readback gate deployment. The release is not yet deployed.
+
 2026-12-08: [PR #12](https://github.com/MSilb7/tempo-mpp-dashboard/pull/12) **merged** as `4009236` after [browser, offline validation and the network-disabled container eval passed](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48190540694) on final head `9da7462`. The local BI overview has compact KPIs, shared filters, time-series charts, tool drilldowns and separate funding evidence groups. Review fixed sparse count-axis labels and zero-value bars; local checks passed 52 Node and 11 Chromium tests. [C-BI1](compounding/2026-12-08-2230.md) is DONE for this scoped local overview.
 
 Default preview uses an invented eight-week scenario; `--demo acceptance` retains the audited SQLMesh fixture and `--warehouse --private` retains the saved-production boundary. The hosted public snapshot is unchanged and still needs its own BI UI migration. Retention/cohort/valuation models and richer public serving remain unimplemented. [Dashboard design](DASHBOARD_DESIGN.md) preserves the business-analysis target and measurement prerequisites.

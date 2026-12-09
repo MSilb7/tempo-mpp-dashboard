@@ -86,7 +86,7 @@ def build_site(home, output, allow_live=False):
     try:
         for name in ASSETS:
             shutil.copyfile(ROOT / 'public-site' / name, output / name)
-        shutil.copyfile(ROOT / 'style.css', output / 'style.css')
+        shutil.copyfile(ROOT / 'overview.css', output / 'style.css')
         (output / 'public-data.json').write_text(json.dumps(data, sort_keys=True) + '\n')
     except BaseException:
         shutil.rmtree(output)

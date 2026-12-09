@@ -99,3 +99,9 @@ Reconcile a known saved workflow independently: expected provider legs, exact pe
 The primary view is positive MPP transfers excluding self-transfers. Role/tool filters affect this view and its funding allocations. Wallet funding received is a separate inbound population, including mints/non-MPP flows, filtered only by token and date. Explicit-purpose/inference disagreements remain visible. Uncovered funding becomes unknown; refund/conversion linkage remains unsupported. The current provisional rule applies only to event times before 2026-12-01T00:00:00Z and is not renewed by this UI.
 
 USD valuation, account rosters/milestones, growth/cohorts, cloud deployment and continuous refresh remain follow-on work. No paid calls, provisioning or automated external publishing are part of this workflow.
+
+## Public BI acceptance
+
+`browser/tests/public-site.spec.mjs` routes only invented public-contract cells into the actual public HTML, JavaScript and shared stylesheet. It verifies multi-week charts with real calendar spacing and no gap filling, fixed window distinct counts, token/metric/cadence/window filters, sorting, unknown-decimal integer precision, empty selections, one-day limitations, unavailable funding attribution and mobile layout. An invented fixture with the production display flag exercises frozen-real mode without contacting production. Existing private-fixture funding-separation tests remain separate. Four public cases bring the full browser suite to 14 tests.
+
+For a UI-only public release, preserve the previously approved JSON bytes and acquisition/export dates. Build a new ignored six-file release from reviewed public UI assets plus `overview.css` as `style.css`; never reuse a private preview response. Run the independent deployment contract guard before upload, all CI gates, then compare hosted JSON/assets and exercise the live controls. See [public release runbook](PUBLIC_DEPLOYMENT.md).

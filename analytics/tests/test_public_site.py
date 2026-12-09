@@ -61,6 +61,7 @@ class PublicSiteTests(unittest.TestCase):
                 build_site('synthetic-home', target)
                 loader.assert_called_once_with('synthetic-home', private=False)
                 self.assertEqual({p.name for p in target.iterdir()}, set(ASSETS) | {'style.css', 'public-data.json'})
+                self.assertEqual((target / 'style.css').read_bytes(), (ROOT / 'overview.css').read_bytes())
                 with self.assertRaises(FileExistsError):
                     build_site('synthetic-home', target)
             with patch('analytics.public_site.load_dashboard', return_value=self.data) as loader:
