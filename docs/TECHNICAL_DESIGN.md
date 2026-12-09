@@ -8,7 +8,7 @@ Review-to-merge orchestration follows [MERGE_POLICY.md](MERGE_POLICY.md): agents
 
 ## Public attribution extension
 
-[Public attribution](PUBLIC_ATTRIBUTION.md) owns the verified public-receipt access boundary and next design. Source visibility is independent of chain/operator/user/inference confidence. Public workflow observations require their own receipt grain, versioning, deduplication and coverage; public receipt-to-payment links are separate evidence. Account-only joins cannot populate public service metrics. No parser or export extension is implemented by this research decision.
+[Public attribution](PUBLIC_ATTRIBUTION.md) owns the verified public-receipt access boundary and next design. Source visibility is independent of chain/operator/user/inference confidence. Public workflow observations require their own receipt grain, versioning, deduplication and coverage; public receipt-to-payment links are separate evidence. Account-only joins cannot populate public service metrics. Known Tempo MPP provider records can join through `payments.legs[].reference` to transaction hashes, validating chain/token/parties/amount and retaining canonical movement IDs; ten saved legs pass this check. Memo challenge references are truncated hashes, not job IDs. Public reverse discovery remains unverified. No parser or export extension is implemented by this research decision.
 
 ## Public static release
 

@@ -1,5 +1,9 @@
 # Research basis
 
+## Transaction-to-Mercator identifier verification — 2026-12-08
+
+Offline comparison matched ten saved operator payment-leg references to ten unique canonical movements, checking transaction hash, payer, recipient, token, exact registry-scaled amount and Tempo network/chain consistency. Snapshot decimals are null; the reviewed exact-address registry supplies decimal interpretation. A sanitized local result with source digests is saved under ignored `.local/public-attribution/id-join/`. Public OpenAPI and SDK source were refreshed anonymously; the SDK defines the challenge reference as a seven-byte Keccak prefix. No documented public reverse lookup was found. This strengthens known-record matching, not anonymous job discovery, original funding linkage or public eligibility of account-only associations. See [identifier contract](PUBLIC_ATTRIBUTION.md#exact-identifiers-and-sample-joins--verified-2026-12-08). No paid requests, private endpoint reads or production changes.
+
 ## Public versus account-only attribution — 2026-12-08
 
 Free, unauthenticated HTTP probes verified a known public accounting receipt (200), its PNG card (200), and wallet history (401). The inspected OpenAPI explicitly separates `/jobs/shared/{shareId}` from private job-ID or payer-authenticated results. Browser inspection confirms that the public card reports service/category, tool-call count, net token cost, status and date; no payment hashes or wallet ownership were visible. The source URL was obtained from saved account evidence, so access to the public page does not establish publicly discoverable transaction linkage or ecosystem-wide receipt coverage. The homepage Markdown exposed no shared receipt links and the inspected spec supplied no receipt enumeration or transaction lookup route.
