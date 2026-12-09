@@ -44,6 +44,26 @@ The [MPP SDK attribution implementation](https://github.com/wevm/mppx/blob/main/
 
 These findings distinguish **joining records we already have** from **discovering the corresponding record publicly from a transaction**. The ten downstream joins do not independently establish the original customer funding-to-workflow link. That relationship and the node/service assignments retain their operator/account evidence basis. The public receipt still lacks an observed payment reference. A publicly sourced payment reference or documented public reverse lookup would resolve that publication gap; equal amounts, nearby timestamps or a shared client fingerprint would not.
 
+## Anonymous reverse-lookup experiment — 2026-12-09
+
+**Result: no working public transaction-to-job/receipt lookup established.** This is a bounded negative result, not proof that no undocumented integration exists. All successful requests below used an isolated HTTP client with no cookies, Authorization header or payment handling; redirects were disabled. No job was created or paid service invoked.
+
+| Probe | Result | Interpretation |
+| --- | --- | --- |
+| Known sample public receipt, using its saved share URL | HTTP 200 | Positive control: the receipt is retained and anonymously readable. Knowing that URL is still a separate prerequisite. |
+| Original funding transaction hash and one verified downstream provider hash as `shareId` (remove `0x` to fit the documented 64-hex format) | Both HTTP 404, `not_found` | Neither transaction hash is the sample's share ID. This tests direct substitution only, not every possible mapping. |
+| Funding and provider memo challenge references as `shareId` | Both HTTP 404, `not_found` | These short hashes are not accepted receipt identifiers; they also do not satisfy the documented share-ID length. |
+| All-zero 64-hex missing-share control | Same 404 response body as the four substitutions | A failed lookup is not an empty accounting result. |
+| Anonymous `GET /v1/jobs?limit=1` | HTTP 401 | Job listing cannot supply public discovery through this route. |
+
+The refreshed OpenAPI, semantic docs, API catalog and agent resource directory supplied no transaction/challenge lookup route. The sitemap contained no job/shared-receipt URLs. The receipt HTML had no embedded JSON or application data fetch; its only script was analytics, and its links led to the card, canonical receipt and account page. The sample explorer HTML exposed no Mercator job/share link. A web search for the user-supplied funding hash found no relevant indexed result; search absence is not proof of nonpublication.
+
+The public `tempoxyz/tempo-apps` tree contains explorer receipt code but no Mercator application. The [plugin source manifest](https://github.com/tempoxyz/plugins/blob/main/skills.json) points to `tempoxyz/mercator`; its GitHub repository metadata returned anonymous 404, so server implementation was not inspected. A private known-job-ID read was not executed: it would test possession of an account-sourced capability, not public reverse discovery. No private job capability, login, prompt or provider output was sent in the completed probes.
+
+Raw documents, response bodies/digests and sanitized status matrices remain ignored in `.local/public-attribution/reverse-lookup/`. This research adds no public attribution or dashboard metrics. The existing ten exact provider-leg joins remain valid with their saved operator/account evidence basis.
+
+**Next external dependency:** establish whether Mercator offers a public index from `(chain_id, transaction_hash)` to an intentionally public receipt, or can expose public payment references on receipts plus bounded discovery. Any proposed index should distinguish customer charges from provider payments, retain movement-level ambiguity and token amounts, and exclude job capabilities/prompts/outputs. A challenge lookup would additionally need collision handling for truncated memo references. No operator contact has been sent. Public receipt-only aggregates remain possible separately, subject to the extraction and selected-coverage gates below.
+
 ## Analytics design
 
 Maintain public workflow observations at receipt grain, separately from canonical on-chain payment movements. Deduplicate a public receipt and version its mutable accounting state. Preserve token identity, observed/retrieved time, source URL/digest, public access basis and operator-reported confidence. Include only fields reproducibly available from the public source; keep missing call counts or costs unknown.
