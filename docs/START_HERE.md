@@ -1,5 +1,7 @@
 # Start here
 
+For parallel sample review and the cloud migration learning path, see [pipeline rollout](PIPELINE_ROLLOUT.md). Local development remains the default; cloud resources require their own verified setup.
+
 This project turns selected Tempo payment receipts into evidence-aware MPP metrics. Today it runs locally: Node acquires and verifies receipts, DuckDB stores facts and assertions, SQLMesh builds metrics, and a Python workflow publishes audited JSON. The browser supports minimized audited publications and an explicit private localhost preview for saved production data. Its default BI overview uses a separately identified invented eight-week scenario; `--demo acceptance` selects the SQLMesh-generated synthetic fixture. See [dashboard testing](DASHBOARD_TESTING.md).
 
 Read this guide, then [system diagrams](ARCHITECTURE.md) and [current state](STATUS.md). Modelers and dashboard builders should start with [objectives and delivery gates](OBJECTIVES.md), then read the [adoption contract](ADOPTION_CONTRACT.md) and [decoding confidence gates](DECODING_CONFIDENCE.md). No Cloudflare account, wallet, API key or paid service is needed for the walkthrough.

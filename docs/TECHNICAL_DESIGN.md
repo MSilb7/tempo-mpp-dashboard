@@ -20,6 +20,8 @@ Review-to-merge orchestration follows [MERGE_POLICY.md](MERGE_POLICY.md): agents
 
 ## Selected cloud target
 
+[Pipeline rollout](PIPELINE_ROLLOUT.md) owns the current parallel delivery plan and learning walkthrough. Warehouse recovery, object persistence, remote analytical/state acceptance and cloud scheduling are distinct gates; no phase implies the next is deployed.
+
 MotherDuck Lite is the selected v1 analytical backend; SQLMesh and DuckDB dialect remain. Proposed execution uses Cloudflare orchestration and a portable Linux container, with validated publications as the serving boundary. A managed PostgreSQL state connection needs validation/provider selection. [Backend decision](BACKEND_DECISION.md) defines required scale/backfill/recovery benchmarks and portable backend boundaries; a small VM with ordinary DuckDB is the first alternative before a larger subscription, with DuckLake a later option. The adapter and portable container definition are implemented, with offline configuration and local benchmark tests. Container build and network-disabled execution passed CI on 2026-11-21. Real MotherDuck/PostgreSQL connections and cloud analytics execution remain unverified; the separate public static release above is deployed. See [runner runbook](RUNNER.md).
 
 ## Current implementation
@@ -31,6 +33,8 @@ Static HTML/CSS/JavaScript sketch consumes data/demo.json. All fixtures are synt
 The maintained next-stage architecture is [DATA_PLATFORM.md](DATA_PLATFORM.md): source evaluation, local-to-R2 storage, typed facts plus temporal extensible attributes, user-selected SQLMesh + DuckDB (decision in MODELING_DECISION.md) and serving boundaries. [METRICS.md](METRICS.md) owns metric/segment definitions. Local SQLMesh warehouses now support synthetic demos and isolated verified-snapshot imports; the complete architecture remains planned.
 
 ## Implemented local analytics slice
+
+`analytics.recovery` adds a bounded local warehouse bundle with producer-version/file hashes, a source writer lock, staged copy and directory fsync before exposure. Restore regenerates only the local backend path binding and preserves SQLMesh state, pending work and last-good publication. It does not restore remote engines, external acquisition budgets or catalogs; [recovery contract](RECOVERY.md) defines the boundary.
 
 `analytics/` pins SQLMesh 0.236.4 + DuckDB 1.5.6 with a complete Python 3.13 dependency lock. Three native SQL models form the graph: incremental enriched transfers -> incremental daily category metrics and FULL seven-day rolling metrics. Raw selected MPP facts, source/effective-date label assertions and pending/applied changes persist in DuckDB alongside SQLMesh state. Date intervals are UTC and label validity ends are exclusive. The fixed January 1–10, 2026 calendar belongs only to the synthetic demo. Snapshot warehouses derive bounds from observed block dates, without claiming complete periods.
 

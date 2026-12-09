@@ -34,7 +34,9 @@ Reconciled 2026-12-08 against the user's screenshot and explicit design correcti
 
 ## Current delivery priority — 2026-12-09
 
-The next authorized slice adds bounded multi-day campaigns with explicit batch continuation, persistent cumulative request budgets and per-day requested/queried/verified/pending coverage. Reruns and overlapping source observations must preserve canonical payment totals and distinct addresses. Public views show observed subset activity and unknown services; unequal or incomplete coverage cannot support population growth comparisons. Only free anonymous public chain/catalog sources are authorized; private job records and paid calls remain excluded.
+User direction: proceed with sample-dashboard review and cloud-pipeline preparation in parallel, explaining MotherDuck and SQLMesh through concrete exercises. [Pipeline rollout](PIPELINE_ROLLOUT.md) sequences recovery, durable storage, synthetic remote acceptance and unattended execution while preserving the no-paid-calls limit.
+
+The implemented multi-day slice provides bounded campaigns with explicit batch continuation, persistent cumulative request budgets and per-day requested/queried/verified/pending coverage. Reruns and overlapping source observations must preserve canonical payment totals and distinct addresses. Public views show observed subset activity and unknown services; unequal or incomplete coverage cannot support population growth comparisons. Only free anonymous public chain/catalog sources are authorized; private job records and paid calls remain excluded.
 
 Expand bounded real payment history and evidence-backed service/source breakdowns first; growth, retention, cohorts and funding remain subsequent work. Preserve the accepted usage-first BI layout and its separate Growth & retention / Funding tabs. Missing days are unknown, not zero; no period comparison on incomplete real samples and no summing distinct addresses across days.
 
