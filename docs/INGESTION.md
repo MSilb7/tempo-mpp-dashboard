@@ -74,3 +74,22 @@ node --test test/*.test.mjs
 ```
 
 Synthetic integration tests force an abrupt process exit after real SQLMesh publication, resume from saved evidence, interrupt discovery/receipt/import stages, overlap ranges and intentionally re-observe a range. They assert unchanged daily/rolling totals, distinct canonical facts and additional observation links. Other tests reject changed range anchors, corrupted snapshots and incompatible sources. No live acquisition or paid requests are needed for validation.
+
+## Bounded public memo discovery
+
+`scripts/discover-memos.mjs` discovers finalized `TransferWithMemo` logs across a selected approved native TIP-20 token list, filters locally for exact MPP v1 server **or client** fingerprints, and passes each candidate transaction to the existing receipt/block verifier. It does not infer a customer, originating application, job, tool endpoint or economic role from that match. Whole verified receipts retain adjacent movements; those are not necessarily demand from the matched project.
+
+Use an anonymous HTTPS RPC without credentials/query/fragment and a config under ignored `.local/`. Config fields are `chainId` (string), inclusive `fromBlock` / `toBlock`, `tokens`, `fingerprints`, `windowBlocks` (at most 10,000), `maxLogRequests` (at most 120), and `maxReceiptAttempts` (at most 200). The total requested span is at most 1,200,000 blocks. Review tokens through the shared registry first; the decoder's native-token syntax check is not asset approval.
+
+```sh
+TEMPO_RPC_URL=https://PUBLIC_RPC node scripts/discover-memos.mjs \
+  .local/memo-config.json .local/memo-acquisition
+```
+
+Only output beneath the checkout's real ignored `.local/` is accepted. A single-writer lock prevents concurrent mutation. Checkpoints validate immutable scope, contiguous windows, counters and saved evidence before resume. Writes sync files and directories before proceeding. Log/receipt attempts are recorded before calls; failures and interruptions consume budget. Explicit log range/size failures can subdivide windows within the same request cap; auth/rate/payment/unknown failures stop. HTTP 402 never triggers payment. Chain/finality/anchor checks add bounded control requests beyond the named log/receipt counters. Receipt verification also reads blocks/finality; `maxReceiptAttempts` is not a total HTTP request cap.
+
+Budgets are **lifetime caps**, not reset on rerun. An exhausted selection cannot currently be extended. A separately reviewed new bounded acquisition is required for more coverage; import overlapping verified snapshots through the existing SQLMesh `load-snapshot` path so movement identities deduplicate. Do not delete counters to make progress. An interrupted writer lock requires checking that no writer is alive before removing that lock; never delete the checkpoint or snapshots for recovery.
+
+Checkpoint `complete` means every selected candidate in requested RPC windows was verified. It does not establish provider completeness or complete-chain/day coverage. The manifest retains exact filters, window progress, candidate evidence, source, pinned finalized end-block identity and snapshot hashes. Standard verified snapshots retain selected-transaction coverage; the broader memo-discovery manifest is **not yet a SQLMesh/public-export coverage schema**. Keep it alongside the warehouse and explicitly describe the selection and pending ranges in any release review. Never fill unqueried windows with zeros or present this receipt sample as population growth.
+
+The December 9 pilot requested November 18 UTC and stopped at its 200-receipt cap after two log windows: one complete, one partial and fifteen unqueried. It yielded 422 canonical movements / 200 positive MPP movements, observed 00:00:54–02:22:56 UTC. Offline snapshot replay, fresh SQLMesh import and byte-identical repeat import pass. No multi-period trend can be established by this pilot. Next: implement reviewed batch continuation and explicit acquisition-manifest projection before scaling/releasing broader history; measure free RPC rate limits and keep request budgets visible.

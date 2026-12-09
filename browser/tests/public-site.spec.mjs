@@ -143,3 +143,106 @@ test('public calendar ranges sum only additive facts and retain selection across
   await expect(page.locator('#payer-count')).toHaveText('1');
   await expect(page.locator('#chart-metric option[value=payerAddresses]')).toBeEnabled();
 });
+
+// Invented v2 partition: the first transaction/payer appears in two service
+// groups, so summed group distincts must never become the overall distincts.
+function attributedData() {
+  const source=structuredClone(data);
+  source.schemaVersion=2;source.release='public-service-aggregates-v2';
+  source.serviceAttribution={schemaVersion:1,method:'public-catalog-memo-v1',evidence:'model-inferred',confidence:'unverified-memo',
+    catalog:{source:'https://mpp.dev/api/services',observedAt:'2026-02-01T00:00:00Z',snapshotSha256:'a'.repeat(64),maxAgeDays:7},historicalValidity:'unverified',
+    services:[{id:'service-1',label:'Synthetic Search',status:'resolved'},{id:'service-2',label:'Shared gateway: shared.example',status:'shared_gateway'},{id:'service-3',label:'Unknown service',status:'unknown'}]};
+  const group=(service,amountAtomic,movements=1,transactions=1)=>({service,amountAtomic,movements,transactions,payerAddresses:1,recipientAddresses:1});
+  const resolved=group('service-1','5000000'),shared=group('service-2','3500000'),unknown=group('service-3','1000000'),later=group('service-1','2000000');
+  const totalResolved=group('service-1','7000000',2,2);
+  const main=source.windows[0].cells[0];main.serviceBreakdown=[totalResolved,shared,unknown];
+  main.series.day[0].serviceBreakdown=[resolved,shared];main.series.day[1].serviceBreakdown=[unknown];main.series.day[2].serviceBreakdown=[later];
+  main.series.week[0].serviceBreakdown=[resolved,shared,unknown];main.series.week[1].serviceBreakdown=[later];main.series.month[0].serviceBreakdown=main.serviceBreakdown;
+  const token2=source.windows[0].cells[1];token2.serviceBreakdown=[group('service-3','9007199254740993')];
+  for(const rows of Object.values(token2.series)) for(const row of rows) row.serviceBreakdown=token2.serviceBreakdown;
+  const day=source.windows[1].cells[0];day.serviceBreakdown=[unknown];
+  for(const rows of Object.values(day.series)) for(const row of rows) row.serviceBreakdown=[unknown];
+  source.windows[1].cells[1].serviceBreakdown=[];
+  return source;
+}
+
+test('public service attribution preserves coverage, shared gateways, unknowns and exact counts',async({page,previewURL},testInfo)=>{
+  await page.clock.install({time:new Date('2026-02-03T12:00:00Z')});
+  await openPublic(page,previewURL,attributedData());
+  await expect(page.locator('#service-panel')).toBeVisible();
+  await expect(page.locator('#attribution-unavailable')).toBeHidden();
+  await expect(page.locator('#amount')).toHaveText('11.5 SYN');
+  await expect(page.locator('#tx-count')).toHaveText('3'); // Not sum of per-service distincts (4).
+  await expect(page.locator('#payer-count')).toHaveText('1'); // Not sum of per-service distincts (3).
+  await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('2 movements · 50.0% of movements');
+  await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('7 SYN · 60.9% of volume');
+  await expect(page.locator('#service-coverage [data-status=shared_gateway]')).toContainText('1 movement · 25.0%');
+  await expect(page.locator('#service-coverage [data-status=unknown]')).toContainText('1 SYN · 8.7% of volume');
+  await expect(page.locator('#service-panel')).toContainText('before the service filter');
+  await expect(page.locator('#service-panel')).toContainText('Catalog-matched memo; unauthenticated');
+  await expect(page.locator('#service-panel')).toContainText('Historical validity is unverified');
+  await expect(page.locator('#catalog-freshness')).toContainText('Within 7-day freshness limit');
+  await expect(page.locator('#catalog-version')).toContainText('aaaaaaaaaaaa · public-catalog-memo-v1');
+  await expect(page.getByRole('link',{name:'Public MPP catalog',exact:true})).toHaveAttribute('href','https://mpp.dev/api/services');
+  await expect(page.locator('#service-rows tr td:nth-child(2)')).toHaveText(['Resolved service','Shared gateway','Unknown']);
+  await page.getByRole('button',{name:'Filter service: Synthetic Search',exact:true}).click();
+  await expect(page.locator('#service')).toHaveValue('service-1');
+  await expect(page.locator('#amount')).toHaveText('7 SYN');
+  await expect(page.locator('#payment-count')).toHaveText('2');
+  await expect(page.locator('#tx-count')).toHaveText('2');
+  await expect(page.locator('#payer-count')).toHaveText('1');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveCount(2);
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['2026-01-05','2026-01-19']);
+  // Coverage remains explicitly scoped before the service filter.
+  await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('50.0% of movements');
+  await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('all');
+  await expect(page.locator('#tx-count')).toHaveText('3');
+  await page.screenshot({path:testInfo.outputPath('public-services-desktop.png'),fullPage:true});
+});
+
+test('public service filters retain custom-range nonadditivity, token isolation and tab state',async({page,previewURL})=>{
+  await openPublic(page,previewURL,attributedData());
+  await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('service-1');
+  await page.getByLabel('Through',{exact:true}).fill('2026-01-08');
+  await expect(page.locator('#amount')).toHaveText('5 SYN');
+  await expect(page.locator('#payment-count')).toHaveText('1');
+  await expect(page.locator('#tx-count')).toHaveText('Unavailable');
+  await expect(page.locator('#service-rows tr td:nth-child(5)')).toHaveText(['Unavailable','Unavailable','Unavailable']);
+  await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('52.6% of volume');
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('week');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 5 SYN');
+  await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('service-2');
+  await expect(page.locator('#amount')).toHaveText('3.5 SYN');
+  await page.getByRole('button',{name:'Funding',exact:true}).click();
+  await expect(page.locator('#service')).toHaveValue('service-2');
+  await expect(page.locator('#funding-panel')).toContainText('Reported and inferred funding are excluded');
+  await page.getByRole('button',{name:'Overview',exact:true}).click();
+  await expect(page.locator('#amount')).toHaveText('3.5 SYN');
+  await page.getByRole('button',{name:'All observed dates',exact:true}).click();
+  await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
+  await expect(page.locator('#amount')).toHaveText('0 atomic units');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('does not establish zero chain activity');
+  await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('service-3');
+  await expect(page.locator('#amount')).toHaveText('9007199254740993 atomic units');
+  await expect(page.locator('#service-coverage [data-status=unknown]')).toContainText('100.0% of volume');
+  await page.getByLabel('From',{exact:true}).fill('2026-01-20');
+  await expect(page.locator('#amount')).toHaveText('—');
+  await expect(page.locator('#service-rows tr')).toHaveCount(0);
+  await expect(page.locator('#service-empty')).toHaveText('Choose a valid date range to inspect attribution.');
+});
+
+test('public service metadata exposes stale catalogs and mobile controls without external data',async({page,previewURL},testInfo)=>{
+  await page.clock.install({time:new Date('2026-02-09T00:00:00Z')});
+  await page.setViewportSize({width:390,height:844});
+  const source=attributedData();source.serviceAttribution.services[0].label='Synthetic <img src=x> Search';
+  await openPublic(page,previewURL,source);
+  await expect(page.locator('#catalog-freshness')).toContainText('Stale or invalid catalog timestamp — refresh required');
+  await expect(page.locator('#service-panel img')).toHaveCount(0);
+  await expect(page.locator('#service-rows')).toContainText('Synthetic <img src=x> Search');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.locator('#filter-panel summary').click();
+  await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('service-3');
+  await expect(page.locator('#amount')).toHaveText('1 SYN');
+  await page.screenshot({path:testInfo.outputPath('public-services-mobile.png'),fullPage:true});
+});

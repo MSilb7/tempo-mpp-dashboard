@@ -81,3 +81,57 @@ test('nested private fields and non-scalar metrics fail before any network reque
     await assert.rejects(deployStatic(request,request,'ACCOUNT','synthetic-site',bundle(data)),/public aggregate contract/);
   }
 });
+
+function attributedData() {
+  const d=publicData(), now=new Date().toISOString();
+  d.schemaVersion=2;d.release='public-service-aggregates-v2';d.generatedAt=now;
+  d.serviceAttribution={schemaVersion:1,method:'public-catalog-memo-v1',evidence:'model-inferred',
+    confidence:'unverified-memo',historicalValidity:'unverified',
+    catalog:{source:'https://mpp.dev/api/services',observedAt:now,snapshotSha256:'a'.repeat(64),maxAgeDays:7},
+    services:[{id:'service-1',label:'Example Search',status:'resolved'},
+      {id:'service-2',label:'Unknown service',status:'unknown'}]};
+  const group=(service,payers)=>({service,amountAtomic:'50',movements:2,transactions:1,payerAddresses:payers,recipientAddresses:1});
+  const row=period=>({period,amountAtomic:'100',movements:4,transactions:2,payerAddresses:2,recipientAddresses:1,
+    serviceBreakdown:[group('service-1',2),group('service-2',1)]});
+  const aggregate={amountAtomic:'200',movements:8,transactions:4,payerAddresses:2,recipientAddresses:1,
+    serviceBreakdown:[{...group('service-1',2),amountAtomic:'100',movements:4,transactions:2},
+      {...group('service-2',1),amountAtomic:'100',movements:4,transactions:2}]};
+  d.coverage.start='2026-01-06';d.coverage.end='2026-01-13';
+  d.windows=[{id:'all',start:d.coverage.start,end:d.coverage.end,label:'All observed dates',cells:[{
+    token:'token-1',...aggregate,series:{day:[row('2026-01-06'),row('2026-01-13')],
+      week:[row('2026-01-05'),row('2026-01-12')],month:[{period:'2026-01-01',...structuredClone(aggregate)}]}}]}];
+  return d;
+}
+
+test('v2 permits overlapping distincts and calendar periods intersecting a partial window', async()=>{
+  let contacted=false;
+  const request=async()=>{contacted=true;throw Error('validated without upload');};
+  await assert.rejects(deployStatic(request,request,'ACCOUNT','synthetic-site',bundle(attributedData())),/validated without upload/);
+  assert.equal(contacted,true);
+});
+
+test('v2 rejects stale replay, invalid periods and impossible distinct counts before upload', async()=>{
+  const mutations=[
+    ['stale replay',d=>{d.generatedAt='2020-01-02T00:00:00Z';d.serviceAttribution.catalog.observedAt='2020-01-01T00:00:00Z';}],
+    ['future catalog',d=>{d.generatedAt='2099-01-02T00:00:00Z';d.serviceAttribution.catalog.observedAt='2099-01-01T00:00:00Z';}],
+    ['duplicate period',d=>{d.windows[0].cells[0].series.day[1].period='2026-01-06';}],
+    ['unsorted periods',d=>{d.windows[0].cells[0].series.day.reverse();}],
+    ['day outside window',d=>{d.windows[0].cells[0].series.day[1].period='2026-01-14';}],
+    ['week not Monday',d=>{d.windows[0].cells[0].series.week[0].period='2026-01-06';}],
+    ['week before window',d=>{d.windows[0].cells[0].series.week[0].period='2025-12-29';}],
+    ['month not first',d=>{d.windows[0].cells[0].series.month[0].period='2026-01-02';}],
+    ['month after window',d=>{d.windows[0].cells[0].series.month[0].period='2026-02-01';}],
+    ['cell distinct below period',d=>{const c=d.windows[0].cells[0];c.payerAddresses=1;for(const g of c.serviceBreakdown)g.payerAddresses=1;}],
+    ['cell distinct above period sum',d=>{const c=d.windows[0].cells[0];c.payerAddresses=5;for(const g of c.serviceBreakdown)g.payerAddresses=3;}],
+    ['service distinct below period',d=>{d.windows[0].cells[0].serviceBreakdown[0].payerAddresses=1;}],
+    ['service distinct above period sum',d=>{d.windows[0].cells[0].serviceBreakdown[1].payerAddresses=2;
+      // This passes the day/week bounds but exceeds the one monthly service's exact count.
+    }],
+  ];
+  for(const [name,mutate] of mutations) {
+    const d=attributedData();mutate(d);let contacted=false;
+    const request=async()=>{contacted=true;throw Error('unexpected request');};
+    await assert.rejects(deployStatic(request,request,'ACCOUNT','synthetic-site',bundle(d)),/public aggregate contract/,name);
+    assert.equal(contacted,false,name);
+  }
+});

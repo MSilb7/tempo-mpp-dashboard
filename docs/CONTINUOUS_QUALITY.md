@@ -24,6 +24,12 @@ The installed queue assets are canonical v8. Repository policy takes precedence 
 
 If another run already owns a repair, inspect its progress but do not start a competing implementation. If skills are available, invoke `repository-hygiene` in run mode and use the canonical `compounding` tools; this document supplies the repository-specific contract and works without those skills.
 
+## Daily public catalog maintenance
+
+The user separately authorized keeping the public service catalog current. This is a narrow exception to the loop's no-live-acquisition rule: one anonymous bounded GET of the fixed public catalog, using `analytics.catalog refresh`; no chain acquisition, wallet/job access or paid endpoints. Follow [CATALOG.md](CATALOG.md), retain snapshots and reports in the runner-owned ignored store, and report failures/staleness. Integrity-checked unchanged semantic mappings may be explicitly approved with compare-and-swap. New/changed/removed mappings are staged for review; do not silently approve them as housekeeping. Catalog refresh does not authorize deployment or change payment-data freshness.
+
+Keep a persistent owned checkout/store for this step. Verify its remote, cleanliness and revision; never update another chat's dirty checkout. If the existing store cannot safely be used, report maintenance blocked rather than overwrite it or silently lose catalog history. The isolated synthetic-check worktree remains separate. A scheduler update is recorded independently from its first successful scheduled execution.
+
 ## Local gate
 
 Use the pinned Python 3.13 environment from [onboarding](START_HERE.md). All inputs below are synthetic; reports remain ignored. Run commands separately and record exit codes. A missing executable, timeout or skipped command is a failed/incomplete gate, not a pass.
@@ -56,7 +62,7 @@ Use the New York weekday and choose an edge case not already exhausted by the pr
 | Saturday | Preview privacy/access boundaries, tracked artifacts, docs/implementation drift and stale rules |
 | Sunday | Queue/review age, missed runs, acceptance gaps and coverage/unknown-denominator honesty |
 
-No live endpoints, wallet accounts or ignored production evidence are needed. HTTP 402 must remain fail-closed. The provisional mint rule's exclusive end remains `2026-12-01T00:00:00Z`; elapsed time never authorizes extending it. Unknown origin is not free funding. FIFO remains an accounting assumption, and funding/customer/provider legs must not be summed into demand.
+The synthetic checks need no live endpoints, wallet accounts or ignored production evidence. Only the separately authorized catalog-maintenance step above uses its fixed public endpoint and its own catalog store. HTTP 402 must remain fail-closed. The provisional mint rule's exclusive end remains `2026-12-01T00:00:00Z`; elapsed time never authorizes extending it. Unknown origin is not free funding. FIFO remains an accounting assumption, and funding/customer/provider legs must not be summed into demand.
 
 ## Before saying “zero”
 

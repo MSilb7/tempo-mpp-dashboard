@@ -22,9 +22,52 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   };
   const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(
     Uint8Array.from(atob(bundle.files['/public-data.json'].base64), c => c.charCodeAt(0))));
-  keys(data, ['schemaVersion','release','synthetic','generatedAt','coverage','tokens','windows']);
-  require(data.release === 'public-chain-aggregates-v1' && data.schemaVersion === 1 &&
+  const attributed = data.schemaVersion === 2 && data.release === 'public-service-aggregates-v2';
+  keys(data, ['schemaVersion','release','synthetic','generatedAt','coverage','tokens','windows', ...(attributed?['serviceAttribution']:[])]);
+  require((attributed || data.release === 'public-chain-aggregates-v1' && data.schemaVersion === 1) &&
     typeof data.synthetic === 'boolean' && time(data.generatedAt));
+  const services = new Set();
+  if (attributed) {
+    const a = data.serviceAttribution;
+    keys(a, ['schemaVersion','method','evidence','confidence','historicalValidity','catalog','services']);
+    require(a.schemaVersion===1 && a.method==='public-catalog-memo-v1' && a.evidence==='model-inferred' &&
+      a.confidence==='unverified-memo' && a.historicalValidity==='unverified');
+    keys(a.catalog, ['source','observedAt','snapshotSha256','maxAgeDays']);
+    require(a.catalog.source==='https://mpp.dev/api/services' && time(a.catalog.observedAt) &&
+      /^[0-9a-f]{64}$/.test(a.catalog.snapshotSha256) && a.catalog.maxAgeDays===7);
+    const age=Date.parse(data.generatedAt)-Date.parse(a.catalog.observedAt);
+    require(age>=0 && age<=7*86400000);
+    const currentAge=Date.now()-Date.parse(a.catalog.observedAt);
+    require(currentAge>=0 && currentAge<=7*86400000);
+    require(Array.isArray(a.services) && a.services.length>0 && a.services.length<=5000);
+    for(const service of a.services) {
+      keys(service,['id','label','status']);
+      require(/^service-[1-9][0-9]*$/.test(service.id) && !services.has(service.id));
+      require(typeof service.label==='string' && service.label.length>0 && service.label.length<=300 &&
+        !/[<>\u0000-\u001f\u007f]/.test(service.label));
+      require(['resolved','shared_gateway','unknown'].includes(service.status));
+      if(service.status==='unknown') require(service.label==='Unknown service');
+      if(service.status==='shared_gateway') require(service.label.startsWith('Shared gateway: '));
+      services.add(service.id);
+    }
+  }
+  const breakdown = row => {
+    require(Array.isArray(row.serviceBreakdown));
+    const seen=new Set();let volume=0n,movements=0;
+    const distinctSums=Object.fromEntries(counts.slice(1).map(k=>[k,0]));
+    for(const group of row.serviceBreakdown) {
+      keys(group,['service',...metrics]);totals(group);
+      require(services.has(group.service) && !seen.has(group.service));seen.add(group.service);
+      require(group.movements>0);
+      for(const key of counts.slice(1)) {
+        require(group[key]>0 && group[key]<=group.movements && group[key]<=row[key]);
+        distinctSums[key]+=group[key];
+      }
+      volume+=BigInt(group.amountAtomic);movements+=group.movements;
+    }
+    require(volume===BigInt(row.amountAtomic) && movements===row.movements);
+    for(const key of counts.slice(1)) require(row[key]<=distinctSums[key]);
+  };
   keys(data.coverage, ['start','end','completeForDays','acquiredFrom','acquiredThrough']);
   require(day(data.coverage.start) && day(data.coverage.end) && data.coverage.completeForDays === false);
   for (const key of ['acquiredFrom','acquiredThrough']) require(data.coverage[key] === null || time(data.coverage[key]));
@@ -50,12 +93,41 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
     require(Array.isArray(window.cells) && window.cells.length === tokenIds.size);
     const cellTokens = new Set();
     for (const cell of window.cells) {
-      keys(cell, ['token', ...metrics, 'series']); totals(cell);
+      keys(cell, ['token', ...metrics, 'series', ...(attributed?['serviceBreakdown']:[])]); totals(cell);
+      if(attributed) breakdown(cell);
       require(tokenIds.has(cell.token) && !cellTokens.has(cell.token)); cellTokens.add(cell.token);
       keys(cell.series, ['day','week','month']);
-      for (const rows of Object.values(cell.series)) {
+      for (const [cadence,rows] of Object.entries(cell.series)) {
         require(Array.isArray(rows));
-        for (const row of rows) { keys(row, ['period', ...metrics]); require(day(row.period)); totals(row); }
+        for (const row of rows) {
+          keys(row, ['period', ...metrics, ...(attributed?['serviceBreakdown']:[])]);
+          require(day(row.period));totals(row);if(attributed) breakdown(row);
+        }
+        if(attributed) {
+          for(let i=0;i<rows.length;i++) {
+            const row=rows[i],start=new Date(row.period+'T00:00:00Z'),end=new Date(start);
+            require(row.movements>0 && (i===0 || rows[i-1].period<row.period));
+            if(cadence==='week') { require(start.getUTCDay()===1);end.setUTCDate(end.getUTCDate()+6); }
+            if(cadence==='month') { require(start.getUTCDate()===1);end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0); }
+            require(row.period<=window.end && end.toISOString().slice(0,10)>=window.start);
+          }
+          const distinctBounds=(whole,parts)=>{
+            for(const key of counts.slice(1)) {
+              require(parts.every(p=>p[key]<=whole[key]));
+              require(BigInt(whole[key])<=parts.reduce((n,p)=>n+BigInt(p[key]),0n));
+            }
+          };
+          distinctBounds(cell,rows);
+          require(rows.reduce((n,r)=>n+BigInt(r.amountAtomic),0n)===BigInt(cell.amountAtomic));
+          require(rows.reduce((n,r)=>n+r.movements,0)===cell.movements);
+          for(const group of cell.serviceBreakdown) {
+            const parts=rows.flatMap(r=>r.serviceBreakdown.filter(g=>g.service===group.service));
+            distinctBounds(group,parts);
+            require(parts.reduce((n,g)=>n+BigInt(g.amountAtomic),0n)===BigInt(group.amountAtomic));
+            require(parts.reduce((n,g)=>n+g.movements,0)===group.movements);
+          }
+          require(rows.every(r=>r.serviceBreakdown.every(g=>cell.serviceBreakdown.some(c=>c.service===g.service))));
+        }
       }
     }
   }
