@@ -1,5 +1,13 @@
 # Research basis
 
+## Parallel sample review and local recovery foundation — 2026-12-09
+
+The existing public-safe three-day aggregate candidate was inspected without opening raw warehouses. Chromium desktop/mobile checks passed exact overview/day/service totals, unknown coverage, calendar/cadence/service filters, tab persistence, unavailable custom-range distincts, invalid date clearing, private-path 404s and no external requests. Its long-decimal y-axis labels extended about 3.3 SVG units left of the viewBox. Two synthetic viewport regressions failed before the padding fix and passed afterward; all 23 browser tests pass. A separately staged local candidate uses byte-identical public JSON; no new catalog/payment data or hosted deployment occurred. Review scripts, screenshots and aggregate artifacts remain ignored.
+
+Six synthetic recovery tests pass: same-database SQLMesh intervals and pending labels survive relocation; resume/new labels restate correctly; retained campaign dependencies permit audited publish and exact repeat import; corruption, missing dependencies, unsupported files, symlinks, traversal, remote execution, size limits, overwrite and mismatched producer versions are rejected. Injected copy/directory-sync failures never expose incomplete destinations. Independent review identified missing nested-directory fsync; the final implementation flushes children before atomic exposure and tests the ordering/failure path. This is not a simulated power-loss or remote recovery proof. Full-suite and exact-head CI evidence belongs to the associated implementation PR.
+
+Read-only Cloudflare inspection returned no `tempo`-named R2 bucket and rejected subscription inspection with missing billing-read permission. No account billing/free-allowance claim is made. User confirmed no MotherDuck account; [pipeline rollout](PIPELINE_ROLLOUT.md) includes setup, concepts, acceptance and spending gates. Local backups exclude external campaign budgets/ledgers and catalog stores; those remain separate prerequisites for whole-pipeline recovery. No paid call, private-job access, resource provisioning or cloud upload occurred.
+
 ## First scheduled quality and catalog execution — 2026-12-09
 
 The [scheduled receipt](quality/2026-12-09-1109.md) records the inspected revision, independent remote coordination, all synthetic gates, Wednesday last-good publication recovery and one successful anonymous catalog refresh with unchanged mappings. Raw catalog evidence and synthetic logs stay ignored. The receipt PR owns final-head review/CI acceptance. No payment acquisition, deployment or private evidence access occurred; one blocked workflow-discovery finding remains unresolved.

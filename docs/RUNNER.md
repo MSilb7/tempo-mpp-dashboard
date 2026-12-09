@@ -66,3 +66,7 @@ Remote execution additionally requires `--allow-remote` plus all adapter opt-ins
 ## Next acceptance steps
 
 The image smoke passed CI. Next validate compatible MotherDuck versions, free-tier cutoff and serialized runner/storage design before any authorized connectivity test. Default deployment intent is daily refresh, bounded history and batched backfills, serving precomputed publications. Pause or slow updates before overages. Before purchasing a larger MotherDuck plan, compare a small persistent-disk VM running SQLMesh + ordinary DuckDB, including measured backfill speed, backups, restore testing and operating work. DuckLake is a later fallback.
+
+## Recovery before cloud rollout
+
+[Local recovery](RECOVERY.md) provides the offline warehouse bundle/restore interface; [pipeline rollout](PIPELINE_ROLLOUT.md) separates it from R2 transport, remote warehouse/state recovery and unattended execution. A tested local restore is a prerequisite, not proof of an operational cloud backup.

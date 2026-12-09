@@ -92,12 +92,15 @@ SQLMesh does not poll external labels for this workflow. The wrapper owns source
 
 ## Proposed cloud deployment — not implemented
 
+Follow the staged [pipeline rollout and learning walkthrough](PIPELINE_ROLLOUT.md). The existing public site is deployed; the cloud analytical path below remains proposed.
+
 ```mermaid
 flowchart LR
     SRC[Public sources] -.-> JOB[Scheduled Python and Node compute]
     JOB -.-> OBJ[R2 evidence and versioned artifacts]
     JOB -.-> MODEL[Portable SQLMesh Linux container]
     MODEL -.-> MD[MotherDuck Lite - selected v1 backend]
+    MODEL -.-> STATE[Dedicated PostgreSQL SQLMesh state - proposed]
     MD -.-> GATE
     MODEL -.-> GATE[Audits and approved public projection]
     GATE -.-> SERVE[Aggregate serving storage]

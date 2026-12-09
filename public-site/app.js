@@ -23,7 +23,9 @@ function chart(rows, token) {
   const value=r=>BigInt(r[metric]);
   const format=n=>metric==='amountAtomic'?amount(n,token):`${n} ${metricNames[metric].toLowerCase()}`;
   const max=((rows.reduce((n,r)=>value(r)>n?value(r):n,1n)+3n)/4n)*4n;
-  const width=Math.max(300,target.clientWidth),height=245,left=66,right=24,top=20,bottom=42;
+  // Reserve room for the existing ten-character tick labels plus the label gap.
+  // Exact token values remain unchanged in ticks, bar titles and period tables.
+  const width=Math.max(300,target.clientWidth),height=245,left=90,right=24,top=20,bottom=42;
   const plotH=height-top-bottom,plotW=width-left-right;
   const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`Observed activity: ${metricNames[metric]}`});
   for(let i=0;i<=4;i++) {

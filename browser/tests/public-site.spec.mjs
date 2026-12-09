@@ -322,3 +322,32 @@ test('acquisition details fit mobile and retain scope through token and tab filt
   await page.getByRole('button',{name:'Overview',exact:true}).click();
   await expect(page.locator('#token')).toHaveValue('token-2');
 });
+
+for (const viewport of [{width:1280,height:900},{width:390,height:844}]) {
+  test(`public long-decimal axis labels fit the chart at ${viewport.width}px without changing exact values`,async({page,previewURL})=>{
+    await page.setViewportSize(viewport);
+    const source=structuredClone(data);
+    const row={...first,amountAtomic:'123456789'};
+    source.tokens=[source.tokens[0]];
+    source.coverage.end=source.coverage.start;
+    source.windows=[{id:'all',start:first.period,end:first.period,label:'All observed dates',
+      cells:[cell('token-1',row,[row],[row],[{...row,period:'2026-01-01'}])]}];
+    await openPublic(page,previewURL,source);
+    await expect(page.locator('#amount')).toHaveText('123.456789 SYN');
+    await expect(page.locator('#aggregate-rows tr td:nth-child(2)')).toHaveText('123.456789 SYN');
+    const bar=page.locator('#activity-chart [data-period]');
+    await expect(bar).toHaveAttribute('aria-label','2026-01-05: 123.456789 SYN');
+    await expect(bar.locator('title')).toHaveText('2026-01-05: 123.456789 SYN');
+    const labels=page.locator('#activity-chart text[text-anchor=end]');
+    await expect(labels).toHaveText(['0','30.864198','61.728396','92.592594','123.456792']);
+    const boxes=await labels.evaluateAll(nodes=>nodes.map(node=>{
+      const box=node.getBBox(),bounds=node.ownerSVGElement.viewBox.baseVal;
+      return {label:node.textContent,left:box.x,right:box.x+box.width,min:bounds.x,max:bounds.x+bounds.width};
+    }));
+    for(const box of boxes) {
+      expect(box.left,`left edge of ${box.label}`).toBeGreaterThanOrEqual(box.min);
+      expect(box.right,`right edge of ${box.label}`).toBeLessThanOrEqual(box.max);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+  });
+}
