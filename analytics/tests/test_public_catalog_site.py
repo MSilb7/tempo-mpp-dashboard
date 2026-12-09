@@ -150,3 +150,37 @@ for(const mutate of [
             self.assertIn('New Service',{s['label'] for s in revised['serviceAttribution']['services']})
             for metric in ['amountAtomic','movements','transactions','payerAddresses','recipientAddresses']:
                 self.assertEqual(cell[metric],revised['windows'][0]['cells'][0][metric])
+
+    def test_acquisition_projection_is_allowlisted_and_cannot_overstate_receipts(self):
+        from analytics.acquisition import SELECTION, COUNTS
+        data=self.data()
+        requested=[]
+        for day in sorted({p['date'] for p in data['payments']} | {'2026-01-07'}):
+            n=len({p['transaction'] for p in data['payments'] if p['date']==day})
+            requested.append(dict(date=day,windowsRequested=2,windowsQueried=1 if n else 0,
+                windowsComplete=0,candidatesDiscovered=n+1 if n else 0,receiptsVerified=n,
+                receiptsPending=1 if n else 0,status='partial' if n else 'pending'))
+        summary=dict(schemaVersion=1,method='bounded-memo-campaign-v1',manifestSha256='b'*64,
+            updatedAt='2026-02-01T00:00:00Z',sourceKind='anonymous-public-rpc',tokenCount=1,fingerprintCount=1,
+            requestedDays=requested,totals={k:sum(d[k] for d in requested) for k in COUNTS},
+            scope='memo-selected-receipts',selection=SELECTION,completeForDays=False,
+            chainCompletenessVerified=False,candidateCountIsLowerBound=True)
+        data['coverage']['acquisition']=summary
+        out=public_aggregates(data,catalog())
+        self.assertEqual(out['coverage']['acquisition'],summary)
+        self.assertNotIn('2026-01-07',{r['period'] for r in out['windows'][0]['cells'][0]['series']['day']})
+        with self.assertRaisesRegex(ValueError,'v2'):public_aggregates(data)
+        bad=copy.deepcopy(data);bad['coverage']['acquisition']['privateJob']='SECRET'
+        with self.assertRaises(ValueError):public_aggregates(bad,catalog())
+        bad=copy.deepcopy(data);bad['payments'][0]['token']='another-token'
+        with self.assertRaisesRegex(ValueError,'tokens exceed'):public_aggregates(bad,catalog())
+        bad=copy.deepcopy(data);bad['payments'][0]['date']='2026-01-04'
+        with self.assertRaisesRegex(ValueError,'outside'):public_aggregates(bad,catalog())
+        bad=copy.deepcopy(data);b=bad['coverage']['acquisition'];b['requestedDays'][0]['receiptsVerified']=0
+        b['requestedDays'][0]['receiptsPending']+=1;b['totals']['receiptsVerified']-=1;b['totals']['receiptsPending']+=1
+        with self.assertRaisesRegex(ValueError,'exceed'):public_aggregates(bad,catalog())
+        # Actual Python campaign payload must also pass the independent JS guard.
+        script="""import{deployStatic}from'./deploy/cloudflare-static.mjs';import{readFileSync}from'node:fs';
+const data=readFileSync(0,'utf8'),files=Object.fromEntries(['/index.html','/app.js','/style.css','/404.html','/robots.txt','/public-data.json'].map(p=>[p,{base64:Buffer.from(p==='/public-data.json'?data:'synthetic').toString('base64')}]));
+let reached=false;try{await deployStatic(async()=>{reached=true;throw Error('validated')},()=>{},'ACCOUNT','synthetic',{files})}catch(e){if(e.message!=='validated')throw e}if(!reached)throw Error('not validated');"""
+        subprocess.run(['node','--input-type=module','-e',script],cwd=ROOT,input=json.dumps(out),text=True,capture_output=True,check=True)

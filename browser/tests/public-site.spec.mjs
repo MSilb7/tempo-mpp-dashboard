@@ -32,6 +32,7 @@ async function openPublic(page,previewURL,source=data) {
 test('public BI synchronizes chart, precomputed counts, sorting and window filters',async({page,previewURL},testInfo)=>{
   await openPublic(page,previewURL);
   await expect(page.locator('#mode')).toHaveText('Synthetic aggregate test');
+  await expect(page.locator('#acquisition-panel')).toBeHidden();
   await expect(page.locator('#amount')).toHaveText('11.5 SYN');
   await expect(page.locator('#payment-count')).toHaveText('4');
   await expect(page.locator('#tx-count')).toHaveText('3');
@@ -170,6 +171,7 @@ test('public service attribution preserves coverage, shared gateways, unknowns a
   await page.clock.install({time:new Date('2026-02-03T12:00:00Z')});
   await openPublic(page,previewURL,attributedData());
   await expect(page.locator('#service-panel')).toBeVisible();
+  await expect(page.locator('#acquisition-panel')).toBeHidden();
   await expect(page.locator('#attribution-unavailable')).toBeHidden();
   await expect(page.locator('#amount')).toHaveText('11.5 SYN');
   await expect(page.locator('#tx-count')).toHaveText('3'); // Not sum of per-service distincts (4).
@@ -245,4 +247,78 @@ test('public service metadata exposes stale catalogs and mobile controls without
   await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('service-3');
   await expect(page.locator('#amount')).toHaveText('1 SYN');
   await page.screenshot({path:testInfo.outputPath('public-services-mobile.png'),fullPage:true});
+});
+
+function acquisitionData() {
+  const source=attributedData(), main=source.windows[0].cells[0];
+  source.generatedAt='2026-02-03T00:00:00Z';
+  source.coverage.end=source.windows[0].end='2026-01-08';
+  Object.assign(main,{amountAtomic:'9500000',movements:3,transactions:2});
+  main.series.day.pop();main.series.week=[main.series.week[0]];
+  main.serviceBreakdown=[main.series.day[0].serviceBreakdown[0],main.serviceBreakdown[1],main.serviceBreakdown[2]];
+  main.series.month=[{period:'2026-01-01',amountAtomic:main.amountAtomic,movements:main.movements,
+    transactions:main.transactions,payerAddresses:main.payerAddresses,recipientAddresses:main.recipientAddresses,serviceBreakdown:main.serviceBreakdown}];
+  source.coverage.acquisition={schemaVersion:1,method:'bounded-memo-campaign-v1',manifestSha256:'b'.repeat(64),
+    updatedAt:'2026-02-02T00:00:00Z',sourceKind:'anonymous-public-rpc',tokenCount:2,fingerprintCount:1,
+    scope:'memo-selected-receipts',selection:'MPP v1 server OR client fingerprint match; unauthenticated declarations, not project membership',
+    completeForDays:false,chainCompletenessVerified:false,candidateCountIsLowerBound:true,
+    requestedDays:[
+      {date:'2026-01-05',windowsRequested:2,windowsQueried:2,windowsComplete:2,candidatesDiscovered:5,receiptsVerified:5,receiptsPending:0,status:'complete'},
+      {date:'2026-01-06',windowsRequested:2,windowsQueried:0,windowsComplete:0,candidatesDiscovered:0,receiptsVerified:0,receiptsPending:0,status:'pending'},
+      {date:'2026-01-08',windowsRequested:2,windowsQueried:2,windowsComplete:1,candidatesDiscovered:3,receiptsVerified:2,receiptsPending:1,status:'partial'}],
+    totals:{windowsRequested:6,windowsQueried:4,windowsComplete:3,candidatesDiscovered:8,receiptsVerified:7,receiptsPending:1}};
+  return source;
+}
+
+test('acquisition coverage distinguishes completed, partial and unqueried UTC days without inventing zero payments',async({page,previewURL})=>{
+  await openPublic(page,previewURL,acquisitionData());
+  await expect(page.locator('#acquisition-panel')).toBeVisible();
+  await expect(page.locator('#acquisition-summary')).toHaveText('3/6 windows complete · 7/8 discovered receipts verified');
+  await expect(page.locator('#amount')).toHaveText('9.5 SYN');
+  await expect(page.locator('#payment-count')).toHaveText('3');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveCount(2);
+  await expect(page.locator('#comparison-note')).toContainText('uneven or incomplete acquisition coverage');
+  await page.locator('#acquisition-panel summary').click();
+  await expect(page.locator('#acquisition-selection')).toContainText('server OR client fingerprint match');
+  await expect(page.locator('#acquisition-selection')).toContainText('does not establish the originating app');
+  await expect(page.locator('#acquisition-panel')).toContainText('before dashboard filters');
+  await expect(page.locator('#acquisition-note')).toContainText('unqueried windows may contain additional receipts');
+  await expect(page.locator('#acquisition-rows tr td:nth-child(2)')).toHaveText(['Selected windows complete','Pending','Partial']);
+  await expect(page.locator('#acquisition-rows tr[data-date="2026-01-06"] td')).toHaveText(['2026-01-06','Pending','0 / 2','0','2','0 / 0','0']);
+  await expect(page.locator('#acquisition-rows tr[data-date="2026-01-08"] td')).toHaveText(['2026-01-08','Partial','1 / 2','2','1','2 / 3','1']);
+  await page.getByLabel('From',{exact:true}).fill('2026-01-06');
+  await page.getByLabel('Through',{exact:true}).fill('2026-01-06');
+  for(const id of ['amount','payment-count','tx-count','payer-count','recipient-count']) await expect(page.locator('#'+id)).toHaveText('No observations');
+  await expect(page.locator('#status')).toContainText('missing observations do not establish zero activity');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveCount(0);
+  await expect(page.locator('#aggregate-rows tr')).toHaveCount(0);
+  await expect(page.locator('#acquisition-rows tr.acquisition-selected')).toHaveAttribute('data-date','2026-01-06');
+  await expect(page.locator('#service-empty')).toContainText('No observed payments');
+  await expect(page.locator('#service-coverage [data-status=unknown]')).toContainText('No observations · volume coverage unavailable');
+  await page.getByRole('button',{name:'All observed dates',exact:true}).click();
+  await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('service-3');
+  await expect(page.locator('#amount')).toHaveText('1 SYN');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveCount(1);
+  await expect(page.locator('#acquisition-summary')).toHaveText('3/6 windows complete · 7/8 discovered receipts verified');
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('week');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 1 SYN');
+  await expect(page.locator('#payer-count')).toHaveText('1');
+});
+
+test('acquisition details fit mobile and retain scope through token and tab filtering',async({page,previewURL},testInfo)=>{
+  await page.setViewportSize({width:390,height:844});await openPublic(page,previewURL,acquisitionData());
+  await expect(page.locator('#acquisition-summary')).toBeVisible();
+  await expect(page.locator('#acquisition-panel')).not.toHaveAttribute('open','');
+  expect(await page.locator('#activity-chart').evaluate(el=>el.getBoundingClientRect().top<innerHeight)).toBe(true);
+  await page.locator('#acquisition-panel summary').click();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('public-acquisition-mobile.png'),fullPage:true});
+  await page.locator('#filter-panel summary').click();
+  await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
+  await expect(page.locator('#amount')).toHaveText('9007199254740993 atomic units');
+  await page.getByRole('button',{name:'Funding',exact:true}).click();
+  await expect(page.locator('#acquisition-summary')).toHaveText('3/6 windows complete · 7/8 discovered receipts verified');
+  await expect(page.locator('#funding-panel')).toContainText('Reported and inferred funding are excluded');
+  await page.getByRole('button',{name:'Overview',exact:true}).click();
+  await expect(page.locator('#token')).toHaveValue('token-2');
 });

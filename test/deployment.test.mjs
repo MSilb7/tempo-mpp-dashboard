@@ -112,6 +112,8 @@ test('v2 permits overlapping distincts and calendar periods intersecting a parti
 
 test('v2 rejects stale replay, invalid periods and impossible distinct counts before upload', async()=>{
   const mutations=[
+    ['future acquisition',d=>{d.coverage.acquiredThrough='2099-01-01T00:00:00Z';}],
+    ['reversed acquisition',d=>{d.coverage.acquiredFrom='2026-01-02T00:00:00Z';d.coverage.acquiredThrough='2026-01-01T00:00:00Z';}],
     ['stale replay',d=>{d.generatedAt='2020-01-02T00:00:00Z';d.serviceAttribution.catalog.observedAt='2020-01-01T00:00:00Z';}],
     ['future catalog',d=>{d.generatedAt='2099-01-02T00:00:00Z';d.serviceAttribution.catalog.observedAt='2099-01-01T00:00:00Z';}],
     ['duplicate period',d=>{d.windows[0].cells[0].series.day[1].period='2026-01-06';}],
@@ -134,4 +136,52 @@ test('v2 rejects stale replay, invalid periods and impossible distinct counts be
     await assert.rejects(deployStatic(request,request,'ACCOUNT','synthetic-site',bundle(d)),/public aggregate contract/,name);
     assert.equal(contacted,false,name);
   }
+});
+
+function campaignData() {
+  const d=attributedData();
+  const requestedDays=[
+    {date:'2026-01-06',windowsRequested:2,windowsQueried:2,windowsComplete:1,candidatesDiscovered:5,receiptsVerified:2,receiptsPending:3,status:'partial'},
+    {date:'2026-01-07',windowsRequested:2,windowsQueried:0,windowsComplete:0,candidatesDiscovered:0,receiptsVerified:0,receiptsPending:0,status:'pending'},
+    {date:'2026-01-13',windowsRequested:2,windowsQueried:2,windowsComplete:2,candidatesDiscovered:2,receiptsVerified:2,receiptsPending:0,status:'complete'}];
+  const fields=['windowsRequested','windowsQueried','windowsComplete','candidatesDiscovered','receiptsVerified','receiptsPending'];
+  d.coverage.acquisition={schemaVersion:1,method:'bounded-memo-campaign-v1',manifestSha256:'b'.repeat(64),updatedAt:d.generatedAt,
+    sourceKind:'anonymous-public-rpc',tokenCount:5,fingerprintCount:1,scope:'memo-selected-receipts',
+    selection:'MPP v1 server OR client fingerprint match; unauthenticated declarations, not project membership',
+    completeForDays:false,chainCompletenessVerified:false,candidateCountIsLowerBound:true,requestedDays,
+    totals:Object.fromEntries(fields.map(k=>[k,requestedDays.reduce((n,r)=>n+r[k],0)]))};
+  return d;
+}
+
+test('public campaign summary accepts partial days without fabricating missing-day metrics', async()=>{
+  let contacted=false;
+  const stop=async()=>{contacted=true;throw Error('validated without upload');};
+  await assert.rejects(deployStatic(stop,stop,'ACCOUNT','synthetic-site',bundle(campaignData())),/validated without upload/);
+  assert.equal(contacted,true);
+});
+
+test('public campaign coverage rejects private fields, false completion and inconsistent accounting', async()=>{
+  const mutations=[
+    d=>{d.coverage.acquisition.endpoint='https://private.example/SECRET';},
+    d=>{d.coverage.acquisition.tokenCount=1;d.tokens.push({...d.tokens[0],id:'token-2'});
+      for(const w of d.windows) w.cells.push({...structuredClone(w.cells[0]),token:'token-2'});},
+    d=>{d.coverage.acquisition.completeForDays=true;},
+    d=>{d.coverage.acquisition.chainCompletenessVerified=true;},
+    d=>{d.coverage.acquisition.candidateCountIsLowerBound=false;},
+    d=>{d.coverage.acquisition.updatedAt='2099-01-01T00:00:00Z';},
+    d=>{d.generatedAt=new Date(Date.now()+86400000).toISOString();d.coverage.acquisition.updatedAt=d.generatedAt;},
+    d=>{d.coverage.acquisition.requestedDays[0].receiptsPending=0;},
+    d=>{d.coverage.acquisition.requestedDays[0].status='complete';},
+    d=>{const a=d.coverage.acquisition;a.requestedDays[0].windowsComplete=2;a.requestedDays[0].status='complete';a.totals.windowsComplete++;},
+    d=>{const a=d.coverage.acquisition;a.requestedDays[0].windowsRequested=5;a.requestedDays[0].windowsQueried=5;a.totals.windowsRequested+=3;a.totals.windowsQueried+=3;},
+    d=>{d.coverage.acquisition.requestedDays[1].date='2026-01-06';},
+    d=>{d.coverage.acquisition.totals.windowsComplete++;},
+    d=>{d.coverage.acquisition.requestedDays[0].receiptsVerified=1;
+      d.coverage.acquisition.requestedDays[0].receiptsPending++;d.coverage.acquisition.totals.receiptsVerified--;
+      d.coverage.acquisition.totals.receiptsPending++;},
+    d=>{d.coverage.acquisition.requestedDays[2].date='2026-01-14';},
+  ];
+  const stop=async()=>assert.fail('Must not contact Cloudflare');
+  for(const mutate of mutations){const d=campaignData();mutate(d);
+    await assert.rejects(deployStatic(stop,stop,'ACCOUNT','synthetic-site',bundle(d)),/public aggregate contract/);}
 });

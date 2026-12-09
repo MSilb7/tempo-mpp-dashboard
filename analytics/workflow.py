@@ -110,6 +110,10 @@ def publish(home):
         if is_snapshot_store(db):
             from analytics.snapshots import publication_metadata
             payload.update(publication_metadata(db))
+            from analytics.acquisition import audit_publication
+            acquisition = audit_publication(home, db)
+            if acquisition is not None:
+                payload["acquisition"] = acquisition
             from analytics.attribution_audit import audit_attribution, attribution_publication
             audit_attribution(db, rows)
             payload['spend'] = attribution_publication(db, rows)

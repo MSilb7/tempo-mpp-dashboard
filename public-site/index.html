@@ -6,6 +6,10 @@
 <div class="coverage-line"><span class="status-dot"></span><span id="coverage-summary">Loading coverage…</span><a href="#methodology">View methodology</a></div>
 <p id="status" role="status">Loading aggregate snapshot…</p>
 <section id="dashboard" hidden>
+<details id="acquisition-panel" class="acquisition-panel" hidden><summary>Acquisition coverage <span id="acquisition-summary"></span></summary>
+<p id="acquisition-selection" class="subtle"></p><p class="subtle">Acquisition counts cover all selected tokens and services, before dashboard filters. Completed windows describe this bounded selection, not complete chain activity.</p>
+<div class="scroll"><table aria-label="Daily acquisition coverage"><thead><tr><th>Requested UTC day</th><th>Status</th><th>Completed / requested windows</th><th>Queried windows</th><th>Pending windows</th><th>Verified / discovered receipts</th><th>Known pending receipts</th></tr></thead><tbody id="acquisition-rows"></tbody></table></div>
+<p id="acquisition-note" class="subtle"></p></details>
 <details id="filter-panel" class="filter-panel" open><summary>Filters <span id="filter-summary"></span></summary><div class="filters" aria-label="Payment filters">
 <label>Token <select id="token"></select></label><label id="service-filter" hidden>Service <select id="service"></select></label><label>Period <select id="window"></select></label><label>From <input id="from" type="date" required></label><label>Through <input id="to" type="date" required></label><label>Group chart by <select id="cadence"><option value="day">Day</option><option value="week">Calendar week (UTC Monday)</option><option value="month">Calendar month (UTC)</option></select></label>
 </div></details>
