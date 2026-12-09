@@ -52,30 +52,100 @@ function chart(rows, token) {
 }
 
 const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+const hasServices = data => data.schemaVersion===2;
+const serviceStatus = {resolved:'Resolved service',shared_gateway:'Shared gateway',unknown:'Unknown'};
+const emptyCounts = exact => ({amountAtomic:'0',movements:0,transactions:exact?0:null,payerAddresses:exact?0:null,recipientAddresses:exact?0:null});
+function sumServices(rows) {
+  const groups=new Map();
+  for(const row of rows) for(const source of row.serviceBreakdown || []) {
+    if(!groups.has(source.service)) groups.set(source.service,{service:source.service,...emptyCounts(false)});
+    const g=groups.get(source.service);g.amountAtomic=String(BigInt(g.amountAtomic)+BigInt(source.amountAtomic));g.movements+=source.movements;
+  }
+  return [...groups.values()].sort((a,b)=>a.service.localeCompare(b.service));
+}
 function selected(data) {
   const from=$('from').value,to=$('to').value,token=$('token').value;
   const exact=data.windows.find(w=>w.start===from && w.end===to);
-  if(exact) return {cell:exact.cells.find(c=>c.token===token),exact:true};
   const invalid=!from||!to||from>to;
-  const source=data.windows.find(w=>w.id==='all') || data.windows[0];
-  const days=invalid?[]:source.cells.find(c=>c.token===token).series.day.filter(r=>r.period>=from && r.period<=to);
-  const group=cadence=>{
-    const groups=new Map();
-    for(const row of days) {
-      let date=row.period;
-      if(cadence==='month') date=date.slice(0,7)+'-01';
-      if(cadence==='week') {const d=new Date(date+'T00:00:00Z');date=shiftDay(date,-(d.getUTCDay()+6)%7);}
-      if(!groups.has(date)) groups.set(date,{period:date,amountAtomic:'0',movements:0,transactions:null,payerAddresses:null,recipientAddresses:null});
-      const g=groups.get(date);g.amountAtomic=String(BigInt(g.amountAtomic)+BigInt(row.amountAtomic));g.movements+=row.movements;
+  let cell;
+  if(exact) cell=exact.cells.find(c=>c.token===token);
+  else {
+    const source=data.windows.find(w=>w.id==='all') || data.windows[0];
+    const days=invalid?[]:source.cells.find(c=>c.token===token).series.day.filter(r=>r.period>=from && r.period<=to);
+    const group=cadence=>{
+      const groups=new Map();
+      for(const row of days) {
+        let date=row.period;
+        if(cadence==='month') date=date.slice(0,7)+'-01';
+        if(cadence==='week') {const d=new Date(date+'T00:00:00Z');date=shiftDay(date,-(d.getUTCDay()+6)%7);}
+        if(!groups.has(date)) groups.set(date,[]);
+        groups.get(date).push(row);
+      }
+      return [...groups.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([period,items])=>({period,...emptyCounts(false),
+        amountAtomic:items.reduce((n,r)=>n+BigInt(r.amountAtomic),0n).toString(),movements:items.reduce((n,r)=>n+r.movements,0),
+        ...(hasServices(data)?{serviceBreakdown:sumServices(items)}:{})}));
+    };
+    cell={...emptyCounts(false),amountAtomic:days.reduce((n,r)=>n+BigInt(r.amountAtomic),0n).toString(),movements:days.reduce((n,r)=>n+r.movements,0),
+      ...(hasServices(data)?{serviceBreakdown:sumServices(days)}:{}),series:{day:group('day'),week:group('week'),month:group('month')}};
+  }
+  const coverageCell=cell;
+  if(hasServices(data) && $('service').value!=='all') {
+    const id=$('service').value;
+    const metrics=row=>row.serviceBreakdown.find(g=>g.service===id) || emptyCounts(Boolean(exact));
+    cell={...metrics(cell),series:Object.fromEntries(Object.entries(cell.series).map(([cadence,rows])=>[cadence,
+      rows.map(row=>({period:row.period,...metrics(row)})).filter(row=>row.movements>0)]))};
+  }
+  return {cell,coverageCell,exact:Boolean(exact),invalid};
+}
+function percentage(part,total) {
+  if(total===0n) return 'Unavailable';
+  const tenths=(part*1000n+total/2n)/total;
+  return `${tenths/10n}.${tenths%10n}%`;
+}
+function renderServices(data,cell,token,exact,invalid) {
+  if(!hasServices(data)) return;
+  const attribution=data.serviceAttribution, byId=new Map(attribution.services.map(s=>[s.id,s]));
+  const rows=invalid?[]:cell.serviceBreakdown;
+  const totals=Object.fromEntries(Object.keys(serviceStatus).map(status=>[status,{amount:0n,movements:0n}]));
+  for(const row of rows) {
+    const group=totals[byId.get(row.service).status];group.amount+=BigInt(row.amountAtomic);group.movements+=BigInt(row.movements);
+  }
+  const totalAmount=invalid?0n:BigInt(cell.amountAtomic),totalMovements=invalid?0n:BigInt(cell.movements);
+  $('service-coverage').replaceChildren();
+  for(const [status,name] of Object.entries(serviceStatus)) {
+    const g=totals[status], item=document.createElement('div');item.className='service-coverage-item';item.dataset.status=status;
+    const title=document.createElement('strong');title.textContent=name;
+    const counts=document.createElement('span');counts.textContent=`${g.movements} ${g.movements===1n?'movement':'movements'} · ${percentage(g.movements,totalMovements)} of movements`;
+    const volume=document.createElement('span');volume.textContent=`${amount(g.amount,token)} · ${percentage(g.amount,totalAmount)} of volume`;
+    item.append(title,counts,volume);$('service-coverage').append(item);
+  }
+  const observed=Date.parse(attribution.catalog.observedAt),age=Date.now()-observed;
+  const stale=age>attribution.catalog.maxAgeDays*86400000 || age<0;
+  $('catalog-freshness').textContent=`Catalog observed ${attribution.catalog.observedAt} · ${stale?'Stale or invalid catalog timestamp — refresh required':'Within '+attribution.catalog.maxAgeDays+'-day freshness limit'}`;
+  $('catalog-freshness').classList.toggle('stale',stale);
+  $('catalog-version').textContent=`Catalog snapshot ${attribution.catalog.snapshotSha256.slice(0,12)} · public-catalog-memo-v1`;
+  const sort=$('service-sort').value;
+  const sorted=[...rows].sort((a,b)=>BigInt(a[sort])===BigInt(b[sort])?byId.get(a.service).label.localeCompare(byId.get(b.service).label):BigInt(a[sort])>BigInt(b[sort])?-1:1);
+  $('service-rows').replaceChildren();
+  for(const row of sorted) {
+    const service=byId.get(row.service),tr=document.createElement('tr');tr.dataset.service=row.service;
+    tr.classList.toggle('service-selected',$('service').value===row.service);
+    const first=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent=service.label;
+    button.setAttribute('aria-label',`Filter service: ${service.label}`);button.setAttribute('aria-pressed',String($('service').value===row.service));
+    button.addEventListener('click',()=>{$('service').value=row.service;render(data);});first.append(button);tr.append(first);
+    for(const value of [serviceStatus[service.status],amount(row.amountAtomic,token),row.movements,exact?row.transactions:null,exact?row.payerAddresses:null]) {
+      const td=document.createElement('td');td.textContent=value===null?'Unavailable':value;tr.append(td);
     }
-    return [...groups.values()].sort((a,b)=>a.period.localeCompare(b.period));
-  };
-  return {exact:false,invalid,cell:{amountAtomic:days.reduce((n,r)=>n+BigInt(r.amountAtomic),0n).toString(),movements:days.reduce((n,r)=>n+r.movements,0),transactions:null,payerAddresses:null,recipientAddresses:null,series:{day:group('day'),week:group('week'),month:group('month')}}};
+    $('service-rows').append(tr);
+  }
+  $('service-empty').hidden=rows.length>0;
+  $('service-empty').textContent=invalid?'Choose a valid date range to inspect attribution.':'No observed payments in these dates; attribution coverage is unavailable.';
 }
 
 function render(data) {
   const token=data.tokens.find(t=>t.id===$('token').value);
-  const {cell,exact,invalid}=selected(data);
+  const {cell,coverageCell,exact,invalid}=selected(data);
+  renderServices(data,coverageCell,token,exact,invalid);
   for(const id of ['chart-metric','sort-by']) {
     for(const option of $(id).options) option.disabled=!exact && ['transactions','payerAddresses'].includes(option.value);
     if($(id).selectedOptions[0].disabled) $(id).value='amountAtomic';
@@ -88,7 +158,9 @@ function render(data) {
   $('status').textContent=invalid?(!$('from').value||!$('to').value?'Choose both a start and end date.':'The start date is after the end date.'):
     cell.movements?'':'No observed payments in this selection; this does not establish zero chain activity.';
   $('selection-label').textContent=`${token.symbol || 'Unreviewed token'} · ${$('from').value || 'Start date'} – ${$('to').value || 'End date'} (inclusive UTC)`;
-  $('filter-summary').textContent=`· ${token.symbol || token.id} · ${$('from').value} – ${$('to').value}`;
+  const serviceLabel=hasServices(data)?$('service').selectedOptions[0].textContent:null;
+  if(serviceLabel) $('selection-label').textContent+=` · ${serviceLabel}`;
+  $('filter-summary').textContent=`· ${token.symbol || token.id} · ${$('from').value} – ${$('to').value}${serviceLabel?' · '+serviceLabel:''}`;
   $('date-note').textContent=invalid?'':exact?'Exact precomputed window. Presets end at the last observed date, not today.':'Custom range: observed volume and movements only. Distinct counts unavailable without an exact precomputed window; daily distincts are never summed.';
   const days=cell.series.day.length;
   $('comparison-note').textContent=days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
@@ -111,7 +183,15 @@ async function start() {
   const response=await fetch('/public-data.json',{cache:'no-store'});
   if(!response.ok) throw new Error('Aggregate snapshot unavailable.');
   const data=await response.json();
-  if(data.schemaVersion!==1 || data.release!=='public-chain-aggregates-v1' || typeof data.synthetic!=='boolean') throw new Error('Unsupported public snapshot.');
+  const supported=(data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2');
+  if(!supported || typeof data.synthetic!=='boolean') throw new Error('Unsupported public snapshot.');
+  if(hasServices(data)) {
+    const a=data.serviceAttribution;
+    if(a.schemaVersion!==1 || a.method!=='public-catalog-memo-v1' || a.evidence!=='model-inferred' || a.confidence!=='unverified-memo' || a.historicalValidity!=='unverified' || !Array.isArray(a.services)) throw new Error('Unsupported service attribution.');
+    $('service-filter').hidden=false;$('service-panel').hidden=false;$('attribution-unavailable').hidden=true;
+    option('service','all','All services');
+    for(const service of a.services) option('service',service.id,`${service.label} · ${serviceStatus[service.status]}`);
+  }
   $('mode').textContent=data.synthetic?'Synthetic aggregate test':'Real data · frozen snapshot';
   const c=data.coverage;
   $('coverage-summary').textContent=`${friendly(c.start)}${c.end===c.start?'':' – '+friendly(c.end)} · Selected MPP sample · Incomplete coverage · Not live`;
@@ -132,7 +212,7 @@ async function start() {
     const exact=data.windows.find(w=>w.start===$('from').value && w.end===$('to').value);
     $('window').value=exact?exact.id:'custom';render(data);
   });
-  for(const id of ['token','cadence','chart-metric','sort-by']) $(id).addEventListener('change',()=>render(data));
+  for(const id of ['token','cadence','chart-metric','sort-by','service','service-sort']) $(id).addEventListener('change',()=>render(data));
   $('all-observed').addEventListener('click',()=>{$('window').value=all.id;$('from').value=all.start;$('to').value=all.end;render(data);});
   $('footer').textContent=`Public aggregate export generated ${data.generatedAt}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
   document.querySelectorAll('a[href="#methodology"]').forEach(a=>a.addEventListener('click',()=>{$('methodology').open=true;}));

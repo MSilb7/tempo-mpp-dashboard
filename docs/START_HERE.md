@@ -115,3 +115,5 @@ For role/tool correction, shared wallet funding and conservative FIFO, follow th
 ## Public hosting
 
 The [public aggregate release runbook](PUBLIC_DEPLOYMENT.md) explains the separate real-data export, privacy checks, Cloudflare upload and manual refresh. The local walkthrough stays synthetic. A hosted static snapshot does not imply cloud ingestion, model execution or complete coverage.
+
+For public service attribution, start with [catalog refresh and release](CATALOG.md). For the current usage-first coverage priority and its measured partial-day limit, see [bounded memo discovery](INGESTION.md#bounded-public-memo-discovery) and [C-COV1](compounding/2026-12-09-0605.md).

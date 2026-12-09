@@ -143,3 +143,21 @@ flowchart LR
 ```
 
 All source changes pass through durable pending/retry state before replacing the publication. Reported and inferred funding are separate dimensions; FIFO itself is model-inferred. The minimized projection now feeds the local browser; public deployment is not implemented. See [runbook and limitations](SPEND_ATTRIBUTION.md).
+
+## Public service attribution and refresh
+
+```mermaid
+flowchart LR
+  C[Public MPP catalog] --> R[Bounded anonymous refresh]
+  R --> S[Immutable local source and candidate]
+  S --> D[Semantic diff and review]
+  D --> A[Approved catalog version]
+  L[Finalized memo log windows] --> V[Existing receipt verifier]
+  V --> W[SQLMesh audited publication]
+  W --> P[Chain-only public aggregate projection]
+  A --> P
+  P --> G[Partition and privacy release gates]
+  G --> U[BI services and attribution coverage]
+```
+
+The daily runner is intended to stage catalog versions; it does not automatically publish them. The discovery checkpoint records requested and pending windows separately from the receipt publication. Shared gateways and unknown services remain explicit, current directory observations do not prove historical identities, and neither memo fingerprints nor public service names establish private workflow relationships.

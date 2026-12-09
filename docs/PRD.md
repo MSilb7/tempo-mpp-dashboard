@@ -32,6 +32,12 @@ Reconciled 2026-12-08 against the user's screenshot and explicit design correcti
 
 - V1 analytical backend: MotherDuck Lite (confirmed 2026-11-20), retaining SQLMesh and DuckDB SQL. DuckLake is a future migration option. See [backend decision and acceptance work](BACKEND_DECISION.md).
 
+## Current delivery priority — 2026-12-09
+
+Expand bounded real payment history and evidence-backed service/source breakdowns first; growth, retention, cohorts and funding remain subsequent work. Preserve the accepted usage-first BI layout and its separate Growth & retention / Funding tabs. Missing days are unknown, not zero; no period comparison on incomplete real samples and no summing distinct addresses across days.
+
+The public service catalog must stay current through a bounded daily refresh, immutable source versions, semantic diffs and reviewed promotion. Show shared gateways, unknown identity, attribution coverage, catalog observation time and staleness. Current catalog matches are model interpretations of unauthenticated memos, not job or delivery evidence. A current catalog applied to old payments has unverified historical validity. Public client/intermediary fingerprints cannot establish originating interface. Do not contact Mercator or use private job data to fill these gaps.
+
 ## Analytics requirements
 
 Support transaction and payment-transfer counts, exact payment volume, unique payers/services/operators, per-day or per-period threshold-qualified entities, and daily/weekly/monthly acquisition, retention, resurrection and churn. Filters include token, payer spend tier, observed payer/operator tenure and evolving service categories. Addresses are not people; services are not necessarily operators.
