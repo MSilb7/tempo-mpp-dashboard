@@ -1,5 +1,23 @@
 # Research basis
 
+## Multi-day campaign, overlap and coverage acceptance — 2026-12-09
+
+Four anonymous Tempo REST timestamp lookups and eight anonymous RPC boundary checks established exact UTC-day block ranges for November 18–20. The campaign then queried all 51 planned log windows across five reviewed tokens, selecting the public Mercator server-or-client fingerprint. Twelve explicit bounded runs consumed 8,703 RPC requests, including 51 log queries and 3,000 receipt attempts; no request retry/payment path or private job data was used. All cumulative/per-run counters remain in the ignored fsynced ledger.
+
+| UTC date | Discovered candidates | Verified receipts | Known pending | Fully verified windows |
+| --- | ---: | ---: | ---: | ---: |
+| 2026-11-18 | 8,060 | 1,000 | 7,060 | 7 / 17 |
+| 2026-11-19 | 3,707 | 1,000 | 2,707 | 2 / 17 |
+| 2026-11-20 | 2,141 | 1,000 | 1,141 | 13 / 17 |
+
+Discovery completeness is a requested RPC-window property, not independent chain completeness. Verified subsets are ordered bounded batches, not a representative sample; equal receipt counts reflect the cap/rotation, not equal daily usage. No population growth comparison is enabled. All unverified receipts remain pending rather than zero activity.
+
+Offline canonical replay found 9,964 movements in 3,000 receipts. The public positive ordinary MPP population excluding self-transfers has exactly 3,000 movements in 3,000 transactions: 45.852852 / 20.544080 / 41.732685 USDC.e by day, 108.129617 total. These are gross token transfer amounts, not USD, revenue or unique tool calls. Five payer addresses and 27 recipients are addresses, not people. Catalog interpretation produces eleven named groups and an explicit unknown group; unknown retains 2,813 movements / 100.342317 USDC.e. No private job joins or inferred originating interface were added.
+
+The first 300-receipt three-day manifest imported and replayed byte-identically. The final 3,000-receipt manifest then rebuilt the same isolated warehouse. Both old 100-receipt pilot batches overlap entirely; staging/importing them changes provenance but preserves all public window/period/service metrics. Exact manifest and pilot reruns preserve final publication bytes. An exhausted-cap replay with an RPC stub that forbids network produced zero calls, unchanged 12-run history and byte-identical ledger/checkpoint. Artifacts, source logs, raw snapshots and local acceptance reports remain ignored.
+
+Independent reviews fixed lost-checkpoint budget reset, needless control calls after useful budget exhaustion, manifest/acquisition chronology gaps, future overlapping observations, and impossible coverage/token-count summaries. Synthetic tests cover those failures, partial staging/last-good publication, immutable corruption, cross-token distinct-count semantics and missing-day rendering. Local gates: 97 Python tests, 83 Node/queue tests, 21 Chromium tests, the standalone offline eval, demo ingestion, syntax, documentation links and whitespace checks pass. Final-head remote browser/offline/container eval acceptance belongs to the review PR. No cloud deployment or paid benchmark/test occurred.
+
 ## Public catalog, service projection and bounded pilot — 2026-12-09
 
 The existing daily quality automation was updated and read back ACTIVE with the bounded public catalog step, unchanged schedule and target chat. First scheduled execution remains unverified. The scheduler refuses unsafe/dirty checkout updates and does not acquire chain data or deploy.

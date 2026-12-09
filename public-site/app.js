@@ -115,8 +115,9 @@ function renderServices(data,cell,token,exact,invalid) {
   for(const [status,name] of Object.entries(serviceStatus)) {
     const g=totals[status], item=document.createElement('div');item.className='service-coverage-item';item.dataset.status=status;
     const title=document.createElement('strong');title.textContent=name;
-    const counts=document.createElement('span');counts.textContent=`${g.movements} ${g.movements===1n?'movement':'movements'} · ${percentage(g.movements,totalMovements)} of movements`;
-    const volume=document.createElement('span');volume.textContent=`${amount(g.amount,token)} · ${percentage(g.amount,totalAmount)} of volume`;
+    const noObservations=data.coverage.acquisition && totalMovements===0n;
+    const counts=document.createElement('span');counts.textContent=noObservations?'No observations · movement coverage unavailable':`${g.movements} ${g.movements===1n?'movement':'movements'} · ${percentage(g.movements,totalMovements)} of movements`;
+    const volume=document.createElement('span');volume.textContent=noObservations?'No observations · volume coverage unavailable':`${amount(g.amount,token)} · ${percentage(g.amount,totalAmount)} of volume`;
     item.append(title,counts,volume);$('service-coverage').append(item);
   }
   const observed=Date.parse(attribution.catalog.observedAt),age=Date.now()-observed;
@@ -142,28 +143,52 @@ function renderServices(data,cell,token,exact,invalid) {
   $('service-empty').textContent=invalid?'Choose a valid date range to inspect attribution.':'No observed payments in these dates; attribution coverage is unavailable.';
 }
 
+function renderAcquisition(data,invalid) {
+  const a=data.coverage.acquisition;
+  if(!a) return;
+  $('acquisition-panel').hidden=false;
+  const t=a.totals;
+  $('acquisition-summary').textContent=`${t.windowsComplete}/${t.windowsRequested} windows complete · ${t.receiptsVerified}/${t.candidatesDiscovered} discovered receipts verified`;
+  $('acquisition-selection').textContent=`${a.requestedDays.length} requested UTC ${a.requestedDays.length===1?'day':'days'} · ${a.tokenCount} selected ${a.tokenCount===1?'token':'tokens'} · ${a.fingerprintCount} public ${a.fingerprintCount===1?'fingerprint':'fingerprints'}. ${a.selection}. Matching a client fingerprint does not establish the originating app.`;
+  $('acquisition-note').textContent=`Discovered candidates are a lower bound; unqueried windows may contain additional receipts. Pending receipts count known candidates only. Updated ${a.updatedAt}. Missing observations are not zero activity. Rows in the selected date range are highlighted; receipt counts are not payment or tool-call counts.`;
+  $('acquisition-rows').replaceChildren();
+  for(const day of a.requestedDays) {
+    const tr=document.createElement('tr');tr.dataset.date=day.date;
+    tr.classList.toggle('acquisition-selected',!invalid && day.date>=$('from').value && day.date<=$('to').value);
+    const state=day.status==='complete'?'Selected windows complete':day.status==='partial'?'Partial':'Pending';
+    for(const value of [day.date,state,`${day.windowsComplete} / ${day.windowsRequested}`,day.windowsQueried,
+      day.windowsRequested-day.windowsComplete,`${day.receiptsVerified} / ${day.candidatesDiscovered}`,day.receiptsPending]) {
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
+    }
+    $('acquisition-rows').append(tr);
+  }
+}
+
 function render(data) {
   const token=data.tokens.find(t=>t.id===$('token').value);
   const {cell,coverageCell,exact,invalid}=selected(data);
   renderServices(data,coverageCell,token,exact,invalid);
+  renderAcquisition(data,invalid);
+  const noObservations=Boolean(data.coverage.acquisition) && cell.movements===0;
   for(const id of ['chart-metric','sort-by']) {
     for(const option of $(id).options) option.disabled=!exact && ['transactions','payerAddresses'].includes(option.value);
     if($(id).selectedOptions[0].disabled) $(id).value='amountAtomic';
   }
-  $('amount').textContent=invalid?'—':amount(cell.amountAtomic,token);
+  $('amount').textContent=invalid?'—':noObservations?'No observations':amount(cell.amountAtomic,token);
+  $('amount').classList.toggle('count-unavailable',noObservations);
   for(const [id,key] of [['payment-count','movements'],['tx-count','transactions'],['payer-count','payerAddresses'],['recipient-count','recipientAddresses']]) {
-    $(id).textContent=invalid?'—':cell[key]===null?'Unavailable':cell[key];
-    $(id).classList.toggle('count-unavailable',cell[key]===null);
+    $(id).textContent=invalid?'—':noObservations?'No observations':cell[key]===null?'Unavailable':cell[key];
+    $(id).classList.toggle('count-unavailable',cell[key]===null || noObservations);
   }
   $('status').textContent=invalid?(!$('from').value||!$('to').value?'Choose both a start and end date.':'The start date is after the end date.'):
-    cell.movements?'':'No observed payments in this selection; this does not establish zero chain activity.';
+    cell.movements?'':noObservations?'No verified payment observations in this selection; missing observations do not establish zero activity.':'No observed payments in this selection; this does not establish zero chain activity.';
   $('selection-label').textContent=`${token.symbol || 'Unreviewed token'} · ${$('from').value || 'Start date'} – ${$('to').value || 'End date'} (inclusive UTC)`;
   const serviceLabel=hasServices(data)?$('service').selectedOptions[0].textContent:null;
   if(serviceLabel) $('selection-label').textContent+=` · ${serviceLabel}`;
   $('filter-summary').textContent=`· ${token.symbol || token.id} · ${$('from').value} – ${$('to').value}${serviceLabel?' · '+serviceLabel:''}`;
   $('date-note').textContent=invalid?'':exact?'Exact precomputed window. Presets end at the last observed date, not today.':'Custom range: observed volume and movements only. Distinct counts unavailable without an exact precomputed window; daily distincts are never summed.';
   const days=cell.series.day.length;
-  $('comparison-note').textContent=days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
+  $('comparison-note').textContent=data.coverage.acquisition?'Growth comparison unavailable: uneven or incomplete acquisition coverage; observed totals are a selected subset.':days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
   $('chart-subtitle').textContent=`${metricNames[$('chart-metric').value]} · ${days} observed ${days===1?'day':'days'} in selection`;
   const rows=cell.series[$('cadence').value];
   chart(rows,token);
@@ -194,6 +219,7 @@ async function start() {
   }
   $('mode').textContent=data.synthetic?'Synthetic aggregate test':'Real data · frozen snapshot';
   const c=data.coverage;
+  if(c.acquisition && (data.schemaVersion!==2 || c.acquisition.schemaVersion!==1 || c.acquisition.method!=='bounded-memo-campaign-v1' || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
   $('coverage-summary').textContent=`${friendly(c.start)}${c.end===c.start?'':' – '+friendly(c.end)} · Selected MPP sample · Incomplete coverage · Not live`;
   $('coverage').textContent=`Observed dates: ${c.start} through ${c.end}. Acquired ${c.acquiredFrom || 'at an unknown time'} through ${c.acquiredThrough || 'an unknown time'}. Export time is not acquisition freshness.`;
   for(const t of data.tokens) option('token',t.id,`${t.symbol || 'Unreviewed token'} · ${t.id}`);

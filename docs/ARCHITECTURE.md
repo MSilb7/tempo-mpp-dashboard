@@ -161,3 +161,21 @@ flowchart LR
 ```
 
 The daily runner is intended to stage catalog versions; it does not automatically publish them. The discovery checkpoint records requested and pending windows separately from the receipt publication. Shared gateways and unknown services remain explicit, current directory observations do not prove historical identities, and neither memo fingerprints nor public service names establish private workflow relationships.
+
+## Campaign continuation and publication gate
+
+```mermaid
+flowchart LR
+  C[Immutable UTC-day scope and budgets] --> B[Explicit bounded batch]
+  B --> L[Fsynced request ledger]
+  B --> V[Existing log and receipt verifier]
+  V --> M[Immutable coverage manifest and snapshots]
+  M --> S[Stage manifest then facts]
+  S --> A[Exact receipt and movement audit]
+  A --> Q[SQLMesh build and publication]
+  Q --> P[Public per-day coverage and service aggregates]
+  B --> R[Next batch with retained counters]
+  R --> B
+```
+
+A failed/partial import does not replace the last good publication. Per-day candidate counts remain RPC observations and known pending work; completing the selected scan does not prove chain completeness. Public unknown service identities and incomplete-day coverage remain visible.

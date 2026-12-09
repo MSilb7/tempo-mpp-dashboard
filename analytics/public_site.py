@@ -63,9 +63,12 @@ def load_public_projection(home, allow_live=False):
             payer=chain+t['payer'], recipient=chain+t['recipient'], token=chain+t['token'],
             date=datetime.fromtimestamp(int(t['timestamp']), timezone.utc).date().isoformat(),
             amount=atomic(t['amountAtomic']), serverFingerprint=t['attribution']['serverFingerprint']))
-    return dict(schemaVersion=1, synthetic=payload['synthetic'], payments=payments,
-                coverage=dict(acquiredFrom=payload['provenance']['acquired_from'],
-                              acquiredThrough=payload['provenance']['acquired_through']))
+    coverage = dict(acquiredFrom=payload['provenance']['acquired_from'],
+                    acquiredThrough=payload['provenance']['acquired_through'])
+    if 'acquisition' in payload:
+        from analytics.acquisition import validate_public_acquisition
+        coverage['acquisition'] = validate_public_acquisition(payload['acquisition'])
+    return dict(schemaVersion=1, synthetic=payload['synthetic'], payments=payments, coverage=coverage)
 
 
 def public_aggregates(data, catalog=None, as_of=None):
@@ -78,6 +81,21 @@ def public_aggregates(data, catalog=None, as_of=None):
         date.fromisoformat(p['date'])
         if int(atomic(p['amount'])) <= 0 or p['payer'] == p['recipient']:
             raise ValueError('Unsupported primary population')
+    acquisition = None
+    if 'acquisition' in data['coverage']:
+        from analytics.acquisition import validate_public_acquisition
+        acquisition = validate_public_acquisition(data['coverage']['acquisition'])
+        if catalog is None:
+            raise ValueError('Campaign coverage requires the v2 public service contract')
+        if len({p['token'] for p in rows}) > acquisition['tokenCount']:
+            raise ValueError('Observed tokens exceed campaign selection')
+        selected_days = {d['date']: d for d in acquisition['requestedDays']}
+        for p in rows:
+            if p['date'] not in selected_days:
+                raise ValueError('Payment outside campaign requested days')
+        for day, progress in selected_days.items():
+            if len({p['transaction'] for p in rows if p['date'] == day}) > progress['receiptsVerified']:
+                raise ValueError('Payments exceed verified campaign receipts')
     attribution = None
     if catalog is not None:
         from analytics.catalog import validate_catalog, resolve
@@ -144,6 +162,8 @@ def public_aggregates(data, catalog=None, as_of=None):
                               acquiredFrom=data['coverage']['acquiredFrom'],
                               acquiredThrough=data['coverage']['acquiredThrough']),
                 tokens=tokens, windows=published)
+    if acquisition is not None:
+        result['coverage']['acquisition'] = acquisition
     if attribution is not None:
         result['serviceAttribution'] = attribution
     return result

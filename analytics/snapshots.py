@@ -31,6 +31,8 @@ def validate(snapshot):
     acquired = datetime.fromisoformat(snapshot["acquiredAt"].replace("Z", "+00:00"))
     if acquired.utcoffset() is None:
         raise ValueError("Acquisition time must be timezone aware")
+    if acquired > datetime.now(timezone.utc):
+        raise ValueError("Acquisition time cannot be future-dated")
     context = snapshot.get("discoveryContext")
     if context is not None:
         keys = {"job_id", "window_seq", "discovery_source", "from_block", "to_block", "discovered_at", "pages",
@@ -101,84 +103,91 @@ def conflict_checked_insert(db, table, key_column, key, record):
         db.execute(f"INSERT INTO raw.{table} VALUES (?,?)", [key, record])
 
 
-def load_snapshot(home, path):
+def load_snapshot(home, path, *, build=True):
+    """Stage verified evidence, optionally defer rebuilding for an audited batch."""
+    with locked(home) as home:
+        _stage_snapshot(home, path)
+        return build_pending(home) if build else None
+
+
+def _stage_snapshot(home, path):
     path = Path(path)
     if path.stat().st_size > 128 * 1024 * 1024:
         raise ValueError("Snapshot exceeds 128 MiB local import bound")
     snapshot = json.loads(path.read_text())
     content, start, end = validate(snapshot)
     digest = hashlib.sha256(content.encode()).hexdigest()
-    with locked(home) as home:
-        with connect(home) as db:
-            tables = table_count(db)
-            if tables and not is_snapshot_store(db):
-                raise ValueError("Demo/legacy warehouse cannot receive snapshots; use a separate fresh --home")
-            if not tables:
-                create_store(db, snapshot["synthetic"])
-            mode = db.execute("SELECT schema_version,synthetic FROM raw.store").fetchone()
-            if mode != (1, snapshot["synthetic"]):
-                raise ValueError("Cannot mix synthetic and live evidence or incompatible warehouse schemas")
-            known = db.execute("SELECT 1 FROM raw.snapshots WHERE snapshot_id=?", [digest]).fetchone()
-            if not known:
-                old = db.execute("SELECT min(event_date),max(event_date) FROM raw.calendar").fetchone()
-                begin = min(start, old[0]) if old[0] else start
-                finish = max(end, old[1]) if old[1] else end
-                if (finish - begin).days > 3660:
-                    raise ValueError("Combined history exceeds 3660-day local bound")
-                db.execute("BEGIN")
-                try:
-                    chain = snapshot["chainId"]
-                    for receipt in snapshot["rawEvidence"]["receipts"]:
-                        conflict_checked_insert(db, "receipt_evidence", "transaction_id",
-                            f"{chain}:{receipt['transactionHash']}", canonical(receipt))
-                    for block in snapshot["rawEvidence"]["blocks"]:
-                        conflict_checked_insert(db, "block_evidence", "block_id",
-                            f"{chain}:{int(block['number'],16)}", canonical(block))
-                    for t in snapshot["transfers"]:
-                        record = canonical(t)
-                        existing = db.execute("SELECT record FROM raw.movements WHERE transfer_id=?", [t["id"]]).fetchone()
-                        if existing and existing[0] != record:
-                            raise ValueError("Conflicting transfer identity; refusing replacement/double-counting")
-                        if not existing:
-                            amount = int(t["amountAtomic"])
-                            reason = ("non-transfer" if t["movement"] != "transfer" else
-                                      "non-mpp-v1" if t["attribution"]["status"] != "mpp-v1" else
-                                      "zero-value" if amount == 0 else None)
-                            if reason is None and amount > MAX_DECIMAL:
-                                raise ValueError("MPP amount exceeds DECIMAL(38,0); snapshot rejected without lossy casting")
-                            db.execute("INSERT INTO raw.movements VALUES (?,?,?,?)",
-                                [t["id"], record, reason is None, reason])
-                            if reason is None:
-                                event_date = datetime.fromtimestamp(int(t["timestamp"]), timezone.utc).date()
-                                a = t["attribution"]
-                                db.execute("INSERT INTO raw.transfers VALUES (?,?,?,?,?,?,?,?,?)", [
-                                    t["id"], event_date, f"tempo-{chain}-{a['serverFingerprint']}",
-                                    f"{chain}:{t['payer']}", f"{chain}:{t['token']}", t["amountAtomic"],
-                                    snapshot["synthetic"], a["clientFingerprint"],
-                                    "absent" if a["clientFingerprint"] is None else "unresolved"])
-                        db.execute("INSERT INTO raw.transfer_observations VALUES (?,?)", [digest, t["id"]])
-                    db.executemany("INSERT OR IGNORE INTO raw.calendar VALUES (?)",
-                        [(begin + timedelta(days=i),) for i in range((finish-begin).days+1)])
-                    manifest = {k: snapshot[k] for k in ("schemaVersion", "synthetic", "acquiredAt", "source", "chainId", "coverage", "finality")}
-                    if "discoveryContext" in snapshot:
-                        manifest["discovery_context"] = snapshot["discoveryContext"]
-                    manifest["snapshot_id"] = digest
-                    manifest["evidence_path"] = f"snapshots/{digest}.json"
-                    db.execute("INSERT INTO raw.snapshots VALUES (?,?,?,?, 'pending',NULL)",
-                        [digest, canonical(manifest), start, end])
-                    folder = home / "snapshots"
-                    folder.mkdir(exist_ok=True)
-                    target = folder / f"{digest}.json"
-                    if target.exists() and target.read_text() != content:
-                        raise ValueError("Immutable snapshot hash collision/corruption")
-                    tmp = folder / f"{digest}.tmp"
-                    tmp.write_text(content)
-                    tmp.replace(target)
-                    db.execute("COMMIT")
-                except Exception:
-                    db.execute("ROLLBACK")
-                    raise
-        return build_pending(home)
+    home = Path(home)
+    with connect(home) as db:
+        tables = table_count(db)
+        if tables and not is_snapshot_store(db):
+            raise ValueError("Demo/legacy warehouse cannot receive snapshots; use a separate fresh --home")
+        if not tables:
+            create_store(db, snapshot["synthetic"])
+        mode = db.execute("SELECT schema_version,synthetic FROM raw.store").fetchone()
+        if mode != (1, snapshot["synthetic"]):
+            raise ValueError("Cannot mix synthetic and live evidence or incompatible warehouse schemas")
+        known = db.execute("SELECT 1 FROM raw.snapshots WHERE snapshot_id=?", [digest]).fetchone()
+        if not known:
+            old = db.execute("SELECT min(event_date),max(event_date) FROM raw.calendar").fetchone()
+            begin = min(start, old[0]) if old[0] else start
+            finish = max(end, old[1]) if old[1] else end
+            if (finish - begin).days > 3660:
+                raise ValueError("Combined history exceeds 3660-day local bound")
+            db.execute("BEGIN")
+            try:
+                chain = snapshot["chainId"]
+                for receipt in snapshot["rawEvidence"]["receipts"]:
+                    conflict_checked_insert(db, "receipt_evidence", "transaction_id",
+                        f"{chain}:{receipt['transactionHash']}", canonical(receipt))
+                for block in snapshot["rawEvidence"]["blocks"]:
+                    conflict_checked_insert(db, "block_evidence", "block_id",
+                        f"{chain}:{int(block['number'],16)}", canonical(block))
+                for t in snapshot["transfers"]:
+                    record = canonical(t)
+                    existing = db.execute("SELECT record FROM raw.movements WHERE transfer_id=?", [t["id"]]).fetchone()
+                    if existing and existing[0] != record:
+                        raise ValueError("Conflicting transfer identity; refusing replacement/double-counting")
+                    if not existing:
+                        amount = int(t["amountAtomic"])
+                        reason = ("non-transfer" if t["movement"] != "transfer" else
+                                  "non-mpp-v1" if t["attribution"]["status"] != "mpp-v1" else
+                                  "zero-value" if amount == 0 else None)
+                        if reason is None and amount > MAX_DECIMAL:
+                            raise ValueError("MPP amount exceeds DECIMAL(38,0); snapshot rejected without lossy casting")
+                        db.execute("INSERT INTO raw.movements VALUES (?,?,?,?)",
+                            [t["id"], record, reason is None, reason])
+                        if reason is None:
+                            event_date = datetime.fromtimestamp(int(t["timestamp"]), timezone.utc).date()
+                            a = t["attribution"]
+                            db.execute("INSERT INTO raw.transfers VALUES (?,?,?,?,?,?,?,?,?)", [
+                                t["id"], event_date, f"tempo-{chain}-{a['serverFingerprint']}",
+                                f"{chain}:{t['payer']}", f"{chain}:{t['token']}", t["amountAtomic"],
+                                snapshot["synthetic"], a["clientFingerprint"],
+                                "absent" if a["clientFingerprint"] is None else "unresolved"])
+                    db.execute("INSERT INTO raw.transfer_observations VALUES (?,?)", [digest, t["id"]])
+                db.executemany("INSERT OR IGNORE INTO raw.calendar VALUES (?)",
+                    [(begin + timedelta(days=i),) for i in range((finish-begin).days+1)])
+                manifest = {k: snapshot[k] for k in ("schemaVersion", "synthetic", "acquiredAt", "source", "chainId", "coverage", "finality")}
+                if "discoveryContext" in snapshot:
+                    manifest["discovery_context"] = snapshot["discoveryContext"]
+                manifest["snapshot_id"] = digest
+                manifest["evidence_path"] = f"snapshots/{digest}.json"
+                db.execute("INSERT INTO raw.snapshots VALUES (?,?,?,?, 'pending',NULL)",
+                    [digest, canonical(manifest), start, end])
+                folder = home / "snapshots"
+                folder.mkdir(exist_ok=True)
+                target = folder / f"{digest}.json"
+                if target.exists() and target.read_text() != content:
+                    raise ValueError("Immutable snapshot hash collision/corruption")
+                tmp = folder / f"{digest}.tmp"
+                tmp.write_text(content)
+                tmp.replace(target)
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+    return digest
 
 
 def build_pending(home):
@@ -195,8 +204,12 @@ def build_pending(home):
         count += db.execute("SELECT count(*) FROM raw.payment_assertions WHERE status='pending'").fetchone()[0]
         count += db.execute("SELECT count(*) FROM raw.attribution_state WHERE NOT built").fetchone()[0]
         count += db.execute("SELECT count(*) FROM raw.funding_policies WHERE status='pending'").fetchone()[0]
+        from analytics.acquisition import pending_count
+        count += pending_count(db)
         if not count:
             return None
+        from analytics.acquisition import audit_publication
+        audit_publication(home, db)
         from analytics.funding_workflow import rebuild
         rebuild(home, db)
         start, end = db.execute("SELECT min(event_date),max(event_date) FROM raw.calendar").fetchone()
@@ -217,6 +230,8 @@ def build_pending(home):
         db.execute("UPDATE raw.payment_assertions SET status='applied',publication_id=? WHERE status='pending'", [publication])
         db.execute("UPDATE raw.snapshots SET status='applied',publication_id=? WHERE status='pending'", [publication])
         db.execute("UPDATE raw.label_changes SET status='applied',publication_id=? WHERE status='pending'", [publication])
+        from analytics.acquisition import mark_applied
+        mark_applied(db, publication)
         db.execute("COMMIT")
     return publication
 

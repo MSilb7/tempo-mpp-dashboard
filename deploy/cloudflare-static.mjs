@@ -68,10 +68,47 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
     require(volume===BigInt(row.amountAtomic) && movements===row.movements);
     for(const key of counts.slice(1)) require(row[key]<=distinctSums[key]);
   };
-  keys(data.coverage, ['start','end','completeForDays','acquiredFrom','acquiredThrough']);
+  const acquisition = attributed && Object.hasOwn(data.coverage, 'acquisition') ? data.coverage.acquisition : null;
+  keys(data.coverage, ['start','end','completeForDays','acquiredFrom','acquiredThrough', ...(acquisition?['acquisition']:[])]);
+  const acquisitionDays = new Map();
+  if (acquisition) {
+    const a=acquisition;
+    keys(a,['schemaVersion','method','manifestSha256','updatedAt','sourceKind','tokenCount','fingerprintCount',
+      'scope','selection','completeForDays','chainCompletenessVerified','candidateCountIsLowerBound','requestedDays','totals']);
+    require(a.schemaVersion===1 && a.method==='bounded-memo-campaign-v1' && /^[0-9a-f]{64}$/.test(a.manifestSha256) &&
+      time(a.updatedAt) && Date.parse(a.updatedAt)<=Date.parse(data.generatedAt) && Date.parse(a.updatedAt)<=Date.now() &&
+      a.sourceKind==='anonymous-public-rpc' && a.scope==='memo-selected-receipts' &&
+      a.selection==='MPP v1 server OR client fingerprint match; unauthenticated declarations, not project membership' &&
+      a.completeForDays===false && a.chainCompletenessVerified===false && a.candidateCountIsLowerBound===true);
+    for(const k of ['tokenCount','fingerprintCount']) require(Number.isSafeInteger(a[k]) && a[k]>0 && a[k]<=20);
+    const fields=['windowsRequested','windowsQueried','windowsComplete','candidatesDiscovered','receiptsVerified','receiptsPending'];
+    const sums=Object.fromEntries(fields.map(k=>[k,0]));
+    require(Array.isArray(a.requestedDays) && a.requestedDays.length>0 && a.requestedDays.length<=31);
+    for(const [i,d] of a.requestedDays.entries()) {
+      keys(d,['date',...fields,'status']);require(day(d.date) && (i===0 || a.requestedDays[i-1].date<d.date));
+      for(const k of fields) { require(Number.isSafeInteger(d[k]) && d[k]>=0);sums[k]+=d[k]; }
+      require(d.windowsRequested>0 && d.windowsComplete<=d.windowsQueried && d.windowsQueried<=d.windowsRequested &&
+        d.receiptsVerified<=d.candidatesDiscovered && d.receiptsPending===d.candidatesDiscovered-d.receiptsVerified);
+      require(d.windowsQueried>0 || d.candidatesDiscovered===0);
+      require(d.receiptsPending>=d.windowsQueried-d.windowsComplete);
+      if(d.windowsComplete===d.windowsQueried) require(d.receiptsPending===0);
+      if(d.windowsComplete===d.windowsRequested) require(d.receiptsPending===0);
+      const status=d.windowsComplete===d.windowsRequested?'complete':d.windowsQueried===0?'pending':'partial';
+      require(d.status===status);acquisitionDays.set(d.date,d);
+    }
+    keys(a.totals,fields);
+    for(const k of fields) require(Number.isSafeInteger(a.totals[k]) && a.totals[k]===sums[k]);
+    require(acquisitionDays.has(data.coverage.start) && acquisitionDays.has(data.coverage.end));
+  }
   require(day(data.coverage.start) && day(data.coverage.end) && data.coverage.completeForDays === false);
-  for (const key of ['acquiredFrom','acquiredThrough']) require(data.coverage[key] === null || time(data.coverage[key]));
+  for (const key of ['acquiredFrom','acquiredThrough']) {
+    require(data.coverage[key] === null || time(data.coverage[key]));
+    if(attributed && data.coverage[key]!==null) require(Date.parse(data.coverage[key])<=Date.now() && Date.parse(data.coverage[key])<=Date.parse(data.generatedAt));
+  }
+  if(attributed && data.coverage.acquiredFrom!==null && data.coverage.acquiredThrough!==null)
+    require(Date.parse(data.coverage.acquiredFrom)<=Date.parse(data.coverage.acquiredThrough));
   require(Array.isArray(data.tokens) && data.tokens.length > 0);
+  if(acquisition) require(data.tokens.length<=acquisition.tokenCount);
   const tokenIds = new Set();
   for (const token of data.tokens) {
     keys(token, ['id','symbol','decimals']);
@@ -102,6 +139,9 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
         for (const row of rows) {
           keys(row, ['period', ...metrics, ...(attributed?['serviceBreakdown']:[])]);
           require(day(row.period));totals(row);if(attributed) breakdown(row);
+          if(acquisition && cadence==='day') {
+            require(acquisitionDays.has(row.period) && row.transactions<=acquisitionDays.get(row.period).receiptsVerified);
+          }
         }
         if(attributed) {
           for(let i=0;i<rows.length;i++) {
