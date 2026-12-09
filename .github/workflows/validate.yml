@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   dashboard-browser:
-    runs-on: ubuntu-latest
+    # Keep native browser dependencies on an explicit supported OS baseline.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
