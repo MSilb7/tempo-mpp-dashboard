@@ -36,7 +36,7 @@ docker run --rm --network none tempo-analytics:local analytics.benchmark \
   --home /data/smoke --days 3 --services 2 --payments-per-day 4 --execute
 ```
 
-The image combines Python 3.13, Node 22 and pinned dependencies. It runs as non-root UID 10001. The `.dockerignore` uses an allowlist, excluding `.local`, Git metadata, credentials, caches, databases and logs from the build context. No secret is a build argument. Public dependency/image downloads are needed during build; smoke execution is network-disabled.
+The image combines Python 3.13, Node 22 and pinned dependencies, including the optional R2 SDK from `analytics/requirements-r2.txt`. Installing it does not configure credentials or enable network execution. It runs as non-root UID 10001. The `.dockerignore` uses an allowlist, excluding `.local`, Git metadata, credentials, caches, databases and logs from the build context. No secret is a build argument. Public dependency/image downloads are needed during build; smoke execution is network-disabled.
 
 `/data` contains writable state/publications; `TEMPO_ANALYTICS_DIR=/data/analytics` is the workflow default. Use a persistent, correctly owned volume for retained runs. For example, mount a local directory writable by UID 10001 at `/data`, then run `analytics.cli init-demo`. A disposable smoke volume is not a backup strategy. The image's entrypoint is `python -m`, so `analytics.cli`, `analytics.ingestion` and `analytics.benchmark` are module arguments.
 
@@ -70,3 +70,7 @@ The image smoke passed CI. Next validate compatible MotherDuck versions, free-ti
 ## Recovery before cloud rollout
 
 [Local recovery](RECOVERY.md) provides the offline warehouse bundle/restore interface; [pipeline rollout](PIPELINE_ROLLOUT.md) separates it from R2 transport, remote warehouse/state recovery and unattended execution. A tested local restore is a prerequisite, not proof of an operational cloud backup.
+
+## Verified object transport
+
+[Object storage](OBJECT_STORAGE.md) adds bounded upload/download of trusted warehouse recovery bundles with readback verification. Its remote adapter remains unaccepted against a real bucket. The existing image test runs synthetic object-store and SDK contract checks without network; no upload, provision or schedule is triggered by the image.

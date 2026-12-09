@@ -5,7 +5,7 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 libatomic1 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY analytics/requirements.lock.txt analytics/requirements-cloud.txt /app/analytics/
+COPY analytics/requirements.lock.txt analytics/requirements-cloud.txt analytics/requirements-r2.txt /app/analytics/
 RUN pip install --no-cache-dir -r analytics/requirements-cloud.txt && pip check && node --version
 COPY analytics/ /app/analytics/
 COPY lib/ /app/lib/

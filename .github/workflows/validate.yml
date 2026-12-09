@@ -80,6 +80,7 @@ jobs:
         run: docker build --platform linux/amd64 -t tempo-analytics:ci .
       - name: Validate image offline
         run: |
+          docker run --rm --network none --entrypoint python tempo-analytics:ci -c "import boto3, botocore; print('Pinned R2 SDK available for offline adapter tests')"
           docker run --rm --network none tempo-analytics:ci unittest discover -s analytics/tests -v
           docker run --rm --network none tempo-analytics:ci analytics.evaluate
           docker run --rm --network none tempo-analytics:ci analytics.benchmark --home /data/smoke --days 3 --services 2 --payments-per-day 4 --execute

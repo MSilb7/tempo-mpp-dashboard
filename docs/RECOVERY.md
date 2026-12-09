@@ -38,7 +38,7 @@ After restoring, exercise `resume`, independent publication audits and relevant 
 - Local DuckDB only. Remote MotherDuck and PostgreSQL state require separate export/snapshot/restore acceptance; copying a local home cannot back up their databases.
 - External campaign checkpoints, consumed request ledgers, scope configs and catalog stores are outside the analytical home. They must be preserved and restored separately before restarting acquisition. Never create a new campaign store to reset consumed limits after a restore.
 - The lock coordinates cooperating local writers. It is not a distributed lease, and direct writes that bypass the application lock are outside this contract.
-- No R2 transport, remote upload verification, retention policy, disaster-recovery guarantee or unattended schedule is provided by these commands.
+- These commands do not perform remote storage operations. The separate [object transport](OBJECT_STORAGE.md) uploads/downloads this exact bundle contract; real R2 acceptance, retention policy and unattended scheduling remain outstanding.
 - Use a trusted local filesystem, the matching repository revision, pinned software and a trusted manifest. Bundles record DuckDB/SQLMesh producer versions and verification rejects a different installed version; cross-version migration is separate reviewed work. Hash validation detects corruption against that manifest, not malicious intent or arbitrary filesystem adversaries.
 
 ## Validation

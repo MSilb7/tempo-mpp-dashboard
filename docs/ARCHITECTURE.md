@@ -111,6 +111,23 @@ sequenceDiagram
 
 SQLMesh does not poll external labels for this workflow. The wrapper owns source-change detection and publication. Rolling is a FULL model so a change also reaches subsequent windows. Snapshot imports conservatively restate the full bounded observed span. One local writer is serialized with `fcntl`; no distributed lock or cross-model atomic database swap is claimed. A crash after publication but before acknowledgment is safe to retry.
 
+## Verified recovery object transport — offline implementation
+
+```mermaid
+flowchart LR
+    Home[Local warehouse under writer lock] --> Bundle[Validated bounded recovery bundle]
+    Bundle --> Plan[Offline object and request plan]
+    Plan --> Upload[Explicit upload with finite request budget]
+    Upload --> Check[Full object length and hash readback]
+    Check --> Manifest[Manifest published last]
+    Manifest --> Fetch[Download to fresh local staging]
+    Fetch --> Verify[Complete bundle integrity and dependency checks]
+    Verify --> Restore[Fresh warehouse restore then audited resume]
+    Upload -. remote acceptance pending .-> R2[Non-public R2 bucket - not provisioned]
+```
+
+[Object storage](OBJECT_STORAGE.md) owns the contract and setup gates. Synthetic tests exercise the object boundary without cloud calls; a merged adapter is not a completed cloud backup. External campaign ledgers/checkpoints and catalog stores remain outside this warehouse bundle. There is no automated retention/deletion, cloud schedule or distributed writer lock.
+
 ## Proposed cloud deployment — not implemented
 
 Follow the staged [pipeline rollout and learning walkthrough](PIPELINE_ROLLOUT.md). The existing public site is deployed; the cloud analytical path below remains proposed.
@@ -129,7 +146,7 @@ flowchart LR
     API -.-> DASH[Dashboard]
 ```
 
-MotherDuck Lite is the selected v1 analytical backend. Its connection adapter and portable container definition are implemented, and image build/offline execution passed CI; remote connectivity remains unverified; see [runner runbook](RUNNER.md). [Backend decision](BACKEND_DECISION.md) defines its benchmark and portability gates. R2, an optional D1 serving database and a Worker API/orchestration runtime remain proposed surrounding components. The existing static-assets Worker is deployed; it has no analytical database or pipeline bindings. Production compute, scheduling, distributed locking and remote state/backup acceptance remain outstanding. Local warehouse backup/restore is implemented; R2 transport and a verified whole-pipeline recovery path remain proposed. Do not treat an object-store DuckDB file as a shared writable database. Full local publications include evidence; a separate approved public projection is required before publishing. See [Cloudflare readiness](CLOUDFLARE.md).
+MotherDuck Lite is the selected v1 analytical backend. Its connection adapter and portable container definition are implemented, and image build/offline execution passed CI; remote connectivity remains unverified; see [runner runbook](RUNNER.md). [Backend decision](BACKEND_DECISION.md) defines its benchmark and portability gates. R2, an optional D1 serving database and a Worker API/orchestration runtime remain proposed surrounding components. The existing static-assets Worker is deployed; it has no analytical database or pipeline bindings. Production compute, scheduling, distributed locking and remote state/backup acceptance remain outstanding. Local warehouse backup/restore is implemented; R2 transport has an offline-tested adapter; real bucket acceptance and a verified whole-pipeline recovery path remain outstanding. Do not treat an object-store DuckDB file as a shared writable database. Full local publications include evidence; a separate approved public projection is required before publishing. See [Cloudflare readiness](CLOUDFLARE.md).
 
 ## Implemented portable execution boundary
 
