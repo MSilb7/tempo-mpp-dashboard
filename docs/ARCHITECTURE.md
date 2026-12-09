@@ -1,6 +1,27 @@
 # System diagrams
 
-These diagrams describe the implemented local pipeline and separate public static release unless explicitly marked proposed. [Start here](START_HERE.md) provides runnable commands; [technical design](TECHNICAL_DESIGN.md) owns detailed contracts.
+This is the shared pipeline map. These diagrams describe the implemented local pipeline and separate public static release unless explicitly marked proposed. [Start here](START_HERE.md) provides runnable commands; [technical design](TECHNICAL_DESIGN.md) owns detailed contracts.
+
+Use the [data dictionary and logical ERD](DATA_DICTIONARY.md) to understand record grains and storage ownership, and the [generated schema and SQLMesh lineage](DATA_SCHEMA.md) for exact columns, constraints and SQL dependencies. The [maintenance contract](PIPELINE_MAINTENANCE.md) requires same-PR updates and CI freshness checks. [Current state](STATUS.md) and [deployment evidence](PUBLIC_DEPLOYMENT.md) distinguish implemented code from verified runtime state.
+
+## Where data lives today
+
+```mermaid
+flowchart LR
+    Sources[Selected public sources] --> Acquisition[Local bounded acquisition]
+    Acquisition --> Checkpoints[Local SQLite or campaign JSON checkpoints]
+    Acquisition --> Evidence[Ignored local immutable snapshots]
+    Evidence --> Warehouse[Local DuckDB raw tables]
+    Warehouse --> Models[Local SQLMesh models and state]
+    Models --> Audits[Replay and publication audits]
+    Audits --> Publications[Local immutable publications]
+    Publications --> Export[Reviewed aggregate export]
+    Export --> Cloudflare[Deployed Cloudflare static dashboard]
+    Warehouse --> Recovery[Implemented local recovery bundle]
+    Publications --> Recovery
+```
+
+Checkpoints and catalog snapshots have their own storage lifecycles. The local recovery bundle covers the analytical home, not the external campaign request ledger, catalog store or remote state. Follow [recovery](RECOVERY.md) and [the rollout plan](PIPELINE_ROLLOUT.md) before relying on a cloud backup. The deployed dashboard serves a frozen approved export; code changes and catalog refreshes do not update that export automatically.
 
 ## Acquisition, modeling and serving boundary
 
@@ -26,14 +47,14 @@ flowchart TD
     DEMO[data/dashboard-demo.json audited synthetic fixture] --> PREVIEW[Loopback-only frozen preview]
     SCENARIO[Invented eight-week UI scenario] --> PREVIEW
     PROJECTION --> PREVIEW
-    PROJECTION --> EXPORT[Explicit chain-only aggregate export]
+    PROJECTION --> EXPORT[Explicit public aggregate export]
     EXPORT --> REVIEW[Privacy and exact-total release checks]
     REVIEW --> STATIC[Cloudflare static assets]
     STATIC --> PUBLIC[Ungated frozen aggregate dashboard]
     PREVIEW --> UI[Evidence-aware browser filters and charts]
 ```
 
-The public release discards payment identities, all private assertions and provenance references before upload. It serves only precomputed per-token aggregate cells and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
+The public release discards payment identities, private assertions and private provenance references before upload. The implemented public catalog projection can add qualified service attribution with its own public evidence and coverage; this does not imply that projection has been deployed. It serves only precomputed per-token aggregate cells and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
 
 The private browser receives a minimized projection through the local preview, with an explicit private opt-in for live data. Full publications and raw evidence are not served. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
 
@@ -108,7 +129,7 @@ flowchart LR
     API -.-> DASH[Dashboard]
 ```
 
-MotherDuck Lite is the selected v1 analytical backend. Its connection adapter and portable container definition are implemented, and image build/offline execution passed CI; remote connectivity remains unverified; see [runner runbook](RUNNER.md). [Backend decision](BACKEND_DECISION.md) defines its benchmark and portability gates. R2, an optional D1 serving layer, and Workers remain proposed surrounding components, not deployed infrastructure. Compute, scheduling, production SQLMesh state, locking, backups and publication policy must be selected before implementation. Do not treat an object-store DuckDB file as a shared writable database. Full local publications include evidence; a separate approved public projection is required before publishing. See [Cloudflare readiness](CLOUDFLARE.md).
+MotherDuck Lite is the selected v1 analytical backend. Its connection adapter and portable container definition are implemented, and image build/offline execution passed CI; remote connectivity remains unverified; see [runner runbook](RUNNER.md). [Backend decision](BACKEND_DECISION.md) defines its benchmark and portability gates. R2, an optional D1 serving database and a Worker API/orchestration runtime remain proposed surrounding components. The existing static-assets Worker is deployed; it has no analytical database or pipeline bindings. Production compute, scheduling, distributed locking and remote state/backup acceptance remain outstanding. Local warehouse backup/restore is implemented; R2 transport and a verified whole-pipeline recovery path remain proposed. Do not treat an object-store DuckDB file as a shared writable database. Full local publications include evidence; a separate approved public projection is required before publishing. See [Cloudflare readiness](CLOUDFLARE.md).
 
 ## Implemented portable execution boundary
 
@@ -145,7 +166,7 @@ flowchart LR
     Audit --> Pub[Private validated JSON]
 ```
 
-All source changes pass through durable pending/retry state before replacing the publication. Reported and inferred funding are separate dimensions; FIFO itself is model-inferred. The minimized projection now feeds the local browser; public deployment is not implemented. See [runbook and limitations](SPEND_ATTRIBUTION.md).
+All source changes pass through durable pending/retry state before replacing the publication. Reported and inferred funding are separate dimensions; FIFO itself is model-inferred. The minimized spend/funding projection feeds the local browser; public deployment of these funding details is not implemented. See [runbook and limitations](SPEND_ATTRIBUTION.md).
 
 ## Public service attribution and refresh
 

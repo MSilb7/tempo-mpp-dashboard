@@ -53,6 +53,8 @@ jobs:
           node --check app.js
           node --test test/*.test.mjs scripts/compounding-status.test.mjs
           node scripts/demo-ingestion.mjs
+      - name: Check generated pipeline schema and lineage
+        run: .local/venv/bin/python -m analytics.schema_reference --check
       - name: Validate analytics and preview boundaries
         run: .local/venv/bin/python -m unittest discover -s analytics/tests -v
       - name: Evaluate the complete offline pipeline

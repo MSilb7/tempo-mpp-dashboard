@@ -1,0 +1,71 @@
+# Pipeline data dictionary
+
+[System diagrams](ARCHITECTURE.md) is the shared visual entry point. [Generated schema](DATA_SCHEMA.md) owns exact columns, SQL constraints and model lineage; this document explains what the records mean. Update both under [the maintenance contract](PIPELINE_MAINTENANCE.md).
+
+## Physical ownership
+
+| Store | Current owner/location | Meaning |
+| --- | --- | --- |
+| Analytical database | Local DuckDB per isolated warehouse home | Project-owned `raw` tables, SQLMesh modeled outputs and local SQLMesh bookkeeping. Synthetic/live homes stay separate. |
+| Single-selection ingestion checkpoint | Local SQLite `checkpoints.sqlite3`, separate from warehouse | Jobs, requested windows and receipt batch progress. It is not the canonical payment table. |
+| Multi-day campaign store | Local JSON checkpoint and append-only request ledger, separate from warehouse | Immutable scope, consumed attempts, discovery/verification progress and source snapshots. Imported manifests are retained inside the analytical home too. |
+| Public catalog | Local immutable source/snapshot JSON plus candidate/approved pointers | Versioned public realm declarations; a catalog match is an inference, not authenticated identity. |
+| Publication and recovery artifacts | Ignored local files | Validated serving versions and private warehouse recovery bundles. Different allowlists and access boundaries. |
+| Hosted dashboard | Cloudflare Static Assets | Approved aggregate snapshot, not a querying database or full pipeline. |
+| MotherDuck, production PostgreSQL state and R2 | Proposed under PIPELINE_ROLLOUT | Adapter/design exists; provisioning and runtime acceptance are separate from code availability. |
+
+Do not mount an R2 object containing DuckDB as a shared writable database. Do not infer that a catalog refresh or a merged model change refreshed the hosted payment data.
+
+## Warehouse grains and relationships
+
+| Tables / models | Grain and purpose | Owning implementation |
+| --- | --- | --- |
+| `raw.snapshots` | One imported content-identified snapshot and its pending/applied publication progress. | [snapshots.py](../analytics/snapshots.py) |
+| `raw.movements` | One canonical movement, including excluded movements with reasons. | [snapshots.py](../analytics/snapshots.py) |
+| `raw.transfer_observations` | One snapshot–movement association; repeated acquisition does not create a new movement. | [snapshots.py](../analytics/snapshots.py) |
+| `raw.receipt_evidence`, `raw.block_evidence` | Canonical receipt/block evidence keyed independently; payload details remain retained JSON. | [snapshots.py](../analytics/snapshots.py) |
+| `raw.transfers` | Eligible positive ordinary MPP transfers for modeling; one row per transfer identity. Excluded movements remain elsewhere. | [schema.py](../analytics/schema.py), [snapshot selection](../analytics/snapshots.py) |
+| `raw.service_labels`, `raw.label_changes` | Sourced, time-bounded service category assertions and durable restatement work. Validity ends are exclusive; current category workflow rejects overlapping intervals. | [workflow.py](../analytics/workflow.py) |
+| `raw.payment_context` | Additional transaction/recipient/time context per eligible transfer. | [attribution.py](../analytics/attribution.py) |
+| `raw.payment_assertions` | Movement-specific role/tool assertions, with evidence/confidence/source and explicit supersession. Multiple historical assertions are not multiple payments. | [attribution.py](../analytics/attribution.py) |
+| `raw.funding_policies`, `raw.funding_result` | Versioned funding policy and retained computed report, including provenance/uncertainties in JSON. | [funding_workflow.py](../analytics/funding_workflow.py) |
+| `raw.funding_allocations` | One modeled allocation portion of a wallet/token movement to a funding origin. One transfer can have several origin portions. | [funding workflow](../analytics/funding_workflow.py), [FIFO](../analytics/fifo.py) |
+| `raw.acquisition_manifests`, `raw.acquisition_current` | Immutable campaign manifest versions and the currently bound version. Manifest scope and pending coverage are assertions audited against retained evidence. | [acquisition.py](../analytics/acquisition.py) |
+| `raw.calendar`, `raw.store`, `raw.attribution_state` | Observed/model dates and local store/build bookkeeping; not user, transaction or adoption records. | [schema.py](../analytics/schema.py), [snapshots.py](../analytics/snapshots.py), [attribution.py](../analytics/attribution.py) |
+| `tempo.enriched_transfers` | One eligible transfer with effective service category and label provenance. Originating interface remains unknown. | [model](../analytics/models/enriched_transfers.sql) |
+| `tempo.daily_metrics`, `tempo.rolling_7d` | Date/token/category aggregates; rolling counts recompute membership over the window, not a sum of daily distincts. | [daily](../analytics/models/daily_metrics.sql), [rolling](../analytics/models/rolling_7d.sql) |
+| `tempo.payment_facts`, `tempo.daily_spend` | One classified transfer, then daily token/role/tool/evidence/confidence groups. Unknown role is not customer demand. | [facts](../analytics/models/payment_facts.sql), [daily spend](../analytics/models/daily_spend.sql) |
+| `tempo.allocated_spend` | Funding allocation portions joined to payment role/tool evidence. Allocation amount is not an additional economic payment. | [model](../analytics/models/allocated_spend.sql) |
+
+Canonical movement identity includes chain, transaction and canonical transfer-log index. Snapshot observation identity is separate. Facts preserve exact atomic units and token identity; USD valuation is not implied. Addresses are not people. Raw database constraints and declared model grains are listed in the generated reference; this meaning table does not claim additional enforced uniqueness.
+
+The following are **logical application relationships**, not declared SQL foreign keys. Some rows are intentionally absent in synthetic/minimal stores, and evidence relationships also live inside validated JSON.
+
+```mermaid
+erDiagram
+    SNAPSHOTS ||--o{ TRANSFER_OBSERVATIONS : observes
+    MOVEMENTS ||--o{ TRANSFER_OBSERVATIONS : observed_in
+    MOVEMENTS ||--o| TRANSFERS : eligible_subset
+    TRANSFERS ||--o| PAYMENT_CONTEXT : has_context
+    TRANSFERS ||--o{ PAYMENT_ASSERTIONS : has_assertions
+    MOVEMENTS ||--o{ FUNDING_ALLOCATIONS : allocated_in_portions
+    SERVICE_LABELS |o--o{ TRANSFERS : effective_service_and_validity_join
+```
+
+Funding allocations also cover wallet debits outside the eligible MPP transfer subset; the SQLMesh join to payment facts is a left join and preserves unknown role/tool values for unmatched movements. Funding FIFO is an accounting assumption. Keep confirmed/reported and inferred origins separate through allocation and aggregation. A source correction changes an assertion or reviewed interpretation; it must not silently replace a chain fact or double-count provider settlement and customer funding as demand.
+
+## Non-SQL artifact contracts
+
+Exact JSON fields remain in their validators/producers; copying them into this table would create a second schema to drift.
+
+| Artifact | Contract source | Boundary |
+| --- | --- | --- |
+| Verified receipt snapshot | [Node normalizer](../lib/tempo.mjs), [ingest](../lib/ingest.mjs), [Python loader](../analytics/snapshots.py) | Retained chain evidence and coverage; not a public serving payload. |
+| Campaign state/manifest and request ledger | [campaign](../lib/memo-campaign.mjs), [audited import](../analytics/acquisition.py) | Scope/attempt limits, retained work and observed coverage; complete selected work is not complete chain coverage. |
+| Catalog snapshot/pointers | [catalog](../analytics/catalog.py) | Current declared realm identities, review/freshness; unknown/shared gateway remain explicit. |
+| Full audited publication | [workflow](../analytics/workflow.py), [audits](../analytics/audits.py), [attribution audit](../analytics/attribution_audit.py) | May contain private evidence; never upload it as the public dashboard JSON. |
+| Minimized local dashboard projection | [dashboard](../analytics/dashboard.py) | Evidence-aware local preview, with explicit live/private opt-in. |
+| Public aggregate v1/v2 | [exporter](../analytics/public_site.py), [deployment guard](../deploy/cloudflare-static.mjs) | Only approved aggregate fields; catalog/coverage optional contracts are validated. |
+| Local recovery bundle | [recovery](../analytics/recovery.py), [runbook](RECOVERY.md) | Trusted hash/version-verified warehouse restore; excludes external campaign ledger/catalog and remote state backup. |
+
+Adding a JSON field requires validator/fixture acceptance and review of its public/evidence meaning, even when no SQL column changes. The schema freshness check alone cannot establish that acceptance.

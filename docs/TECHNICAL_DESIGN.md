@@ -1,5 +1,7 @@
 # Technical design
 
+[System diagrams](ARCHITECTURE.md) is the shared visual entry point; [data dictionary](DATA_DICTIONARY.md) explains grains/artifact ownership and [generated schema/lineage](DATA_SCHEMA.md) derives exact SQL details from code. [Pipeline maintenance](PIPELINE_MAINTENANCE.md) defines same-PR ownership, CI drift checks and daily reconciliation.
+
 Review-to-merge orchestration follows [MERGE_POLICY.md](MERGE_POLICY.md): agents may complete eligible reviewed PRs after exact-head browser, offline and container checks. This is a workflow policy, not a change to analytics semantics or automatic deployment.
 
 ## Target analytical interface

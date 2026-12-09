@@ -1,5 +1,13 @@
 # Research basis
 
+## Pipeline map and schema maintenance — 2026-12-09
+
+The user requested a shared maintained pipeline schema/diagram. The existing architecture entry point now links a logical data dictionary/ERD, code-generated physical schema/SQLMesh dependency graph and explicit maintenance ownership. Empty-store introspection covers 18 raw tables, three SQLite checkpoint tables and six discovered SQL models; SQLMesh framework tables, JSON payload field schemas and live runtime topology remain outside the generator. No existing warehouse or payment evidence is read.
+
+Five synthetic generator tests pass, including missing/stale output rejection, regeneration, physically modified source declarations (new/changed columns, CHECK/UNIQUE constraints and SQLite DDL), added/removed models, missing dependency failure and runtime credential/configuration isolation. Constraint checks exposed omitted CHECK/UNIQUE documentation before the fix and pass with complete introspection. Independent full-diff review corrected logical label cardinality, broader movement-level funding allocation relationships and static-Worker versus proposed runtime wording. Local Node/browser suites pass 83 and 23 tests respectively; complete Python/eval and exact-head CI results are recorded in the associated implementation PR before merge.
+
+The CI freshness gate and daily quality contract enforce generated details; authors and reviewers still verify orchestration, meanings and deployment evidence. This is not a migration test or proof every diagram is automatically accurate. No paid call, live acquisition, credentials/live evidence committed, resource provisioning or deployment.
+
 ## Parallel sample review and local recovery foundation — 2026-12-09
 
 The existing public-safe three-day aggregate candidate was inspected without opening raw warehouses. Chromium desktop/mobile checks passed exact overview/day/service totals, unknown coverage, calendar/cadence/service filters, tab persistence, unavailable custom-range distincts, invalid date clearing, private-path 404s and no external requests. Its long-decimal y-axis labels extended about 3.3 SVG units left of the viewBox. Two synthetic viewport regressions failed before the padding fix and passed afterward; all 23 browser tests pass. A separately staged local candidate uses byte-identical public JSON; no new catalog/payment data or hosted deployment occurred. Review scripts, screenshots and aggregate artifacts remain ignored.
