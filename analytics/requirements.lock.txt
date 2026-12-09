@@ -36,13 +36,14 @@ pycryptodome==4.7.0
 pydantic==2.14.3
 pydantic_core==2.50.4
 Pygments==2.21.0
-python-dateutil==4.0.0
+python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
 pytz==2026.6
 regex==2026.11.19
 requests==2.34.2
 rich==15.0.0
 ruamel.yaml==0.19.1
+six==1.17.0
 sqlglot==30.8.0
 sqlmesh==0.236.4
 stack-data==0.6.3

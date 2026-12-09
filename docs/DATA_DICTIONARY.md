@@ -12,7 +12,7 @@
 | Public catalog | Local immutable source/snapshot JSON plus candidate/approved pointers | Versioned public realm declarations; a catalog match is an inference, not authenticated identity. |
 | Publication and recovery artifacts | Ignored local files | Validated serving versions and private warehouse recovery bundles. Different allowlists and access boundaries. |
 | Hosted dashboard | Cloudflare Static Assets | Approved aggregate snapshot, not a querying database or full pipeline. |
-| MotherDuck, production PostgreSQL state and R2 | Proposed under PIPELINE_ROLLOUT | Adapter/design exists; provisioning and runtime acceptance are separate from code availability. |
+| MotherDuck, production PostgreSQL state and R2 | Proposed runtime under PIPELINE_ROLLOUT | Connection/object-transport adapters exist; provisioning and runtime acceptance are separate from code availability. |
 
 Do not mount an R2 object containing DuckDB as a shared writable database. Do not infer that a catalog refresh or a merged model change refreshed the hosted payment data.
 
@@ -66,6 +66,7 @@ Exact JSON fields remain in their validators/producers; copying them into this t
 | Full audited publication | [workflow](../analytics/workflow.py), [audits](../analytics/audits.py), [attribution audit](../analytics/attribution_audit.py) | May contain private evidence; never upload it as the public dashboard JSON. |
 | Minimized local dashboard projection | [dashboard](../analytics/dashboard.py) | Evidence-aware local preview, with explicit live/private opt-in. |
 | Public aggregate v1/v2 | [exporter](../analytics/public_site.py), [deployment guard](../deploy/cloudflare-static.mjs) | Only approved aggregate fields; catalog/coverage optional contracts are validated. |
+| Verified recovery object storage | [transport](../analytics/object_backups.py), [runbook](OBJECT_STORAGE.md) | Content-addressed warehouse bundle objects; full readback and pinned-manifest restore, no public serving or whole-pipeline claim. |
 | Local recovery bundle | [recovery](../analytics/recovery.py), [runbook](RECOVERY.md) | Trusted hash/version-verified warehouse restore; excludes external campaign ledger/catalog and remote state backup. |
 
 Adding a JSON field requires validator/fixture acceptance and review of its public/evidence meaning, even when no SQL column changes. The schema freshness check alone cannot establish that acceptance.
