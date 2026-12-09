@@ -29,6 +29,21 @@ Sources: [API documentation](https://mercator.sh/docs), [OpenAPI](https://mercat
 
 Raw responses, source-specific receipt URLs and local verification records remain in ignored `.local/public-attribution/`. No private job/result endpoint, paid job, new claim, refund poll or credential was used for these checks.
 
+## Exact identifiers and sample joins — verified 2026-12-08
+
+An exact known-job-to-chain join **does exist**. Offline comparison of the ten saved Mercator provider legs matched `payments.legs[].reference` to `transactionHash`, with payer, recipient, token and amount agreeing for ten distinct canonical movements. The records specify MPP on Tempo; the verified snapshots use chain 4217. Decimal conversion uses the reviewed exact-chain/address token registry because these older snapshots have null decimals. This is saved operator evidence joined to chain facts, not a new anonymous API response or proof of service delivery.
+
+| Identifier | What it supports | Limitation |
+| --- | --- | --- |
+| Payment-leg `reference` | Exact transaction-hash join in the ten-leg Tempo MPP sample | One transaction can contain multiple movements; validate chain, token, parties and amount, retain canonical movement identity, and reject ambiguous candidates. Do not assume every protocol uses transaction hashes here. |
+| Memo `challengeReference` | Compare a known full challenge ID with its seven-byte Keccak prefix | A truncated hash, not a reversible job ID or a globally unique join key. The saved payment expectations contain no full challenge ID. |
+| Memo server/client fingerprints | Compare known service/client identity strings with their ten-byte Keccak prefixes | Identity hints, not workflow IDs or authenticated ownership statements. |
+| Mercator `jobId`, node ID and public `shareId` | Identify a job, node or intentionally public receipt in the corresponding API contract | No documented mapping from these memo fields to those IDs was found. A private job capability remains excluded. |
+
+The [MPP SDK attribution implementation](https://github.com/wevm/mppx/blob/main/src/tempo/Attribution.ts) defines the memo hash layout. The inspected [Mercator OpenAPI](https://mercator.sh/openapi.json) lists only cursor, limit and status filters for job listing; job reads take a job ID and public receipts take a share ID. No transaction/challenge reverse-lookup parameter was identified. Do not invent lookup parameters: a server may silently ignore unknown queries.
+
+These findings distinguish **joining records we already have** from **discovering the corresponding record publicly from a transaction**. The ten downstream joins do not independently establish the original customer funding-to-workflow link. That relationship and the node/service assignments retain their operator/account evidence basis. The public receipt still lacks an observed payment reference. A publicly sourced payment reference or documented public reverse lookup would resolve that publication gap; equal amounts, nearby timestamps or a shared client fingerprint would not.
+
 ## Analytics design
 
 Maintain public workflow observations at receipt grain, separately from canonical on-chain payment movements. Deduplicate a public receipt and version its mutable accounting state. Preserve token identity, observed/retrieved time, source URL/digest, public access basis and operator-reported confidence. Include only fields reproducibly available from the public source; keep missing call counts or costs unknown.
