@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = {'/', '/index.html', '/app.js', '/style.css', '/lib/dashboard-model.mjs', '/lib/dashboard-overview.mjs', '/lib/dashboard-charts.mjs', '/overview.css', '/data/demo.json'}
+ASSETS = {'/public-site/chart-format.mjs', '/', '/index.html', '/app.js', '/style.css', '/lib/dashboard-model.mjs', '/lib/dashboard-overview.mjs', '/lib/dashboard-charts.mjs', '/overview.css', '/data/demo.json'}
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):

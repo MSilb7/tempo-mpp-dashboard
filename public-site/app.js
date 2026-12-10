@@ -1,3 +1,4 @@
+import {compactNumber,axisTicks,periodLabel,sameYear} from './chart-format.mjs';
 const $ = id => document.getElementById(id);
 function amount(value, token) {
   const n = BigInt(value);
@@ -30,19 +31,18 @@ function chart(rows, token) {
   if (!rows.length) { const p=document.createElement('p');p.className='chart-empty';p.textContent='No observed payments in this selection.';target.append(p);return; }
   const value=r=>BigInt(r[metric]);
   const format=n=>metric==='amountAtomic'?displayAmount(n,token):`${n} ${metricNames[metric].toLowerCase()}`;
-  const max=((rows.reduce((n,r)=>value(r)>n?value(r):n,1n)+3n)/4n)*4n;
-  // Reserve room for the existing ten-character tick labels plus the label gap.
-  // Exact token values remain unchanged in ticks, bar titles and period tables.
+  const ticks=axisTicks(rows.reduce((n,r)=>value(r)>n?value(r):n,1n),{amount:metric==='amountAtomic'});
+  const max=ticks.at(-1),cadence=$('cadence').value,includeYear=!sameYear(rows.map(r=>r.period));
+  // Compact axes are display-only; exact token values remain in titles and tables.
   const width=Math.max(300,target.clientWidth),height=245,left=90,right=24,top=20,bottom=42;
   const plotH=height-top-bottom,plotW=width-left-right;
   const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`Observed activity: ${metricNames[metric]}`});
-  for(let i=0;i<=4;i++) {
-    const y=top+plotH*(1-i/4),tick=max*BigInt(i)/4n;
+  for(const tick of ticks) {
+    const y=top+plotH*(1-Number(tick*1000000n/max)/1000000);
     svg.append(svgNode('line',{x1:left,x2:width-right,y1:y,y2:y,class:'grid'}));
-    const full=metric==='amountAtomic'?amount(tick,token).split(' ')[0]:String(tick);
-    const label=svgNode('text',{x:left-10,y:y+4,'text-anchor':'end'},full.length>10?full.slice(0,8)+'…':full);
+    const full=compactNumber(tick,metric==='amountAtomic'?token.decimals:0,{usd:metric==='amountAtomic' && isUsd(token)});
+    const label=svgNode('text',{x:left-10,y:y+4,'text-anchor':'end'},full);
     label.setAttribute('aria-label',format(tick));
-    if(full.length>10) label.append(svgNode('title',{},format(tick)));
     svg.append(label);
   }
   // Preserve real calendar spacing without filling unobserved buckets with zero.
@@ -72,9 +72,12 @@ function chart(rows, token) {
       const rect=svgNode('rect',{x:x-barW/2,y:top+plotH-h,width:barW,height:h,rx:2,class:'bar',tabindex:0,'data-period':row.period,'aria-label':`${row.period}: ${valueLabel}`});
       rect.append(svgNode('title',{},`${row.period}: ${valueLabel}`));svg.append(rect);
     }
-    if(x-lastLabelX>=90 && x<=width-right-25) {
-      const label=row.period.length>10?`${row.period.slice(5,10)} ${row.period.slice(11,16)}`:row.period.slice(5);
-      svg.append(svgNode('text',{x,y:height-14,'text-anchor':'middle'},label));lastLabelX=x;
+    const label=periodLabel(row.period,cadence,{includeYear});
+    const labelWidth=label.length*6.5,anchor='middle';
+    const labelX=Math.min(width-right-labelWidth/2,Math.max(left+labelWidth/2,x));
+    const labelLeft=labelX-labelWidth/2;
+    if(labelLeft>=lastLabelX+16 && labelLeft+labelWidth<=width-right) {
+      svg.append(svgNode('text',{x:labelX,y:height-14,'text-anchor':anchor,'data-axis':'date'},label));lastLabelX=labelLeft+labelWidth;
     }
   });
   target.append(svg);
@@ -286,7 +289,7 @@ function render(data) {
   $('aggregate-rows').replaceChildren();
   for(const row of sorted.slice(tablePage*pageSize,(tablePage+1)*pageSize)) {
     const tr=document.createElement('tr');
-    for(const value of [row.period,rowAmount(row,token),row.movements,row.transactions,row.payerAddresses,row.recipientAddresses]) {
+    for(const value of [periodLabel(row.period,$('cadence').value),rowAmount(row,token),row.movements,row.transactions,row.payerAddresses,row.recipientAddresses]) {
       const td=document.createElement('td');td.textContent=value===null?'Unavailable':value;tr.append(td);
     }
     $('aggregate-rows').append(tr);

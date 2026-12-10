@@ -24,6 +24,10 @@ Implementation slice (2026-12-08): the local overview now offers compact KPIs, r
 
 Reconciled 2026-12-08 against the user's screenshot and explicit design correction. This clarifies the existing product goal; it does not authorize new public disclosure or claim that missing adoption models are implemented.
 
+## Visualization preference — 2026-12-10
+
+Use compact numeric chart axes (for example `$11.2M`) and readable dates appropriate to the selected cadence; omit redundant years only when context is unambiguous. Exact values remain available in details. The [visualization contract](VISUALIZATION_CONTRACT.md) carries this preference into future dashboard work.
+
 ## Confirmed decisions
 
 - Public repository named tempo-mpp-dashboard.

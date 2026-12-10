@@ -3,6 +3,8 @@
 export async function deployStatic(request, fetcher, accountId, script, bundle) {
   if (!/^[a-z0-9-]+$/.test(script)) throw new Error('Invalid site name');
   const expected = ['/index.html', '/app.js', '/style.css', '/404.html', '/robots.txt', '/public-data.json'];
+  // The seventh static module is optional only for legacy release rollback.
+  if(Object.hasOwn(bundle.files,'/chart-format.mjs')) expected.push('/chart-format.mjs');
   if (JSON.stringify(Object.keys(bundle.files).sort()) !== JSON.stringify(expected.sort())) throw new Error('Unexpected asset paths');
   // Check every nested object before starting an upload. The exporter is the
   // source of truth; this independent guard prevents accidental schema leakage.

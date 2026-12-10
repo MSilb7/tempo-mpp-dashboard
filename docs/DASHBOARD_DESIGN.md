@@ -72,3 +72,7 @@ The accepted layout remains unchanged. Keep the top navigation sticky on mobile 
 Offer Minute for fewer than 31 inclusive UTC days and Hour for fewer than 366, only where genuine retained timestamps support the selection. Keep sparse readable axis labels and bound chart/table DOM size without changing totals or pretending missing buckets are zero. Switching dates must disable an unsupported cadence and select a supported fallback with a visible explanation.
 
 Acceptance: with synthetic two-token data and overlapping payer/transaction identities, All is the initial selection, USD totals scale correctly across decimals, and distincts do not double-count. Exercise minute/hour boundary ranges, timestamp-unavailable data, narrow-screen scrolling/tab switching, unknown valuation, public service coverage and shared gateways. The real three-day export remains frozen, selected and incomplete. Funding evidence distinctions and unavailable adoption states must survive the UI changes.
+
+## Readable chart values and dates — 2026-12-10
+
+The user requests compact currency axes and cadence-aware readable dates throughout. Follow the maintained [visualization contract](VISUALIZATION_CONTRACT.md), including exact detail values and synthetic desktop/mobile acceptance. This is a refinement of the accepted BI design, not a new layout direction.

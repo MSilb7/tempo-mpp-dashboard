@@ -31,7 +31,7 @@ function render(data) {
   }
   $('comparison-note').textContent=result.comparisonAvailable?`Synthetic scenario comparison: ${result.previousFrom} – ${result.previousTo}. A zero prior value has no percentage change.`:'Period comparison unavailable: a complete preceding window is required.';
   const metric=$('chart-metric').value;
-  activityChart($('activity-chart'),result.timeline,metric,token);
+  activityChart($('activity-chart'),result.timeline,metric,token,f.cadence);
   $('chart-subtitle').textContent=metric==='amount'?`${token.symbol||'Atomic units'} · ${f.cadence==='week'?'UTC calendar weeks':f.cadence==='month'?'UTC calendar months':'UTC days'}`:metric==='payers'?'Distinct addresses within each calendar bucket':'Canonical payment movements';
   $('chart-note').textContent=result.completeSyntheticSpan?'Invented scenario; empty buckets are zero only within its complete date span.':'Selected observations only. Gaps are unobserved; no complete trend or growth claim.';
   $('change-drivers').replaceChildren();
