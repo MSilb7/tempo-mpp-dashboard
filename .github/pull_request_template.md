@@ -8,3 +8,7 @@ Pipeline map review (see [maintenance contract](https://github.com/MSilb7/tempo-
 - [ ] Included relevant synthetic checks and required final-head CI; no credentials or live evidence in Git.
 
 If a checklist item is inapplicable, explain why rather than marking an unperformed check complete.
+
+Release disposition (see [merge/deployment policy](https://github.com/MSilb7/tempo-mpp-dashboard/blob/main/docs/MERGE_POLICY.md)):
+
+- State whether the PR changes the hosted serving artifact or requires a separately validated data refresh. For serving changes, carry merge through deployment/readback and record revision, data digest, deployment ID and hosted acceptance (or a concrete blocker). Documentation/pipeline-only changes may be marked no site release needed.
