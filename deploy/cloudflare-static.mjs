@@ -31,7 +31,9 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   const publicBytes = Uint8Array.from(atob(bundle.files['/public-data.json'].base64), c => c.charCodeAt(0));
   require(publicBytes.byteLength<=20*1024*1024);
   const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(publicBytes));
-  modern = data.schemaVersion === 3 && data.release === 'public-usage-aggregates-v3';
+  const destinations = data.schemaVersion===4 && data.release==='public-destination-aggregates-v4';
+  modern = destinations || data.schemaVersion === 3 && data.release === 'public-usage-aggregates-v3';
+  if(destinations) require(Object.hasOwn(data,'serviceAttribution'));
   if(modern) metrics.push('valuedMovements','unvaluedMovements');
   const attributed = (data.schemaVersion === 2 && data.release === 'public-service-aggregates-v2') || (modern && Object.hasOwn(data,'serviceAttribution'));
   keys(data, ['schemaVersion','release','synthetic','generatedAt','coverage','tokens','windows', ...(attributed?['serviceAttribution']:[]), ...(modern?['valuation']:[])]);
@@ -66,12 +68,37 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
       services.add(service.id);
     }
   }
-  const breakdown = row => {
+  const destinationKey = d => d.chainId+':'+d.address;
+  const destinationConservation = (whole,parts) => {
+    const identities=new Set(parts.flatMap(p=>p.destinations.map(destinationKey)));
+    require(identities.size===whole.destinations.length && whole.destinations.every(d=>identities.has(destinationKey(d))));
+    for(const d of whole.destinations) {
+      const items=parts.flatMap(p=>p.destinations.filter(r=>destinationKey(r)===destinationKey(d)));
+      require(items.reduce((n,r)=>n+BigInt(r.amountAtomic),0n)===BigInt(d.amountAtomic));
+      for(const key of ['movements','valuedMovements','unvaluedMovements']) require(items.reduce((n,r)=>n+r[key],0)===d[key]);
+      for(const key of ['transactions','payerAddresses']) require(items.every(r=>r[key]<=d[key]) && d[key]<=items.reduce((n,r)=>n+r[key],0));
+    }
+  };
+  const breakdown = (row, includeDestinations=false) => {
     require(Array.isArray(row.serviceBreakdown));
     const seen=new Set();let volume=0n,movements=0,valued=0,unvalued=0;
     const distinctSums=Object.fromEntries(counts.slice(1).map(k=>[k,0]));
     for(const group of row.serviceBreakdown) {
-      keys(group,['service',...metrics]);totals(group);
+      keys(group,['service',...metrics,...(includeDestinations?['destinations']:[])]);totals(group);
+      if(includeDestinations) {
+        require(Array.isArray(group.destinations) && group.destinations.length===group.recipientAddresses);
+        const identities=new Set();
+        for(const d of group.destinations) {
+          keys(d,['chainId','address',...metrics]);totals(d);
+          require(typeof d.chainId==='string' && /^[1-9][0-9]{0,19}$/.test(d.chainId) && typeof d.address==='string' && /^0x[0-9a-f]{40}$/.test(d.address));
+          require(!identities.has(destinationKey(d)));identities.add(destinationKey(d));
+          require(d.recipientAddresses===1 && d.movements>0 && d.movements<=group.movements);
+          for(const k of ['transactions','payerAddresses']) require(d[k]>0 && d[k]<=d.movements && d[k]<=group[k]);
+        }
+        require(group.destinations.reduce((n,d)=>n+BigInt(d.amountAtomic),0n)===BigInt(group.amountAtomic));
+        for(const k of ['movements','valuedMovements','unvaluedMovements']) require(group.destinations.reduce((n,d)=>n+d[k],0)===group[k]);
+        for(const k of ['transactions','payerAddresses']) require(group[k]<=group.destinations.reduce((n,d)=>n+d[k],0));
+      }
       require(services.has(group.service) && !seen.has(group.service));seen.add(group.service);
       require(group.movements>0);
       for(const key of counts.slice(1)) {
@@ -81,6 +108,7 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
       volume+=BigInt(group.amountAtomic);movements+=group.movements;
       if(modern){valued+=group.valuedMovements;unvalued+=group.unvaluedMovements;}
     }
+    if(includeDestinations) require(new Set(row.serviceBreakdown.flatMap(g=>g.destinations.map(destinationKey))).size===row.recipientAddresses);
     require(volume===BigInt(row.amountAtomic) && movements===row.movements);
     if(modern) require(valued===row.valuedMovements && unvalued===row.unvaluedMovements);
     for(const key of counts.slice(1)) require(row[key]<=distinctSums[key]);
@@ -159,7 +187,7 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
     const cellTokens = new Set();
     for (const cell of window.cells) {
       keys(cell, ['token', ...metrics, 'series', ...(attributed?['serviceBreakdown']:[])]); totals(cell);
-      if(attributed) breakdown(cell);
+      if(attributed) breakdown(cell,destinations);
       require(tokenIds.has(cell.token) && !cellTokens.has(cell.token)); cellTokens.add(cell.token);
       keys(cell.series, [...(modern?['minute','hour']:[]),'day','week','month']);
       for (const [cadence,rows] of Object.entries(cell.series)) {
@@ -173,7 +201,7 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
           keys(row, ['period', ...metrics, ...(attributed?['serviceBreakdown']:[])]);
           require(intraday ? typeof row.period==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00Z$/.test(row.period) &&
             time(row.period) && new Date(row.period).toISOString().replace('.000Z','Z')===row.period && (cadence!=='hour' || row.period.slice(14,16)==='00') : day(row.period));
-          totals(row);if(attributed) breakdown(row);
+          totals(row);if(attributed) breakdown(row,destinations && cadence==='day');
           if(acquisition && cadence==='day') {
             require(acquisitionDays.has(row.period) && row.transactions<=acquisitionDays.get(row.period).receiptsVerified);
           }
@@ -199,6 +227,7 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
           for(const group of cell.serviceBreakdown || []) {
             const parts=rows.flatMap(r=>r.serviceBreakdown.filter(g=>g.service===group.service));
             distinctBounds(group,parts);
+            if(destinations && cadence==='day') destinationConservation(group,parts);
             require(parts.reduce((n,g)=>n+BigInt(g.amountAtomic),0n)===BigInt(group.amountAtomic));
             require(parts.reduce((n,g)=>n+g.movements,0)===group.movements);
           }
@@ -224,8 +253,15 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
         if(!attributed) return;
         const identities=new Set(parts.flatMap(p=>p.serviceBreakdown.map(g=>g.service)));
         require(identities.size===whole.serviceBreakdown.length && whole.serviceBreakdown.every(g=>identities.has(g.service)));
-        for(const group of whole.serviceBreakdown)
-          checkUnion(group,parts.flatMap(p=>p.serviceBreakdown.filter(g=>g.service===group.service).map(g=>({...g,token:p.token}))));
+        for(const group of whole.serviceBreakdown) {
+          const matches=parts.flatMap(p=>p.serviceBreakdown.filter(g=>g.service===group.service).map(g=>({...g,token:p.token})));
+          checkUnion(group,matches);
+          if(destinations && group.destinations) {
+            const identities=new Set(matches.flatMap(g=>g.destinations.map(destinationKey)));
+            require(identities.size===group.destinations.length && group.destinations.every(d=>identities.has(destinationKey(d))));
+            for(const d of group.destinations) checkUnion(d,matches.flatMap(g=>g.destinations.filter(r=>destinationKey(r)===destinationKey(d)).map(r=>({...r,token:g.token}))));
+          }
+        }
       };
       checkUnion(all,native);checkServices(all,native);
       for(const cadence of Object.keys(all.series)) {

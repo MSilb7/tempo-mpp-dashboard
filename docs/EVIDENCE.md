@@ -1,5 +1,15 @@
 # Research basis
 
+## Service destination acceptance — 2026-12-10
+
+Expandable service rows expose recipient rankings by exact volume, transaction count or movements, a scoped activity chart, and largest/top-five concentration. The opt-in v4 exporter and independent upload guard enforce canonical chain/address identities, exact amount/movement partitions, cross-token scaling and recipient unions. Transaction/payer counts are deliberately nonadditive; custom ranges retain only supported distincts. No private assertion becomes a public label. Summary USD uses two decimals below compaction, positive sub-cent disclosure, and accessible full precision.
+
+Local acceptance passes 136 Python, 102 Node and 43 synthetic browser checks, schema freshness, offline ingestion and end-to-end eval. Synthetic fixtures include mixed tokens, an unvalued token, repeated transactions across recipients, same address on different chains, private-field rejection, invalid dates, custom ranges, pagination, keyboard scrolling and desktop/mobile layout. Existing reported/inferred funding separation and negative-control tests remain intact. Independent review found and fixed v4 cadence guidance, misleading exact-zero disclosures on empty selections, lost focus after filtering and custom-range wording. No unresolved blocker remained.
+
+A separately ignored v4 candidate was generated from the existing immutable audited real publication and cached public catalog, with no acquisition. Removing destination fields and restoring v3 version/export metadata reproduces the prior approved aggregate structure exactly, including every total, series, coverage and catalog field. New data SHA-256 is `fa0ed554743b431f69d9793942cf1da5e145497236cfeaa97c5327e7c77cc390`. Independent source reconciliation confirms Unknown contains 14 recipients, 2,813 movements and 100.342317 nominal USD; largest recipient has 59.8% and top five have 98.9% of that volume. This is recipient concentration in the selected incomplete sample, not identified service market share.
+
+Owned-loopback desktop/mobile browser acceptance and screenshot inspection verify $108.13 / 3,000 overall, $100.34 / 2,813 after Unknown filtering, exact expanded values, rankings, pagination, concentration and no JavaScript errors. All detailed evidence and the real candidate remain ignored. These are local acceptance results, not hosted acceptance; final-head CI, merge and deployment are pending. No paid call, private job data, new resource or credential persistence.
+
 ## Scheduled recovery-loop configuration audit — 2026-12-10
 
 The existing local Tempo zero-discrepancies heartbeat was inspected through the supported automation interface and its saved configuration. It is ACTIVE, daily at 06:00 America/New_York, attached to the same chat/repository. The [December 10 scheduled receipt](quality/2026-12-10-1059.md) records actual execution of the earlier instructions; this audit did not run an additional full daily review or catalog refresh. No duplicate automation was created.

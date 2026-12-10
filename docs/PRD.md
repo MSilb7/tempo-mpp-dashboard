@@ -1,5 +1,9 @@
 # Product brief
 
+## Unknown-bucket investigation — confirmed 2026-12-10
+
+Users need to understand whether unattributed usage is concentrated among a few recipients or dispersed, then prioritize public-source mapping by USD volume and transaction count. Expand service rows into scoped trends, concentration and ranked chain/address aggregates, with exact numbers in details. Recipient identity is not verified service identity; keep gateways and unknowns explicit. USD summaries use two-decimal dollar formatting and compact large values. [Dashboard interaction contract](DASHBOARD_DESIGN.md#service-and-unknown-recipient-exploration--confirmed-2026-12-10) owns acceptance.
+
 ## Recurring engineering assurance — confirmed 2026-12-10
 
 The maintained daily audit should discover discrepancies, test recovery and single-writer failure cases, and carry eligible fixes through review/merge without repeated user prompts. Prioritize the open recovery acceptance gap using synthetic inputs, while preserving explicit boundaries for unresolved design choices, provisioning and paid calls. Track remaining objectives and actual execution rather than equating green tests with a finished pipeline. [Continuous quality](CONTINUOUS_QUALITY.md) owns the bounded loop.

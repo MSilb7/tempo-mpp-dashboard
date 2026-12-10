@@ -59,7 +59,7 @@ User approved the revised wireframe for implementation with **Tempo MPP Dashboar
 
 Keep token, role/tool (where supported), cadence and date selections shared across tabs. Provide common period presets plus native calendar start/end pickers. Dates are inclusive UTC; frozen-data presets end at the last observed date and disclose that anchor. Clearing a date or reversing the range must clear stale results and show a useful validation message.
 
-The public aggregate contract is unchanged. Exact precomputed ranges retain audited distinct counts. Other custom ranges can sum observed daily volume and movement counts only; transaction/payer/recipient distincts and corresponding chart/sort options remain unavailable. Never sum daily distinct counts. Gaps remain unobserved, and arbitrary calendar selection establishes no new completeness or freshness.
+The public aggregate contract is unchanged. Exact precomputed ranges retain audited distinct counts. Other custom ranges sum observed daily volume and movement counts; transaction/payer distincts and corresponding chart/sort options remain unavailable. In the opt-in v4 destination extension, selected-service recipient counts remain available from chain/address unions in the detail panel. Never sum daily distinct counts. Gaps remain unobserved, and arbitrary calendar selection establishes no new completeness or freshness.
 
 Growth accounting and cohorts are explicitly unavailable until audited models, complete enough history, censoring and maturity handling exist. Signup cohorts additionally need authoritative account creation records. Funding uses the existing evidence-separated local publication when available; the public chain-only view labels it unavailable. Purchased services do not identify originating interfaces, and transfers do not prove delivered tool calls.
 
@@ -80,3 +80,13 @@ The user requests compact currency axes and cadence-aware readable dates through
 ## All information displays — 2026-12-10
 
 The user treats all information displays as visualizations. Apply the [visualization contract](VISUALIZATION_CONTRACT.md) to tables, cards, counters, filters, tooltips and states as well as charts. This extends the existing BI design standards without changing the approved layout or measurement semantics.
+
+## Service and unknown-recipient exploration — confirmed 2026-12-10
+
+The immediate analytical question is **what comprises Unknown, and which recipients should we map next?** Extend the accepted BI table with expandable rows, retaining the surrounding ranking. Expanding the service name/row is exploration; a separate “Filter dashboard to this service” action changes the global service filter. Keep token/date scope and grouping visible. Reuse the activity chart with a service-specific title and metric selector; no new page or promotional layout.
+
+Each expanded row contains exact totals, its observed activity chart, recipient count, largest-recipient and top-five shares of volume, and five recipient rows per page. Rank recipients by raw USD-equivalent volume, transactions or movements; full chain/address and exact amounts remain selectable. Summary USD columns use `$20.52` and compact large amounts per the visualization contract. Keyboard expansion, focus retention, touch scrolling and desktop/mobile layout are acceptance requirements.
+
+Recipient concentration is not service concentration: shared gateways can pool unrelated tools and one service may have multiple addresses. The service's catalog evidence remains model-inferred with unverified historical validity. Unknown never becomes identified merely because an address dominates volume. Partial valuation shares use the valued subtotal, missing history is not zero, and destination transaction/payer counts are nonadditive. Custom ranges preserve amount/movement sums but leave transaction/payer distinct counts unavailable. Legacy snapshots lacking recipient rows say so explicitly.
+
+Representative task: expand Unknown → inspect largest/top-five shares → compare USD versus transaction ordering → inspect full recipient identities and exact values → optionally filter main activity. A synthetic fixture includes a transaction paying two recipients, repeated payers, cross-token payments, a shared gateway and unvalued activity. Public recipient aggregates require the explicit v4 export contract; richer private labels and user prompts are not inputs.

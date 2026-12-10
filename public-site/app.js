@@ -1,10 +1,11 @@
-import {compactNumber,axisTicks,periodLabel,sameYear,exactNumber,exactAmount,dateLabel,timestampLabel,shareLabel} from './chart-format.mjs';
+import {compactNumber,axisTicks,periodLabel,sameYear,exactNumber,exactAmount,dateLabel,timestampLabel,shareLabel,summaryUsd} from './chart-format.mjs';
 const $ = id => document.getElementById(id);
 const amount = exactAmount;
 const isUsd = token => (token.id==='all' && !token.legacySingle) || token.usdPeg==='1';
 const displayToken = token => isUsd(token)?{...token,symbol:'USD'}:token;
 const displayAmount = (value,token) => amount(value,displayToken(token));
 const valuationUnavailable = (row,token) => token.legacyUnavailable || (token.id==='all' && row.unvaluedMovements>0 && !row.valuedMovements);
+const summaryAmount = (row,token) => valuationUnavailable(row,token)?'USD unavailable':isUsd(token)?summaryUsd(row.amountAtomic,token.decimals)+(token.id==='all' && row.unvaluedMovements>0?' (partial)':''):displayAmount(row.amountAtomic,token);
 const rowAmount = (row,token) => valuationUnavailable(row,token)?'USD unavailable':displayAmount(row.amountAtomic,token)+(token.id==='all' && row.unvaluedMovements>0?' (partial)':'');
 const periodTime = period => Date.parse(period.length===10?period+'T00:00:00Z':period);
 const friendly = dateLabel;
@@ -17,11 +18,10 @@ function svgNode(tag, attrs={}, text='') {
   for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
   el.textContent = text; return el;
 }
-function chart(rows, token) {
+function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric').value, chartTitle='Observed activity') {
   rows=rows || [];
-  const metric=$('chart-metric').value;
   if(token.id==='all' && metric==='amountAtomic') rows=rows.filter(row=>!valuationUnavailable(row,token));
-  const target=$('activity-chart'); target.replaceChildren();
+  target.replaceChildren();
   if (!rows.length) { const p=document.createElement('p');p.className='chart-empty';p.textContent='No observed payments in this selection.';target.append(p);return; }
   const value=r=>BigInt(r[metric]);
   const format=n=>metric==='amountAtomic'?displayAmount(n,token):`${exactNumber(n)} ${metricNames[metric].toLowerCase()}`;
@@ -30,7 +30,7 @@ function chart(rows, token) {
   // Compact axes are display-only; exact token values remain in titles and tables.
   const width=Math.max(300,target.clientWidth),height=245,left=90,right=24,top=20,bottom=42;
   const plotH=height-top-bottom,plotW=width-left-right;
-  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`Observed activity: ${metricNames[metric]}`});
+  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`${chartTitle}: ${metricNames[metric]}`});
   for(const tick of ticks) {
     const y=top+plotH*(1-Number(tick*1000000n/max)/1000000);
     svg.append(svgNode('line',{x1:left,x2:width-right,y1:y,y2:y,class:'grid'}));
@@ -78,14 +78,25 @@ function chart(rows, token) {
 }
 
 const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
-const hasServices = data => Boolean(data.serviceAttribution) && [2,3].includes(data.schemaVersion);
+const hasServices = data => Boolean(data.serviceAttribution) && [2,3,4].includes(data.schemaVersion);
 const serviceStatus = {resolved:'Resolved service',shared_gateway:'Shared gateway',unknown:'Unknown'};
 const emptyCounts = exact => ({amountAtomic:'0',movements:0,transactions:exact?0:null,payerAddresses:exact?0:null,recipientAddresses:exact?0:null,valuedMovements:0,unvaluedMovements:0});
 function sumServices(rows) {
   const groups=new Map();
   for(const row of rows) for(const source of row.serviceBreakdown || []) {
     if(!groups.has(source.service)) groups.set(source.service,{service:source.service,...emptyCounts(false)});
-    const g=groups.get(source.service);g.amountAtomic=String(BigInt(g.amountAtomic)+BigInt(source.amountAtomic));g.movements+=source.movements;g.valuedMovements+=source.valuedMovements || 0;g.unvaluedMovements+=source.unvaluedMovements || 0;
+    const g=groups.get(source.service);
+    if(source.destinations) {
+      g.destinations ??= [];
+      for(const d of source.destinations) {
+        let target=g.destinations.find(r=>r.chainId===d.chainId && r.address===d.address);
+        if(!target) {target={chainId:d.chainId,address:d.address,...emptyCounts(false),recipientAddresses:1};g.destinations.push(target);}
+        target.amountAtomic=String(BigInt(target.amountAtomic)+BigInt(d.amountAtomic));
+        for(const k of ['movements','valuedMovements','unvaluedMovements']) target[k]+=d[k];
+      }
+      g.recipientAddresses=g.destinations.length;
+    }
+    g.amountAtomic=String(BigInt(g.amountAtomic)+BigInt(source.amountAtomic));g.movements+=source.movements;g.valuedMovements+=source.valuedMovements || 0;g.unvaluedMovements+=source.unvaluedMovements || 0;
   }
   return [...groups.values()].sort((a,b)=>a.service.localeCompare(b.service));
 }
@@ -155,8 +166,85 @@ function selected(data) {
   }
   return {cell,coverageCell,exact:Boolean(exact) && !data.tokens.find(t=>t.id===token).legacyUnavailable,invalid};
 }
+let expandedService=null,destinationPage=0,destinationSort='amountAtomic',destinationSignature='',detailMetric='amountAtomic';
+let drawServiceChart=()=>{};
+function element(tag,text,className) {
+  const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;
+}
+function exactDetail(row,token) {
+  const detail=element('details',undefined,'exact-value');
+  detail.append(element('summary','Exact value'),element('span',rowAmount(row,token)));return detail;
+}
+function serviceDetail(data,cell,row,service,token,exact) {
+  const section=element('section',undefined,'service-detail');section.id=`detail-${row.service}`;
+  section.setAttribute('aria-label',`${service.label} details`);
+  section.append(element('h3',`${service.label} · activity and destinations`));
+  section.append(element('p',`${dateLabel($('from').value)} – ${dateLabel($('to').value)} UTC · ${$('token').selectedOptions[0].textContent}`,'subtle'));
+  section.append(element('p',`Exact volume: ${rowAmount(row,token)} · ${exactNumber(row.movements)} movements · ${exactNumber(exact?row.transactions:null)} transactions · ${exactNumber(exact?row.payerAddresses:null)} payer addresses`,'detail-totals'));
+  const filter=element('button','Filter dashboard to this service','service-filter-action');filter.type='button';
+  filter.addEventListener('click',()=>{$('service').value=row.service;render(data);document.querySelector('.service-filter-action')?.focus({preventScroll:true});});section.append(filter);
+  const heading=element('div',undefined,'panel-heading');heading.append(element('h4',`${service.label} activity over time`));
+  const label=element('label','Chart metric ','compact'),select=element('select');select.setAttribute('aria-label','Service chart metric');
+  for(const [key,name] of Object.entries(metricNames)) {
+    const option=element('option',key==='amountAtomic'?(isUsd(token)?'USD equivalent':'Token volume'):name);option.value=key;
+    option.disabled=!exact && ['transactions','payerAddresses'].includes(key);select.append(option);
+  }
+  if(!exact && ['transactions','payerAddresses'].includes(detailMetric))detailMetric='amountAtomic';select.value=detailMetric;
+  label.append(select);heading.append(label);section.append(heading);
+  const plot=element('div',undefined,'chart service-chart');section.append(plot);
+  const periods=cell.series[$('cadence').value]?.flatMap(p=>p.serviceBreakdown.filter(g=>g.service===row.service).map(g=>({period:p.period,...g})));
+  drawServiceChart=()=>{
+    if(periods===null || periods===undefined)plot.textContent='This cadence is unavailable in the selected snapshot.';
+    else if(detailMetric==='amountAtomic' && valuationUnavailable(row,token))plot.textContent='USD volume unavailable. Choose a count metric.';
+    else chart(periods,token,plot,detailMetric,`${service.label} activity`);
+  };
+  select.addEventListener('change',()=>{detailMetric=select.value;drawServiceChart();});
+  section.append(element('p',`${$('cadence').selectedOptions[0].textContent} · observed buckets only; gaps are unobserved. Full period values are available after filtering the dashboard to this service.`,'subtle'));
+  if(!row.destinations) {
+    section.append(element('p','Recipient-level aggregates are unavailable in this older snapshot. An approved destination export is required; address counts alone cannot reveal concentration.','destination-unavailable'));
+    return section;
+  }
+  const destinations=row.destinations,rankedByVolume=[...destinations].sort((a,b)=>BigInt(a.amountAtomic)>BigInt(b.amountAtomic)?-1:BigInt(a.amountAtomic)<BigInt(b.amountAtomic)?1:0);
+  const sum=rankedByVolume.slice(0,5).reduce((n,d)=>n+BigInt(d.amountAtomic),0n);
+  const denominator=BigInt(row.amountAtomic),basis=token.id==='all' && row.unvaluedMovements?'valued USD subtotal':isUsd(token)?'USD volume':'token volume';
+  const concentration=element('div',undefined,'destination-concentration');
+  for(const [title,value] of [['Recipient addresses',exactNumber(destinations.length)],['Largest recipient',`${shareLabel(rankedByVolume[0]?.amountAtomic || '0',denominator)} of ${basis}`],['Top 5 recipients',`${shareLabel(sum,denominator)} of ${basis}`]]) {
+    const item=element('div');item.append(element('span',title),element('strong',value));concentration.append(item);
+  }
+  section.append(concentration);
+  section.append(element('p','Concentration describes recipients in this selected sample, not the number of services or users. One address may be a shared gateway; one service may use several addresses. Rank unknown recipients to prioritize public-source mapping research.','subtle'));
+  if(!exact)section.append(element('p','Custom dates combine observed daily amounts and movements. Transaction and payer distinct counts remain unavailable; daily distincts are not summed.','subtle'));
+  const signature=JSON.stringify([row.service,token.id,$('from').value,$('to').value]);
+  if(signature!==destinationSignature){destinationPage=0;destinationSignature=signature;}
+  const sortLabel=element('label','Rank destinations by ','compact'),sort=element('select');sort.setAttribute('aria-label','Rank destinations by');
+  for(const [key,name] of [['amountAtomic',`${isUsd(token)?'USD equivalent':'Token volume'} (highest)`],['transactions','Transactions (highest)'],['movements','Movements (highest)']]) {
+    const option=element('option',name);option.value=key;option.disabled=key==='transactions'&&!exact || key==='amountAtomic'&&valuationUnavailable(row,token);sort.append(option);
+  }
+  if(!exact&&destinationSort==='transactions' || valuationUnavailable(row,token)&&destinationSort==='amountAtomic')destinationSort='movements';sort.value=destinationSort;
+  sort.addEventListener('change',()=>{destinationSort=sort.value;destinationPage=0;render(data);document.querySelector('[aria-label="Rank destinations by"]')?.focus({preventScroll:true});});sortLabel.append(sort);section.append(sortLabel);
+  const ranked=[...destinations].sort((a,b)=>BigInt(a[destinationSort])===BigInt(b[destinationSort])?(a.chainId+':'+a.address).localeCompare(b.chainId+':'+b.address):BigInt(a[destinationSort])>BigInt(b[destinationSort])?-1:1);
+  const pages=Math.max(1,Math.ceil(ranked.length/5));destinationPage=Math.min(destinationPage,pages-1);
+  const scroll=element('div',undefined,'scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',`${service.label} recipient table`);
+  const table=element('table',undefined,'destination-table');table.setAttribute('aria-label',`${service.label} destinations`);
+  const head=element('tr');
+  for(const name of ['Priority','Recipient / chain','Exact volume','Share of '+basis,'Movements','Transactions','Payer addresses']) {const th=element('th',name);th.scope='col';head.append(th);}
+  const thead=element('thead');thead.append(head);table.append(thead);const body=element('tbody');
+  ranked.slice(destinationPage*5,destinationPage*5+5).forEach((d,i)=>{
+    const tr=element('tr');tr.dataset.address=d.address;
+    for(const value of [String(destinationPage*5+i+1),`${d.address}\nChain ${d.chainId}`,rowAmount(d,token),valuationUnavailable(d,token)?'Unavailable':shareLabel(d.amountAtomic,denominator),exactNumber(d.movements),exactNumber(exact?d.transactions:null),exactNumber(exact?d.payerAddresses:null)])tr.append(element('td',value));
+    body.append(tr);
+  });table.append(body);scroll.append(table);section.append(scroll);
+  const pager=element('div',undefined,'table-pagination');
+  const previous=element('button','Previous destinations'),next=element('button','Next destinations');previous.type=next.type='button';previous.disabled=destinationPage===0;next.disabled=destinationPage>=pages-1;
+  const changePage=(delta)=>{destinationPage+=delta;render(data);document.querySelector('.destination-table')?.closest('.scroll').focus({preventScroll:true});};
+  previous.addEventListener('click',()=>changePage(-1));next.addEventListener('click',()=>changePage(1));
+  pager.append(previous,element('span',`${exactNumber(ranked.length)} recipients · Page ${destinationPage+1} of ${pages}`),next);section.append(pager);
+  return section;
+}
+
 const percentage=shareLabel;
 function renderServices(data,cell,token,exact,invalid) {
+  drawServiceChart=()=>{};
   if(!hasServices(data)) return;
   const attribution=data.serviceAttribution, byId=new Map(attribution.services.map(s=>[s.id,s]));
   const rows=invalid?[]:cell.serviceBreakdown;
@@ -173,8 +261,10 @@ function renderServices(data,cell,token,exact,invalid) {
     const counts=document.createElement('span');counts.textContent=noObservations?'No observations · movement coverage unavailable':`${exactNumber(g.movements)} ${g.movements===1n?'movement':'movements'} · ${percentage(g.movements,totalMovements)} of movements`;
     const volume=document.createElement('span');
     const groupMetrics={...g,amountAtomic:String(g.amount)};
-    volume.textContent=noObservations?'No observations · volume coverage unavailable':valuationUnavailable(groupMetrics,token)?'USD unavailable':`${rowAmount(groupMetrics,token)} · ${percentage(g.amount,totalAmount)} of ${cell.unvaluedMovements && token.id==='all'?'valued USD subtotal':'volume'}`;
-    item.append(title,counts,volume);$('service-coverage').append(item);
+    volume.textContent=noObservations?'No observations · volume coverage unavailable':valuationUnavailable(groupMetrics,token)?'USD unavailable':`${summaryAmount(groupMetrics,token)} · ${percentage(g.amount,totalAmount)} of ${cell.unvaluedMovements && token.id==='all'?'valued USD subtotal':'volume'}`;
+    item.append(title,counts,volume);
+    if(!invalid && !noObservations && totalMovements>0n && isUsd(token) && !valuationUnavailable(groupMetrics,token)) item.append(exactDetail(groupMetrics,token));
+    $('service-coverage').append(item);
   }
   const observed=Date.parse(attribution.catalog.observedAt),age=Date.now()-observed;
   const stale=age>attribution.catalog.maxAgeDays*86400000 || age<0;
@@ -187,13 +277,20 @@ function renderServices(data,cell,token,exact,invalid) {
   for(const row of sorted) {
     const service=byId.get(row.service),tr=document.createElement('tr');tr.dataset.service=row.service;
     tr.classList.toggle('service-selected',$('service').value===row.service);
-    const first=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent=service.label;
-    button.setAttribute('aria-label',`Filter service: ${service.label}`);button.setAttribute('aria-pressed',String($('service').value===row.service));
-    button.addEventListener('click',()=>{$('service').value=row.service;render(data);});first.append(button);tr.append(first);
-    for(const value of [serviceStatus[service.status],rowAmount(row,token),row.movements,exact?row.transactions:null,exact?row.payerAddresses:null]) {
+    const first=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent=(expandedService===row.service?'▾ ':'▸ ')+service.label;
+    button.setAttribute('aria-label',`Explore service: ${service.label}`);button.setAttribute('aria-expanded',String(expandedService===row.service));if(expandedService===row.service)button.setAttribute('aria-controls',`detail-${row.service}`);
+    const toggle=()=>{expandedService=expandedService===row.service?null:row.service;destinationPage=0;render(data);document.querySelector(`[data-service="${row.service}"] button`)?.focus({preventScroll:true});};
+    button.addEventListener('click',toggle);tr.addEventListener('click',event=>{if(!event.target.closest('button, a, details'))toggle();});
+    first.append(button);tr.append(first);
+    for(const value of [serviceStatus[service.status],summaryAmount(row,token),row.movements,exact?row.transactions:null,exact?row.payerAddresses:null]) {
       const td=document.createElement('td');td.textContent=typeof value==='number' || value===null?exactNumber(value):value;tr.append(td);
     }
     $('service-rows').append(tr);
+    if(expandedService===row.service) {
+      const detailRow=document.createElement('tr');detailRow.className='service-detail-row';
+      const td=document.createElement('td');td.colSpan=6;
+      td.append(serviceDetail(data,cell,row,service,token,exact));detailRow.append(td);$('service-rows').append(detailRow);
+    }
   }
   $('service-empty').hidden=rows.length>0;
   $('service-empty').textContent=invalid?'Choose a valid date range to inspect attribution.':'No observed payments in these dates; attribution coverage is unavailable.';
@@ -225,14 +322,15 @@ const pageSize=100;
 function render(data) {
   const token=data.tokens.find(t=>t.id===$('token').value);
   const {cell,coverageCell,exact,invalid}=selected(data);
-  renderServices(data,coverageCell,token,exact,invalid);
   renderAcquisition(data,invalid);
   const noObservations=Boolean(data.coverage.acquisition) && cell.movements===0;
   for(const id of ['chart-metric','sort-by']) {
     for(const option of $(id).options) option.disabled=!exact && ['transactions','payerAddresses'].includes(option.value);
     if($(id).selectedOptions[0].disabled) $(id).value='amountAtomic';
   }
-  $('amount').textContent=invalid?'—':noObservations?'No observations':rowAmount(cell,token);
+  $('amount').textContent=invalid?'—':noObservations?'No observations':summaryAmount(cell,token);
+  $('amount-exact').replaceChildren();
+  if(!invalid && !noObservations && isUsd(token) && !valuationUnavailable(cell,token)) $('amount-exact').append(exactDetail(cell,token));
   const unknown=cell.unvaluedMovements || 0;
   $('valuation-note').textContent=token.legacyUnavailable?'Combined USD unavailable in this legacy export; choose a token for native amounts.':
     isUsd(token)&&!token.legacySingle?`USD equivalent at $1 per reviewed USD-pegged token${token.usdBasis==='credit-face-value' || token.id==='all' && data.tokens.some(t=>t.usdBasis==='credit-face-value')?' or USD-denominated credit face value':''}; not market price or revenue.${unknown?' Partial value: '+exactNumber(unknown)+' unvalued movements excluded.':''}`:'Native token amount; USD valuation unavailable.';
@@ -253,7 +351,7 @@ function render(data) {
   const serviceLabel=hasServices(data)?$('service').selectedOptions[0].textContent:null;
   if(serviceLabel) $('selection-label').textContent+=` · ${serviceLabel}`;
   $('filter-summary').textContent=`· ${token.id==='all'?'All tokens':token.symbol || token.id} · ${dateLabel($('from').value)} – ${dateLabel($('to').value)}${serviceLabel?' · '+serviceLabel:''}`;
-  $('date-note').textContent=invalid?'':exact?'Exact precomputed window. Presets end at the last observed date, not today.':'Custom range: observed volume and movements only. Distinct counts unavailable without an exact precomputed window; daily distincts are never summed.';
+  $('date-note').textContent=invalid?'':exact?'Exact precomputed window. Presets end at the last observed date, not today.':'Custom range: observed volume and movements. Transaction and payer distinct counts require an exact precomputed window; daily distincts are never summed. Recipient counts remain available inside destination-enabled service details.';
   const span=(periodTime($('to').value)-periodTime($('from').value))/86400000+1;
   for(const [cadence,limit] of [['minute',31],['hour',366]]) {
     const choice=$('cadence').querySelector(`[value=${cadence}]`);
@@ -261,11 +359,13 @@ function render(data) {
     choice.hidden=choice.disabled;
   }
   if($('cadence').selectedOptions[0].disabled) $('cadence').value='day';
-  $('cadence-note').textContent=data.schemaVersion===3?'UTC buckets. Minute: under 31 days; hour: under 366 days. Options require retained event timestamps.':'Intraday grouping unavailable in this legacy snapshot; retained event timestamps are required.';
+  $('cadence-note').textContent=[3,4].includes(data.schemaVersion)?'UTC buckets. Minute: under 31 days; hour: under 366 days. Options require retained event timestamps.':'Intraday grouping unavailable in this legacy snapshot; retained event timestamps are required.';
   const days=cell.series.day.length;
   $('comparison-note').textContent=data.coverage.acquisition?'Growth comparison unavailable: uneven or incomplete acquisition coverage; observed totals are a selected subset.':days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
   $('chart-subtitle').textContent=`${$('chart-metric').value==='amountAtomic'?volumeName:metricNames[$('chart-metric').value]} · ${days} observed ${days===1?'day':'days'} in selection${token.id==='all' && unknown && $('chart-metric').value==='amountAtomic'?' · Partial USD valuation; unvalued buckets omitted':''}`;
   const rows=cell.series[$('cadence').value];
+  renderServices(data,coverageCell,token,exact,invalid);
+  drawServiceChart();
   if(valuationUnavailable(cell,token) && $('chart-metric').value==='amountAtomic') {$('activity-chart').textContent='USD volume unavailable for this selection. Choose a count metric or a token with reviewed valuation.';} else chart(rows,token);
   const sort=$('sort-by').value;
   const sorted=[...rows].sort((a,b)=>sort==='period'?a.period.localeCompare(b.period):
@@ -279,8 +379,9 @@ function render(data) {
   $('aggregate-rows').replaceChildren();
   for(const row of sorted.slice(tablePage*pageSize,(tablePage+1)*pageSize)) {
     const tr=document.createElement('tr');
-    for(const value of [periodLabel(row.period,$('cadence').value),rowAmount(row,token),row.movements,row.transactions,row.payerAddresses,row.recipientAddresses]) {
-      const td=document.createElement('td');td.textContent=typeof value==='number' || value===null?exactNumber(value):value;tr.append(td);
+    for(const [i,value] of [periodLabel(row.period,$('cadence').value),summaryAmount(row,token),row.movements,row.transactions,row.payerAddresses,row.recipientAddresses].entries()) {
+      const td=document.createElement('td');td.textContent=typeof value==='number' || value===null?exactNumber(value):value;
+      if(i===1 && isUsd(token) && !valuationUnavailable(row,token)) td.append(exactDetail(row,token));tr.append(td);
     }
     $('aggregate-rows').append(tr);
   }
@@ -289,7 +390,7 @@ async function start() {
   const response=await fetch('/public-data.json',{cache:'no-store'});
   if(!response.ok) throw new Error('Aggregate snapshot unavailable.');
   const data=await response.json();
-  const supported=(data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2') || (data.schemaVersion===3 && data.release==='public-usage-aggregates-v3');
+  const supported=(data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2') || (data.schemaVersion===3 && data.release==='public-usage-aggregates-v3') || (data.schemaVersion===4 && data.release==='public-destination-aggregates-v4');
   if(!supported || typeof data.synthetic!=='boolean') throw new Error('Unsupported public snapshot.');
   withLegacyAll(data);
   if(hasServices(data)) {
@@ -301,7 +402,7 @@ async function start() {
   }
   $('mode').textContent=data.synthetic?'Synthetic aggregate test':'Real data · frozen snapshot';
   const c=data.coverage;
-  if(c.acquisition && (![2,3].includes(data.schemaVersion) || c.acquisition.schemaVersion!==1 || c.acquisition.method!=='bounded-memo-campaign-v1' || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
+  if(c.acquisition && (![2,3,4].includes(data.schemaVersion) || c.acquisition.schemaVersion!==1 || c.acquisition.method!=='bounded-memo-campaign-v1' || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
   $('coverage-summary').textContent=`${friendly(c.start)}${c.end===c.start?'':' – '+friendly(c.end)} · Selected MPP sample · Incomplete coverage · Not live`;
   $('coverage').textContent=`Observed dates: ${dateLabel(c.start)} through ${dateLabel(c.end)}. Acquired ${c.acquiredFrom?timestampLabel(c.acquiredFrom):'at an unknown time'} through ${c.acquiredThrough?timestampLabel(c.acquiredThrough):'an unknown time'}. Export time is not acquisition freshness.`;
   for(const t of data.tokens) option('token',t.id,t.id==='all'?'All tokens':`${t.symbol || 'Unreviewed token'} · ${t.id}`);
@@ -341,6 +442,7 @@ async function start() {
   document.querySelector('.brand').addEventListener('click',()=>showTab('overview'));
   $('dashboard').hidden=false;render(data);
   new ResizeObserver(()=>{
+    drawServiceChart();
     const t=data.tokens.find(t=>t.id===$('token').value);
     const cell=selected(data).cell;
     if(!(valuationUnavailable(cell,t) && $('chart-metric').value==='amountAtomic')) chart(cell.series[$('cadence').value],t);

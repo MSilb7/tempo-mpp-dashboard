@@ -56,3 +56,14 @@ test('share labels distinguish zero, tiny positive and unavailable denominators'
   assert.equal(shareLabel(1n,3n),'33.3%');
   assert.equal(shareLabel(0n,0n),'Unavailable');
 });
+
+test('USD summaries round display only, compact large values and preserve tiny activity',async()=>{
+  const {summaryUsd}=await import('../public-site/chart-format.mjs');
+  assert.equal(summaryUsd('20544080',6),'$20.54');
+  assert.equal(summaryUsd('20000000',6),'$20.00');
+  assert.equal(summaryUsd('0',6),'$0.00');
+  assert.equal(summaryUsd('1',6),'<$0.01');
+  assert.equal(summaryUsd('999999999',6),'$1K');
+  assert.equal(summaryUsd('11200000000000',6),'$11.2M');
+  assert.equal(summaryUsd('-20544080',6),'−$20.54');
+});

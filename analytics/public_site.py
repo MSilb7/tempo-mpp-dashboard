@@ -3,6 +3,7 @@ import argparse
 import calendar
 from datetime import date, datetime, timedelta, timezone
 import json
+import re
 import hashlib
 from pathlib import Path
 import shutil
@@ -75,13 +76,17 @@ def load_public_projection(home, allow_live=False):
     return dict(schemaVersion=1, synthetic=payload['synthetic'], payments=payments, coverage=coverage)
 
 
-def public_aggregates(data, catalog=None, as_of=None):
+def public_aggregates(data, catalog=None, as_of=None, include_destinations=False):
     if data.get('schemaVersion') != 1 or type(data.get('synthetic')) is not bool:
         raise ValueError('Unsupported source projection')
+    if include_destinations and catalog is None:
+        raise ValueError('Public destinations require a reviewed catalog')
     rows = [dict(p) for p in data['payments']]
     if len({p['id'] for p in rows}) != len(rows):
         raise ValueError('Duplicate canonical movement')
     for p in rows:
+        if include_destinations and not re.fullmatch(r'[1-9][0-9]{0,19}:0x[0-9a-f]{40}', p['recipient']):
+            raise ValueError('Canonical chain-qualified public recipient required')
         if date.fromisoformat(p['date']).isoformat() != p['date']:
             raise ValueError('Canonical payment date required')
         p.pop('_timestamp', None)
@@ -129,7 +134,7 @@ def public_aggregates(data, catalog=None, as_of=None):
             services=[dict(id=service_ids[key], label=identities[key]['label'],
                            status=identities[key]['status']) for key in sorted(identities)])
 
-    def metrics(selected):
+    def metrics(selected, destinations=False):
         result = totals(selected)
         result.update(valuedMovements=sum(p['_valued'] for p in selected),
                       unvaluedMovements=sum(not p['_valued'] for p in selected))
@@ -140,6 +145,15 @@ def public_aggregates(data, catalog=None, as_of=None):
             result['serviceBreakdown'] = [dict(service=key, **totals(group),
                 valuedMovements=sum(p['_valued'] for p in group),
                 unvaluedMovements=sum(not p['_valued'] for p in group)) for key, group in sorted(groups.items())]
+            if destinations and include_destinations:
+                for g in result['serviceBreakdown']:
+                    recipients = {}
+                    for p in groups[g['service']]:
+                        recipients.setdefault(p['recipient'], []).append(p)
+                    g['destinations'] = [dict(chainId=key.split(':')[0], address=key.split(':')[1],
+                        **totals(items), valuedMovements=sum(p['_valued'] for p in items),
+                        unvaluedMovements=sum(not p['_valued'] for p in items))
+                        for key, items in sorted(recipients.items())]
             assert sum(g['movements'] for g in result['serviceBreakdown']) == result['movements']
             assert sum(int(g['amountAtomic']) for g in result['serviceBreakdown']) == int(result['amountAtomic'])
         return result
@@ -190,13 +204,14 @@ def public_aggregates(data, catalog=None, as_of=None):
                     else:
                         period = bounds(p['date'], cadence)[0]
                     grouped.setdefault(period, []).append(p)
-                series[cadence] = [dict(period=period, **metrics(group)) for period, group in sorted(grouped.items())]
+                series[cadence] = [dict(period=period, **metrics(group, destinations=cadence == 'day')) for period, group in sorted(grouped.items())]
                 series_rows += len(grouped)
                 if series_rows > MAX_SERIES_ROWS:
                     raise ValueError('Public series row budget exceeded')
-            cells.append(dict(token=public_id, **metrics(selected), series=series))
+            cells.append(dict(token=public_id, **metrics(selected, destinations=True), series=series))
         published.append(dict(id=key, start=start, end=end, label=label, cells=cells))
-    result = dict(schemaVersion=3, release='public-usage-aggregates-v3', synthetic=data['synthetic'],
+    result = dict(schemaVersion=4 if include_destinations else 3,
+                release='public-destination-aggregates-v4' if include_destinations else 'public-usage-aggregates-v3', synthetic=data['synthetic'],
                 generatedAt=datetime.now(timezone.utc).isoformat(),
                 valuation=dict(method='reviewed-token-peg-v1', currency='USD', marketPrice=False),
                 coverage=dict(start=dates[0], end=dates[-1], completeForDays=False,
@@ -212,14 +227,14 @@ def public_aggregates(data, catalog=None, as_of=None):
     return result
 
 
-def build_site(home, output, allow_live=False, catalog_home=None):
+def build_site(home, output, allow_live=False, catalog_home=None, include_destinations=False):
     # load_public_projection checks the immutable audited artifact. No RPC,
     # credentials, source refresh or model rebuild occurs during public export.
     if catalog_home is None:
-        data = public_aggregates(load_public_projection(home, allow_live=allow_live))
+        data = public_aggregates(load_public_projection(home, allow_live=allow_live), include_destinations=include_destinations)
     else:
         from analytics.catalog import load_catalog
-        data = public_aggregates(load_public_projection(home, allow_live), catalog=load_catalog(catalog_home))
+        data = public_aggregates(load_public_projection(home, allow_live), catalog=load_catalog(catalog_home), include_destinations=include_destinations)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     try:
@@ -239,9 +254,10 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--allow-live-public-aggregates', action='store_true')
     parser.add_argument('--catalog-home', type=Path, help='Approved versioned public catalog; enables public service aggregates')
+    parser.add_argument('--include-public-destinations', action='store_true', help='Explicitly publish chain recipient addresses and aggregate metrics')
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to((ROOT / '.local').resolve()):
         parser.error('Generated public releases must stay under ignored .local/')
-    result = build_site(args.home, args.output, args.allow_live_public_aggregates, args.catalog_home)
+    result = build_site(args.home, args.output, args.allow_live_public_aggregates, args.catalog_home, args.include_public_destinations)
     print(json.dumps(dict(release=result['release'], synthetic=result['synthetic'],
                          tokens=len(result['tokens']), windows=len(result['windows']))))

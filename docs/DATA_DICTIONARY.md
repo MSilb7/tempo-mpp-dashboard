@@ -66,10 +66,12 @@ Exact JSON fields remain in their validators/producers; copying them into this t
 | Catalog snapshot/pointers | [catalog](../analytics/catalog.py) | Current declared realm identities, review/freshness; unknown/shared gateway remain explicit. |
 | Full audited publication | [workflow](../analytics/workflow.py), [audits](../analytics/audits.py), [attribution audit](../analytics/attribution_audit.py) | May contain private evidence; never upload it as the public dashboard JSON. |
 | Minimized local dashboard projection | [dashboard](../analytics/dashboard.py) | Evidence-aware local preview, with explicit live/private opt-in. |
-| Public aggregate v1/v2 | [exporter](../analytics/public_site.py), [deployment guard](../deploy/cloudflare-static.mjs) | Only approved aggregate fields; catalog/coverage optional contracts are validated. |
+| Public aggregate v1–v4 | [exporter](../analytics/public_site.py), [deployment guard](../deploy/cloudflare-static.mjs) | Only approved aggregate fields; v4 explicitly adds public chain/recipient address groups per service/window/day, excluding payer identities and private labels. Catalog/coverage contracts are validated. |
 | Verified recovery object storage | [transport](../analytics/object_backups.py), [runbook](OBJECT_STORAGE.md) | Content-addressed warehouse bundle objects; full readback and pinned-manifest restore, no public serving or whole-pipeline claim. |
 | Local recovery bundle | [recovery](../analytics/recovery.py), [runbook](RECOVERY.md) | Trusted hash/version-verified warehouse restore; excludes external campaign ledger/catalog and remote state backup. |
 
 Adding a JSON field requires validator/fixture acceptance and review of its public/evidence meaning, even when no SQL column changes. The schema freshness check alone cannot establish that acceptance.
 
 Public serving v3 adds precomputed cross-token USD-equivalent cells and minute/hour buckets. The [public release contract](PUBLIC_DEPLOYMENT.md#public-usage-contract-v3--2026-12-10) owns field meaning, valuation assumptions and unavailable states. These are JSON artifacts; no raw SQL table or SQLMesh grain changes.
+
+Opt-in public serving v4 adds recipient-level aggregates for concentration and mapping priority. [Recipient contract](PUBLIC_DEPLOYMENT.md#public-recipient-contract-v4--2026-12-10) owns identity exposure, partition checks and nonadditive counts; it does not introduce a SQL grain or prove service ownership.

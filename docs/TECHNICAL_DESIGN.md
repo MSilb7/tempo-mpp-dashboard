@@ -1,5 +1,11 @@
 # Technical design
 
+## Public recipient drilldowns — 2026-12-10
+
+The opt-in v4 [public contract](PUBLIC_DEPLOYMENT.md#public-recipient-contract-v4--2026-12-10) extends service window/day groups with chain-qualified recipient aggregates. The Python exporter computes canonical amount/movement partitions and distinct identity sets; the independent deployment guard checks nested keys, addresses, conservation, daily identity reconciliation and cross-token unions. No SQL table/model changes are needed. Default exports remain v3; new recipient exposure requires the explicit CLI switch and reviewed artifact.
+
+The public UI expands a service row into its scoped chart, exact statistics and paginated recipient ranking/concentration. Expansion preserves global filters; filtering is a separate action. Custom ranges use only additive destination metrics, keeping transaction/payer distincts unavailable. Shared integer-safe `summaryUsd` displays two decimals/compact amounts while accessible details retain exact values. Unknown/gateway classification and funding evidence boundaries are unchanged.
+
 ## Recurring recovery assurance — 2026-12-10
 
 The existing local scheduler invokes the [portable daily contract](CONTINUOUS_QUALITY.md), now with an explicit recovery/ownership fault-composition priority while C-REC1 remains open. It reuses existing synthetic suites and records expected versus observed dispatch/write and publication behavior. This changes audit orchestration, not the authority implementation, SQL schema, pipeline topology or cloud deployment. Saved automation configuration and observed execution remain separate evidence.

@@ -195,7 +195,9 @@ test('public service attribution preserves coverage, shared gateways, unknowns a
   await expect(page.locator('#catalog-version')).toContainText('aaaaaaaaaaaa · public-catalog-memo-v1');
   await expect(page.getByRole('link',{name:'Public MPP catalog',exact:true})).toHaveAttribute('href','https://mpp.dev/api/services');
   await expect(page.locator('#service-rows tr td:nth-child(2)')).toHaveText(['Resolved service','Shared gateway','Unknown']);
-  await page.getByRole('button',{name:'Filter service: Synthetic Search',exact:true}).click();
+  await page.getByRole('button',{name:'Explore service: Synthetic Search',exact:true}).click();
+  await expect(page.locator('.destination-unavailable')).toContainText('older snapshot');
+  await page.getByRole('button',{name:'Filter dashboard to this service',exact:true}).click();
   await expect(page.locator('#service')).toHaveValue('service-1');
   await expect(page.locator('#amount')).toHaveText('7 SYN');
   await expect(page.locator('#payment-count')).toHaveText('2');
@@ -417,14 +419,14 @@ test('all tokens default uses exact USD-equivalent union counts and preserves na
   await openPublic(page,previewURL,usageData());
   await expect(page.locator('#token')).toHaveValue('all');
   await expect(page.locator('#token option:checked')).toHaveText('All tokens');
-  await expect(page.locator('#amount')).toHaveText('4.5 USD');
+  await expect(page.locator('#amount')).toHaveText('$4.50');
   await expect(page.locator('#payment-count')).toHaveText('4');
   await expect(page.locator('#tx-count')).toHaveText('3');
   await expect(page.locator('#payer-count')).toHaveText('1');
   await expect(page.locator('#valuation-note')).toContainText('credit face value');
   await expect(page.locator('#valuation-note')).toContainText('not market price or revenue');
   await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
-  await expect(page.locator('#amount')).toHaveText('2 USD');
+  await expect(page.locator('#amount')).toHaveText('$2.00');
   await expect(page.locator('#amount-native')).toHaveText('2 SYN-CREDIT');
   await expect(page.locator('#valuation-note')).toContainText('credit face value');
   await page.getByRole('button',{name:'Funding',exact:true}).click();
@@ -445,7 +447,7 @@ test('minute and hour groupings preserve intraday spacing, exact values and sele
   await expect(bars).toHaveCount(2);
   await expect(bars.first()).toHaveAttribute('aria-label','2026-01-05T00:00:00Z: 4 USD');
   await expect(page.locator('#payer-count')).toHaveText('1');
-  await expect(page.locator('#amount')).toHaveText('4.5 USD');
+  await expect(page.locator('#amount')).toHaveText('$4.50');
   await page.getByLabel('Through',{exact:true}).fill('2026-02-04'); // 31 inclusive days.
   await expect(page.locator('#cadence option[value=minute]')).toBeHidden();
   await expect(page.locator('#cadence')).toHaveValue('hour');
@@ -460,7 +462,7 @@ test('missing intraday timestamps and unknown valuations remain explicit',async(
   const source=usageData({unknown:true});
   for(const cell of source.windows[0].cells) cell.series.minute=cell.series.hour=null;
   await openPublic(page,previewURL,source);
-  await expect(page.locator('#amount')).toHaveText('2.5 USD (partial)');
+  await expect(page.locator('#amount')).toHaveText('$2.50 (partial)');
   await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('100.0% of valued USD subtotal');
   await expect(page.locator('#valuation-note')).toContainText('1 unvalued movements excluded');
   await expect(page.locator('#cadence option[value=minute]')).toBeDisabled();
@@ -545,7 +547,7 @@ test('public currency axes and calendar labels stay concise with exact details i
   await openPublic(page,previewURL,source);
   await expect(page.locator('#activity-chart text[text-anchor=end]')).toHaveText(['$0','$1','$2','$3','$4','$5']);
   await expect(page.locator('#activity-chart [data-axis=date]')).toHaveText(['Jan 5']);
-  await expect(page.locator('#amount')).toHaveText('4.5 USD');
+  await expect(page.locator('#amount')).toHaveText('$4.50');
   await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('month');
   await expect(page.locator('#activity-chart [data-axis=date]')).toHaveText(['Jan 2026']);
   await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Jan 2026']);
@@ -626,4 +628,69 @@ for(const width of [1280,390]) test(`public exact tables and counters stay reada
   await expect(page.locator('#amount')).toHaveText('12,000 SYN');
   await expect(page.locator('#payment-count')).toHaveText('1,000');
   await expect(page.locator('#aggregate-rows tr')).toHaveCount(1);
+});
+
+function destinationsData() {
+  const d=JSON.parse(readFileSync(new URL('../data/public-destinations.json',import.meta.url),'utf8'));
+  d.generatedAt=d.serviceAttribution.catalog.observedAt=new Date().toISOString();return d;
+}
+test('synthetic recipient browser fixture passes the independent public upload guard',async()=>{
+  const data=destinationsData();expect(data.synthetic).toBe(true);
+  const files=Object.fromEntries(['/index.html','/app.js','/style.css','/404.html','/robots.txt','/public-data.json'].map(path=>[path,{base64:Buffer.from(path==='/public-data.json'?JSON.stringify(data):'synthetic').toString('base64')}]));
+  let reached=false;
+  await expect(deployStatic(async()=>{reached=true;throw Error('stop-before-network')},()=>{throw Error('unexpected-fetch')},'synthetic','synthetic',{files})).rejects.toThrow('stop-before-network');expect(reached).toBe(true);
+});
+for(const mobile of [false,true])test(`service drilldown reconciles concentration, ranking, exact USD and filters (${mobile?'mobile':'desktop'})`,async({page,previewURL},testInfo)=>{
+  if(mobile)await page.setViewportSize({width:390,height:844});
+  await openPublic(page,previewURL,destinationsData());
+  await expect(page.locator('#cadence-note')).toContainText('UTC buckets. Minute: under 31 days');
+  await expect(page.locator('#amount')).toHaveText('$62.12 (partial)');
+  await page.locator('#amount-exact summary').click();await expect(page.locator('#amount-exact')).toContainText('62.123457 USD (partial)');
+  const expand=page.getByRole('button',{name:'Explore service: Unknown service',exact:true});await expand.focus();await page.keyboard.press('Enter');
+  await expect(expand).toHaveAttribute('aria-expanded','true');await expect(page.locator('#service')).toHaveValue('all');
+  const detail=page.getByRole('region',{name:'Unknown service details',exact:true});
+  await expect(detail).toContainText('54.123457 USD (partial)');await expect(detail).toContainText('10 movements · 7 transactions · 2 payer addresses');
+  await expect(detail.locator('.destination-concentration')).toContainText('55.7% of valued USD subtotal');
+  await expect(detail.locator('.destination-concentration')).toContainText('98.2% of valued USD subtotal');
+  const rows=detail.locator('.destination-table tbody tr');await expect(rows).toHaveCount(5);
+  await expect(rows.first()).toHaveAttribute('data-address','0x0000000000000000000000000000000000000001');
+  await expect(rows.first()).toContainText('30.123457 USD');
+  await expect(detail.locator('.service-chart [data-period]')).toHaveCount(3);
+  await expect(detail.locator('.service-chart [data-period]').first()).toHaveAttribute('aria-label','2026-01-01: 21.123456 USD (partial)');
+  await detail.getByRole('button',{name:'Next destinations',exact:true}).click();await expect(rows).toHaveCount(1);await expect(rows.first()).toHaveAttribute('data-address','0x0000000000000000000000000000000000000006');
+  await detail.getByRole('combobox',{name:'Rank destinations by',exact:true}).selectOption('transactions');await expect(rows).toHaveCount(5);
+  await expect(rows.nth(1)).toContainText('11 USD (partial)');await expect(rows.nth(1).locator('td').nth(5)).toHaveText('2');
+  await detail.getByRole('combobox',{name:'Service chart metric',exact:true}).selectOption('transactions');
+  await expect(detail.locator('.service-chart [data-period]').first()).toHaveAttribute('aria-label','2026-01-01: 2 transactions');
+  // Full addresses and exact values stay keyboard reachable on narrow tables.
+  const scroll=detail.getByRole('region',{name:'Unknown service recipient table',exact:true});await scroll.focus();await page.keyboard.press('ArrowRight');
+  if(mobile) {
+    expect(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+    await expect.poll(()=>scroll.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+  }
+  await scroll.evaluate(el=>{el.scrollLeft=0;el.blur();});
+  await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:0,behavior:'instant'});});
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+  await page.screenshot({path:testInfo.outputPath('service-destinations.png'),fullPage:true});
+  await detail.getByRole('button',{name:'Filter dashboard to this service',exact:true}).click();
+  await expect(detail.getByRole('button',{name:'Filter dashboard to this service',exact:true})).toBeFocused();
+  await expect(page.locator('#amount')).toHaveText('$54.12 (partial)');await expect(page.locator('#tx-count')).toHaveText('7');
+  // A non-precomputed range keeps additive ranking but does not sum daily distincts.
+  if(await page.locator('#filter-panel').getAttribute('open')===null)await page.locator('#filter-panel summary').click();
+  await page.locator('#from').fill('2026-01-02');await page.locator('#from').dispatchEvent('change');
+  await expect(page.locator('#amount')).toHaveText('$33.00');await expect(page.locator('#tx-count')).toHaveText('Unavailable');
+  await expect(detail.locator('.detail-totals')).toContainText('33.000001 USD');
+  await expect(detail.getByRole('combobox',{name:'Rank destinations by'}).locator('option[value=transactions]')).toBeDisabled();
+  await expect(detail.locator('.destination-table tbody tr').first().locator('td').nth(5)).toHaveText('Unavailable');
+  await page.locator('#from').fill('');await page.locator('#from').dispatchEvent('change');await expect(detail).toHaveCount(0);
+});
+
+
+test('USD coverage disclosures do not turn invalid or unobserved ranges into exact zero claims',async({page,previewURL})=>{
+  await openPublic(page,previewURL,destinationsData());
+  await page.locator('#from').fill('');await page.locator('#from').dispatchEvent('change');
+  await expect(page.locator('#service-coverage .exact-value')).toHaveCount(0);
+  await page.locator('#to').fill('2026-01-05');await page.locator('#to').dispatchEvent('change');
+  await page.locator('#from').fill('2026-01-04');await page.locator('#from').dispatchEvent('change');
+  await expect(page.locator('#service-coverage .exact-value')).toHaveCount(0);
 });
