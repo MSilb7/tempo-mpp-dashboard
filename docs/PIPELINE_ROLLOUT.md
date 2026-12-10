@@ -6,16 +6,16 @@ User direction, 2026-12-09: review the sample dashboard and build the full data-
 
 | Track | Current work | Acceptance |
 | --- | --- | --- |
-| Dashboard review | Inspect the existing audited three-day aggregate candidate, shared filters, service rankings, unknowns and per-day coverage. | Desktop/mobile walkthrough; amounts/counts reconcile to the candidate; incomplete days never imply complete usage or growth. |
+| Dashboard review | Three-day aggregate release deployed and verified December 10; review shared filters, service rankings, unknowns and per-day coverage. | Desktop/mobile walkthrough; amounts/counts reconcile to the candidate; incomplete days never imply complete usage or growth. |
 | Pipeline foundation | Test local recovery, then connect durable object storage, the selected analytical backend and a serialized runner. | Restore/replay gives the same metrics, failures retain last-good serving output, and overlapping triggers cannot double-count or lose progress. |
 
 The tracks meet at the versioned, audited public JSON contract. The dashboard can be reviewed against that contract before a cloud warehouse exists. Changing the warehouse must not change a metric's meaning. Cloud deployment and cloud data migration have separate acceptance checks.
 
 ## Sample dashboard walkthrough
 
-Use the reviewed localhost preview of the existing public-safe aggregate bundle. First inspect the observed date range and selected-sample notice. Then switch between token volume and movement count, select one named service and the unknown group, and compare the filtered totals with the period table. Expand acquisition coverage to distinguish discovered, verified and pending receipts. Equal verified counts per day reflect the batch cap, not equal underlying usage. Growth and funding tabs stay unavailable where this public projection lacks supported inputs.
+Use the [deployed dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/) or the reviewed localhost preview of the same public aggregate bundle. First inspect the observed date range and selected-sample notice. Then switch between token volume and movement count, select one named service and the unknown group, and compare the filtered totals with the period table. Expand acquisition coverage to distinguish discovered, verified and pending receipts. Equal verified counts per day reflect the batch cap, not equal underlying usage. Growth and funding tabs stay unavailable where this public projection lacks supported inputs.
 
-This review checks analytical usefulness and truthful presentation. It does not require a new account, a warehouse migration, new chain calls or a public deployment. The preview process is local and stops when its host process exits; it is not an unattended hosted service.
+This review checks analytical usefulness and truthful presentation. It does not require a new account, warehouse migration or new chain calls. The Cloudflare site serves the frozen reviewed release; ingestion and model execution remain local. A localhost preview stops when its host process exits.
 
 ## What each component does
 

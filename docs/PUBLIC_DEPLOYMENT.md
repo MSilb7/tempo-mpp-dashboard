@@ -1,6 +1,8 @@
 # Public aggregate dashboard
 
-Deployed site: [Tempo MPP Dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/). The approved layout release `410d986` ([PR #18](https://github.com/MSilb7/tempo-mpp-dashboard/pull/18)) passed all three CI gates on its reviewed head, then deployed on 2026-12-09 as `48a9c6d5514b4650bf345754a29b011c`. Six hosted assets match the reviewed release byte-for-byte; the prior approved JSON and generated/acquired timestamps are unchanged. Live Chromium desktop/mobile acceptance verified the usage-first layout, native calendar popup, presets/custom boundaries, tab selection persistence, unavailable states and exact totals. No runtime bindings or version-preview URLs were enabled.
+Deployed site: [Tempo MPP Dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/). Public usage release `dc6b984` ([PR #30](https://github.com/MSilb7/tempo-mpp-dashboard/pull/30), merged as `cf92917`) passed browser, offline and container CI, then deployed on 2026-12-10 as `65aed1c058904c2b8de76e9ca86c6771`. All six hosted files match the reviewed release; hosted controls, totals, sticky tabs and private-path 404s pass. [Acceptance evidence](EVIDENCE.md#public-usage-hosted-acceptance--2026-12-10) records scope and the aggregate digest. The real sample is frozen November 18–20 data: 3,000 verified receipts out of 13,908 discovered, with partial acquisition and unknown service coverage visible. This is a larger saved snapshot, not an automatic refresh or cloud warehouse.
+
+Previous approved-layout release `410d986` deployed on 2026-12-09 as `48a9c6d5514b4650bf345754a29b011c`; its reviewed assets remain available locally for rollback.
 
 Previous BI overview release `77a51d7` deployed as `603ea915b5324a1286af61268fad7f0a`; its reviewed release remains available locally for rollback. Source review is in [PR #14](https://github.com/MSilb7/tempo-mpp-dashboard/pull/14).
 
