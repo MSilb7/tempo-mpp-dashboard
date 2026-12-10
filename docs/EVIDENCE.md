@@ -1,5 +1,7 @@
 # Research basis
 
+Latest scheduled quality evidence: [December 10 receipt](quality/2026-12-10-1059.md) records the inspected revision, synthetic gate exits, Thursday FIFO expectations, unchanged catalog integrity/promotion and the two retained unresolved findings. Final candidate acceptance is recorded in the associated maintenance PR.
+
 ## Verified recovery object transport — 2026-12-09
 
 Nine focused synthetic tests pass for the object-store boundary: full warehouse backup/upload/download/restore with preserved last-good publication and pending SQLMesh label restatement; repeated/overlapping uploads reuse objects; request-budget interruption resumes; corrupt existing objects are not overwritten; missing, corrupt, truncated and oversized responses expose no download destination; remote manifest path/version/count/digest errors fail before file requests or database access; symlinks/overwrites/changed local bundles and missing remote opt-in fail closed. Misleading Content-Length and ETag values do not replace actual streamed SHA-256/length checks.
