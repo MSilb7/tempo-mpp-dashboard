@@ -1,5 +1,9 @@
 # Product brief
 
+## Release completion — confirmed 2026-12-10
+
+Eligible serving changes should reach the existing Cloudflare dashboard after review, merge and required checks without another user prompt. Completion includes hosted verification and recorded evidence, not just merged code. Reuse the approved snapshot for UI-only updates; data refresh, acquisition and infrastructure activation retain separate acceptance. [Merge/deployment policy](MERGE_POLICY.md#merge-to-verified-deployment--confirmed-2026-12-10) owns this agent-operated workflow.
+
 ## Readability across every data display — 2026-12-10
 
 User-confirmed: all information displays are visualizations. Tables, KPI cards, counters, percentages, summaries, filters, tooltips and states must follow the same [presentation contract](VISUALIZATION_CONTRACT.md) as charts. Scannability, accessible exact values, clear units/dates and honest missingness apply throughout; chart-only polish does not satisfy this requirement. The current implementation displays grouped exact numbers in public/local tables and counters, readable UTC dates and timestamps, and separate funding evidence rows; precision is directly accessible as text, with keyboard scrolling on narrow tables.
