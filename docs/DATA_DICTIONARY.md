@@ -70,3 +70,5 @@ Exact JSON fields remain in their validators/producers; copying them into this t
 | Local recovery bundle | [recovery](../analytics/recovery.py), [runbook](RECOVERY.md) | Trusted hash/version-verified warehouse restore; excludes external campaign ledger/catalog and remote state backup. |
 
 Adding a JSON field requires validator/fixture acceptance and review of its public/evidence meaning, even when no SQL column changes. The schema freshness check alone cannot establish that acceptance.
+
+Public serving v3 adds precomputed cross-token USD-equivalent cells and minute/hour buckets. The [public release contract](PUBLIC_DEPLOYMENT.md#public-usage-contract-v3--2026-12-10) owns field meaning, valuation assumptions and unavailable states. These are JSON artifacts; no raw SQL table or SQLMesh grain changes.

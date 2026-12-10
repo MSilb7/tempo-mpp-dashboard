@@ -7,11 +7,14 @@ import hashlib
 from pathlib import Path
 import shutil
 
-from analytics.dashboard import atomic, load_dashboard
+from analytics.dashboard import atomic
 from analytics.tokens import approved_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ('index.html', 'app.js', '404.html', 'robots.txt', '_headers')
+INTRADAY_DAYS = {'minute': 31, 'hour': 366}
+MAX_SERIES_ROWS = 150_000
+MAX_EXPORT_BYTES = 20 * 1024 * 1024
 
 
 def bounds(day, cadence):
@@ -62,6 +65,7 @@ def load_public_projection(home, allow_live=False):
         payments.append(dict(id=t['id'], transaction=chain+t['transactionHash'],
             payer=chain+t['payer'], recipient=chain+t['recipient'], token=chain+t['token'],
             date=datetime.fromtimestamp(int(t['timestamp']), timezone.utc).date().isoformat(),
+            timestamp=datetime.fromtimestamp(int(t['timestamp']), timezone.utc).isoformat(),
             amount=atomic(t['amountAtomic']), serverFingerprint=t['attribution']['serverFingerprint']))
     coverage = dict(acquiredFrom=payload['provenance']['acquired_from'],
                     acquiredThrough=payload['provenance']['acquired_through'])
@@ -78,7 +82,17 @@ def public_aggregates(data, catalog=None, as_of=None):
     if len({p['id'] for p in rows}) != len(rows):
         raise ValueError('Duplicate canonical movement')
     for p in rows:
-        date.fromisoformat(p['date'])
+        if date.fromisoformat(p['date']).isoformat() != p['date']:
+            raise ValueError('Canonical payment date required')
+        p.pop('_timestamp', None)
+        if p.get('timestamp') is not None:
+            stamp = datetime.fromisoformat(p['timestamp'].replace('Z', '+00:00'))
+            if stamp.utcoffset() is None:
+                raise ValueError('Payment timestamp must have a timezone')
+            stamp = stamp.astimezone(timezone.utc)
+            if stamp.date().isoformat() != p['date']:
+                raise ValueError('Payment timestamp/date mismatch')
+            p['_timestamp'] = stamp
         if int(atomic(p['amount'])) <= 0 or p['payer'] == p['recipient']:
             raise ValueError('Unsupported primary population')
     acquisition = None
@@ -117,11 +131,15 @@ def public_aggregates(data, catalog=None, as_of=None):
 
     def metrics(selected):
         result = totals(selected)
+        result.update(valuedMovements=sum(p['_valued'] for p in selected),
+                      unvaluedMovements=sum(not p['_valued'] for p in selected))
         if attribution is not None:
             groups = {}
             for p in selected:
                 groups.setdefault(p['_service'], []).append(p)
-            result['serviceBreakdown'] = [dict(service=key, **totals(group)) for key, group in sorted(groups.items())]
+            result['serviceBreakdown'] = [dict(service=key, **totals(group),
+                valuedMovements=sum(p['_valued'] for p in group),
+                unvaluedMovements=sum(not p['_valued'] for p in group)) for key, group in sorted(groups.items())]
             assert sum(g['movements'] for g in result['serviceBreakdown']) == result['movements']
             assert sum(int(g['amountAtomic']) for g in result['serviceBreakdown']) == int(result['amountAtomic'])
         return result
@@ -134,7 +152,13 @@ def public_aggregates(data, catalog=None, as_of=None):
     metadata = {c + ':' + a: t for (c, a), t in approved_tokens(registry).items()}
     token_map = {t: f'token-{i + 1}' for i, t in enumerate(sorted({p['token'] for p in rows}))}
     tokens = [dict(id=token_map[t], symbol=metadata.get(t, {}).get('symbol'),
-                   decimals=metadata.get(t, {}).get('decimals')) for t in token_map]
+                   decimals=metadata.get(t, {}).get('decimals'),
+                   usdPeg=metadata.get(t, {}).get('usdPeg'), usdBasis=metadata.get(t, {}).get('usdBasis')) for t in token_map]
+    usd_decimals = max((t['decimals'] for t in tokens if t['usdPeg'] == '1'), default=6)
+    tokens.insert(0, dict(id='all', symbol='USD', decimals=usd_decimals, usdPeg=None, usdBasis=None))
+    for p in rows:
+        p['_valued'] = metadata.get(p['token'], {}).get('usdPeg') == '1'
+        p['_usdAmount'] = str(int(p['amount']) * 10 ** (usd_decimals - metadata[p['token']]['decimals'])) if p['_valued'] else '0'
     windows = [('all', dates[0], dates[-1], 'All observed dates')]
     for cadence in ('day', 'week', 'month'):
         for start, end in sorted({bounds(d, cadence) for d in dates}):
@@ -142,22 +166,39 @@ def public_aggregates(data, catalog=None, as_of=None):
     if len(windows) > 1500:
         raise ValueError('Public window budget exceeded')
     published = []
+    series_rows = 0
     for key, start, end, label in windows:
         cells = []
-        for token, public_id in token_map.items():
-            selected = [p for p in rows if p['token'] == token and start <= p['date'] <= end]
+        span = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
+        for token, public_id in [(None, 'all'), *token_map.items()]:
+            selected = [p for p in rows if (token is None or p['token'] == token) and start <= p['date'] <= end]
+            if token is None:
+                selected = [dict(p, amount=p['_usdAmount']) for p in selected]
             series = {}
-            for cadence in ('day', 'week', 'month'):
+            for cadence in ('minute', 'hour', 'day', 'week', 'month'):
+                if cadence in INTRADAY_DAYS and (span >= INTRADAY_DAYS[cadence] or
+                        any('_timestamp' not in p for p in selected)):
+                    series[cadence] = None
+                    continue
                 grouped = {}
                 for p in selected:
-                    period = bounds(p['date'], cadence)[0]
+                    if cadence in INTRADAY_DAYS:
+                        stamp = p['_timestamp'].replace(second=0, microsecond=0)
+                        if cadence == 'hour':
+                            stamp = stamp.replace(minute=0)
+                        period = stamp.isoformat().replace('+00:00', 'Z')
+                    else:
+                        period = bounds(p['date'], cadence)[0]
                     grouped.setdefault(period, []).append(p)
                 series[cadence] = [dict(period=period, **metrics(group)) for period, group in sorted(grouped.items())]
+                series_rows += len(grouped)
+                if series_rows > MAX_SERIES_ROWS:
+                    raise ValueError('Public series row budget exceeded')
             cells.append(dict(token=public_id, **metrics(selected), series=series))
         published.append(dict(id=key, start=start, end=end, label=label, cells=cells))
-    result = dict(schemaVersion=2 if attribution else 1,
-                release='public-service-aggregates-v2' if attribution else 'public-chain-aggregates-v1', synthetic=data['synthetic'],
+    result = dict(schemaVersion=3, release='public-usage-aggregates-v3', synthetic=data['synthetic'],
                 generatedAt=datetime.now(timezone.utc).isoformat(),
+                valuation=dict(method='reviewed-token-peg-v1', currency='USD', marketPrice=False),
                 coverage=dict(start=dates[0], end=dates[-1], completeForDays=False,
                               acquiredFrom=data['coverage']['acquiredFrom'],
                               acquiredThrough=data['coverage']['acquiredThrough']),
@@ -166,14 +207,16 @@ def public_aggregates(data, catalog=None, as_of=None):
         result['coverage']['acquisition'] = acquisition
     if attribution is not None:
         result['serviceAttribution'] = attribution
+    if len(json.dumps(result).encode()) > MAX_EXPORT_BYTES:
+        raise ValueError('Public export byte budget exceeded')
     return result
 
 
 def build_site(home, output, allow_live=False, catalog_home=None):
-    # load_dashboard checks latest against its immutable audited artifact. No RPC,
+    # load_public_projection checks the immutable audited artifact. No RPC,
     # credentials, source refresh or model rebuild occurs during public export.
     if catalog_home is None:
-        data = public_aggregates(load_dashboard(home, private=allow_live))
+        data = public_aggregates(load_public_projection(home, allow_live=allow_live))
     else:
         from analytics.catalog import load_catalog
         data = public_aggregates(load_public_projection(home, allow_live), catalog=load_catalog(catalog_home))
@@ -195,7 +238,7 @@ if __name__ == '__main__':
     parser.add_argument('--home', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--allow-live-public-aggregates', action='store_true')
-    parser.add_argument('--catalog-home', type=Path, help='Approved versioned public catalog; enables v2 service aggregates')
+    parser.add_argument('--catalog-home', type=Path, help='Approved versioned public catalog; enables public service aggregates')
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to((ROOT / '.local').resolve()):
         parser.error('Generated public releases must stay under ignored .local/')

@@ -28,6 +28,13 @@ def validate_registry(registry):
         if type(t['decimals']) is not int or not 0 <= t['decimals'] <= 255 or not t['symbol'] or not t['sources']:
             raise ValueError('Token metadata and provenance required')
         date.fromisoformat(t['reviewedAt'])
+        valuation_keys = {'usdPeg', 'usdBasis', 'usdReviewedAt', 'usdSources'}
+        if valuation_keys & set(t):
+            if not valuation_keys <= set(t) or t['usdPeg'] != '1' or t['usdBasis'] not in ('stablecoin-peg', 'credit-face-value') or not isinstance(t['usdSources'], list) or not t['usdSources'] or not all(isinstance(u,str) and u.startswith('https://') for u in t['usdSources']):
+                raise ValueError('Invalid reviewed USD assumption')
+            if t['status'] != 'approved' or (t['usdBasis'] == 'stablecoin-peg' and t['assetType'] != 'stablecoin') or (t['usdBasis'] == 'credit-face-value' and t['assetType'] != 'credit'):
+                raise ValueError('USD assumption does not match reviewed asset')
+            date.fromisoformat(t['usdReviewedAt'])
         if not t['scopes'] or not set(t['scopes']) <= {'wallet-funding', 'mercator-payment', 'mercator-auto-swap'}:
             raise ValueError('Invalid token scope')
     return registry

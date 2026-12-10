@@ -33,10 +33,10 @@ class PublicCatalogSiteTests(unittest.TestCase):
     def test_partition_and_nonadditive_distincts_without_private_annotations(self):
         data, c = self.data(), catalog()
         out = public_aggregates(data, c)
-        self.assertEqual(out['schemaVersion'], 2)
+        self.assertEqual(out['schemaVersion'], 3)
         self.assertEqual(out['serviceAttribution']['evidence'], 'model-inferred')
         services = {s['id']: s for s in out['serviceAttribution']['services']}
-        cell = out['windows'][0]['cells'][0]
+        cell = out['windows'][0]['cells'][1]
         groups = {services[g['service']]['status']: g for g in cell['serviceBreakdown']}
         self.assertEqual((groups['resolved']['amountAtomic'], groups['resolved']['movements']), ('10500000', 2))
         self.assertEqual((groups['shared_gateway']['amountAtomic'], groups['shared_gateway']['movements']), ('2500000', 1))
@@ -61,7 +61,7 @@ class PublicCatalogSiteTests(unittest.TestCase):
         second = copy.deepcopy(data['payments'][0]); second.update(id='second-token', token='second-token', amount='9007199254740993')
         second.pop('serverFingerprint'); data['payments'].append(second)
         out = public_aggregates(data, catalog())
-        cell = out['windows'][0]['cells'][1]
+        cell = out['windows'][0]['cells'][2]
         self.assertEqual(cell['amountAtomic'], '9007199254740993')
         statuses = {s['id']: s['status'] for s in out['serviceAttribution']['services']}
         self.assertEqual(statuses[cell['serviceBreakdown'][0]['service']], 'unknown')
@@ -138,7 +138,7 @@ for(const mutate of [
             load_snapshot(home,save(root,snapshot(ids=[2,3],universe=universe)))
             projection=load_public_projection(home)
             out=public_aggregates(projection,c)
-            cell=out['windows'][0]['cells'][0]
+            cell=out['windows'][0]['cells'][1]
             self.assertEqual((cell['amountAtomic'],cell['movements']),('600',3))
             self.assertEqual(len(cell['series']['week']),3)
             self.assertEqual(sum(g['movements'] for g in cell['serviceBreakdown']),3)
@@ -149,7 +149,7 @@ for(const mutate of [
             self.assertNotIn('unknown',{s['status'] for s in revised['serviceAttribution']['services']})
             self.assertIn('New Service',{s['label'] for s in revised['serviceAttribution']['services']})
             for metric in ['amountAtomic','movements','transactions','payerAddresses','recipientAddresses']:
-                self.assertEqual(cell[metric],revised['windows'][0]['cells'][0][metric])
+                self.assertEqual(cell[metric],revised['windows'][0]['cells'][1][metric])
 
     def test_acquisition_projection_is_allowlisted_and_cannot_overstate_receipts(self):
         from analytics.acquisition import SELECTION, COUNTS
@@ -168,7 +168,7 @@ for(const mutate of [
         data['coverage']['acquisition']=summary
         out=public_aggregates(data,catalog())
         self.assertEqual(out['coverage']['acquisition'],summary)
-        self.assertNotIn('2026-01-07',{r['period'] for r in out['windows'][0]['cells'][0]['series']['day']})
+        self.assertNotIn('2026-01-07',{r['period'] for r in out['windows'][0]['cells'][1]['series']['day']})
         with self.assertRaisesRegex(ValueError,'v2'):public_aggregates(data)
         bad=copy.deepcopy(data);bad['coverage']['acquisition']['privateJob']='SECRET'
         with self.assertRaises(ValueError):public_aggregates(bad,catalog())

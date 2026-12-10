@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test, expect} from '../fixtures.mjs';
+import {deployStatic} from '../../deploy/cloudflare-static.mjs';
 
 // Invented public-contract cells: repeated payers across weeks deliberately
 // make period sums different from the precomputed all-window distinct count.
@@ -27,6 +28,13 @@ async function openPublic(page,previewURL,source=data) {
   }
   await page.route(previewURL+'/public-data.json',route=>route.fulfill({json:source}));
   await page.goto(previewURL);
+  // Legacy compatibility checks below exercise explicit native-token views.
+  if(source.schemaVersion<3) {
+    const collapsed=await page.locator('#filter-panel').getAttribute('open')===null;
+    if(collapsed) await page.locator('#filter-panel summary').click();
+    await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-1');
+    if(collapsed) await page.locator('#filter-panel summary').click();
+  }
 }
 
 test('public BI synchronizes chart, precomputed counts, sorting and window filters',async({page,previewURL},testInfo)=>{
@@ -351,3 +359,183 @@ for (const viewport of [{width:1280,height:900},{width:390,height:844}]) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
   });
 }
+
+// Synthetic v3 values deliberately reuse a transaction/payer across tokens.
+// The precomputed union is smaller than summed token counts.
+function usageData({days=3,unknown=false}={}) {
+  const source=attributedData();
+  source.schemaVersion=3;source.release='public-usage-aggregates-v3';
+  source.generatedAt=source.serviceAttribution.catalog.observedAt=new Date().toISOString();
+  source.valuation={method:'reviewed-token-peg-v1',currency:'USD',marketPrice:false};
+  source.tokens=[{id:'all',symbol:'USD',decimals:6,usdPeg:null,usdBasis:null},
+    {id:'token-1',symbol:'SYN-USD',decimals:6,usdPeg:'1',usdBasis:'stablecoin-peg'},
+    {id:'token-2',symbol:'SYN-CREDIT',decimals:2,usdPeg:unknown?null:'1',usdBasis:unknown?null:'credit-face-value'}];
+  const events=[
+    {token:'token-1',amount:1000000n,time:'2026-01-05T00:01:00Z',tx:'A'},
+    {token:'token-1',amount:1000000n,time:'2026-01-05T00:02:00Z',tx:'B'},
+    {token:'token-2',amount:200n,time:'2026-01-05T00:02:00Z',tx:'B'},
+    {token:'token-1',amount:500000n,time:'2026-01-05T01:01:00Z',tx:'C'}];
+  const metrics=(rows,token)=>{
+    const valued=rows.filter(r=>source.tokens.find(t=>t.id===r.token).usdPeg==='1');
+    const amount=token==='all'?valued.reduce((n,r)=>n+r.amount*(r.token==='token-2'?10000n:1n),0n):rows.reduce((n,r)=>n+r.amount,0n);
+    const counts={amountAtomic:String(amount),movements:rows.length,transactions:new Set(rows.map(r=>r.tx)).size,
+      payerAddresses:rows.length?1:0,recipientAddresses:rows.length?1:0,valuedMovements:valued.length,unvaluedMovements:rows.length-valued.length};
+    return {...counts,serviceBreakdown:rows.length?[{service:'service-1',...counts}]:[]};
+  };
+  const end=new Date(Date.UTC(2026,0,5+days-1)).toISOString().slice(0,10);
+  const cells=source.tokens.map(({id:token})=>{
+    const selected=events.filter(e=>token==='all' || e.token===token);
+    const series={};
+    for(const cadence of ['minute','hour','day','week','month']) {
+      if(cadence==='minute' && days>=31 || cadence==='hour' && days>=366) {series[cadence]=null;continue;}
+      const groups=new Map();
+      for(const e of selected) {
+        const period=cadence==='minute'?e.time:cadence==='hour'?e.time.slice(0,13)+':00:00Z':cadence==='month'?'2026-01-01':'2026-01-05';
+        if(!groups.has(period)) groups.set(period,[]);groups.get(period).push(e);
+      }
+      series[cadence]=[...groups].map(([period,rows])=>({period,...metrics(rows,token)}));
+    }
+    return {token,...metrics(selected,token),series};
+  });
+  source.coverage.start='2026-01-05';source.coverage.end=end;
+  source.windows=[{id:'all',start:'2026-01-05',end,label:'All observed dates',cells}];
+  return source;
+}
+
+test('synthetic v3 browser oracle satisfies the independent deployment guard without networking',async()=>{
+  for(const source of [usageData(),usageData({unknown:true}),usageData({days:31}),usageData({days:366})]) {
+    const files=Object.fromEntries(['/index.html','/app.js','/style.css','/404.html','/robots.txt','/public-data.json'].map((path,i)=>[path,
+      {hash:String(i).repeat(32),size:1,type:'text/plain',base64:Buffer.from(path==='/public-data.json'?JSON.stringify(source):'synthetic').toString('base64')}]));
+    let reached=false;
+    const stop=async()=>{reached=true;throw new Error('synthetic-stop-before-network');};
+    await expect(deployStatic(stop,stop,'synthetic-account','synthetic-site',{files,headers:''})).rejects.toThrow('synthetic-stop-before-network');
+    expect(reached).toBe(true);
+  }
+});
+
+test('all tokens default uses exact USD-equivalent union counts and preserves native denominations',async({page,previewURL})=>{
+  await openPublic(page,previewURL,usageData());
+  await expect(page.locator('#token')).toHaveValue('all');
+  await expect(page.locator('#token option:checked')).toHaveText('All tokens');
+  await expect(page.locator('#amount')).toHaveText('4.5 USD');
+  await expect(page.locator('#payment-count')).toHaveText('4');
+  await expect(page.locator('#tx-count')).toHaveText('3');
+  await expect(page.locator('#payer-count')).toHaveText('1');
+  await expect(page.locator('#valuation-note')).toContainText('credit face value');
+  await expect(page.locator('#valuation-note')).toContainText('not market price or revenue');
+  await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
+  await expect(page.locator('#amount')).toHaveText('2 USD');
+  await expect(page.locator('#amount-native')).toHaveText('2 SYN-CREDIT');
+  await expect(page.locator('#valuation-note')).toContainText('credit face value');
+  await page.getByRole('button',{name:'Funding',exact:true}).click();
+  await expect(page.locator('#funding-panel')).toContainText('Unknown origin is not free or confirmed paid');
+  await expect(page.locator('#funding-panel')).toContainText('user-reported paid, operator-reported paid, inferred paid');
+});
+
+test('minute and hour groupings preserve intraday spacing, exact values and selection counts',async({page,previewURL})=>{
+  await openPublic(page,previewURL,usageData());
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('minute');
+  const bars=page.locator('#activity-chart [data-period]');
+  await expect(bars).toHaveCount(3);
+  await expect(bars.nth(1)).toHaveAttribute('aria-label','2026-01-05T00:02:00Z: 3 USD');
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['2026-01-05T00:01:00Z','2026-01-05T00:02:00Z','2026-01-05T01:01:00Z']);
+  const xs=await bars.evaluateAll(nodes=>nodes.map(n=>Number(n.getAttribute('x'))));
+  expect((xs[2]-xs[1])/(xs[1]-xs[0])).toBeCloseTo(59);
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('hour');
+  await expect(bars).toHaveCount(2);
+  await expect(bars.first()).toHaveAttribute('aria-label','2026-01-05T00:00:00Z: 4 USD');
+  await expect(page.locator('#payer-count')).toHaveText('1');
+  await expect(page.locator('#amount')).toHaveText('4.5 USD');
+  await page.getByLabel('Through',{exact:true}).fill('2026-02-04'); // 31 inclusive days.
+  await expect(page.locator('#cadence option[value=minute]')).toBeHidden();
+  await expect(page.locator('#cadence')).toHaveValue('hour');
+  await page.getByLabel('Through',{exact:true}).fill('2027-01-05'); // 366 inclusive days.
+  await expect(page.locator('#cadence option[value=hour]')).toBeHidden();
+  await expect(page.locator('#cadence')).toHaveValue('day');
+  await page.getByRole('button',{name:'All observed dates',exact:true}).click();
+  await expect(page.locator('#cadence option[value=minute]')).not.toBeDisabled();
+});
+
+test('missing intraday timestamps and unknown valuations remain explicit',async({page,previewURL})=>{
+  const source=usageData({unknown:true});
+  for(const cell of source.windows[0].cells) cell.series.minute=cell.series.hour=null;
+  await openPublic(page,previewURL,source);
+  await expect(page.locator('#amount')).toHaveText('2.5 USD (partial)');
+  await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('100.0% of valued USD subtotal');
+  await expect(page.locator('#valuation-note')).toContainText('1 unvalued movements excluded');
+  await expect(page.locator('#cadence option[value=minute]')).toBeDisabled();
+  await expect(page.locator('#cadence option[value=hour]')).toBeDisabled();
+  await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
+  await expect(page.locator('#amount')).toHaveText('2 SYN-CREDIT');
+  await expect(page.locator('#valuation-note')).toHaveText('Native token amount; USD valuation unavailable.');
+});
+
+for(const width of [1280,390]) test(`sticky analysis tabs remain usable after scrolling at ${width}px`,async({page,previewURL})=>{
+  await page.setViewportSize({width,height:844});await openPublic(page,previewURL,usageData());
+  await page.locator('#methodology').scrollIntoViewIfNeeded();
+  expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(0);
+  const header=await page.locator('.sidebar').boundingBox();
+  expect(header.y).toBeCloseTo(0);
+  await page.getByRole('button',{name:'Funding',exact:true}).click();
+  await expect(page.locator('#funding-panel')).toBeVisible();
+  const title=await page.locator('#view-title').boundingBox();
+  const nav=await page.locator('.sidebar').boundingBox();
+  expect(title.y).toBeGreaterThanOrEqual(nav.y+nav.height);
+  await expect(page.locator('#token')).toHaveValue('all');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('dense minute charts retain all points with bounded labels and a paginated exact table',async({page,previewURL})=>{
+  const source=usageData();
+  const base=source.windows[0].cells[0].series.minute[0];
+  source.windows[0].cells[0].series.minute=Array.from({length:1001},(_,i)=>({...base,period:new Date(Date.UTC(2026,0,5,0,i<500?i:i+1)).toISOString().replace('.000Z','Z')}));
+  await openPublic(page,previewURL,source);
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('minute');
+  await expect(page.locator('#activity-chart path[aria-label]')).toHaveAttribute('aria-label','1001 observed buckets; exact values in the paginated table');
+  const line=await page.locator('#activity-chart path[aria-label]').getAttribute('d');
+  expect(line.match(/[ML]/g)).toHaveLength(1001);
+  expect(line.match(/M/g)).toHaveLength(2); // Break at the missing minute.
+  const marks=page.locator('#activity-chart path[data-observed-points]');
+  await expect(marks).toHaveAttribute('data-observed-points','1001');
+  expect((await marks.getAttribute('d')).match(/v0.01/g)).toHaveLength(1001); // Isolated points stay visible.
+  expect(await page.locator('#activity-chart text').count()).toBeLessThan(20);
+  await expect(page.locator('#aggregate-rows tr')).toHaveCount(100);
+  await expect(page.locator('#period-page')).toHaveText('1001 observed buckets · Page 1 of 11');
+  await page.getByRole('button',{name:'Next periods',exact:true}).click();
+  await expect(page.locator('#period-page')).toHaveText('1001 observed buckets · Page 2 of 11');
+  await expect(page.locator('#aggregate-rows tr:first-child td:first-child')).toHaveText('2026-01-05T01:40:00Z');
+});
+
+test('legacy All avoids adding native token amounts or per-token distinct counts',async({page,previewURL})=>{
+  await openPublic(page,previewURL,data);
+  await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('all');
+  await expect(page.locator('#amount')).toHaveText('USD unavailable');
+  await expect(page.locator('#payment-count')).toHaveText('5');
+  await expect(page.locator('#payer-count')).toHaveText('Unavailable');
+  await expect(page.locator('#tx-count')).toHaveText('Unavailable');
+  await expect(page.locator('#valuation-note')).toContainText('Combined USD unavailable in this legacy export');
+});
+
+
+test('fully unvalued all-token selections stay unavailable through resize and service coverage',async({page,previewURL})=>{
+  const source=usageData({unknown:true});
+  for(const token of source.tokens) {token.usdPeg=null;token.usdBasis=null;}
+  for(const cell of source.windows[0].cells) {
+    const visit=object=>{
+      if(Array.isArray(object)) {object.forEach(visit);return;}
+      if(!object || typeof object!=='object') return;
+      if('movements' in object) {object.valuedMovements=0;object.unvaluedMovements=object.movements;if(cell.token==='all') object.amountAtomic='0';}
+      Object.values(object).forEach(visit);
+    };visit(cell);
+  }
+  await openPublic(page,previewURL,source);
+  await expect(page.locator('#amount')).toHaveText('USD unavailable');
+  await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('USD unavailable');
+  await expect(page.locator('#service-rows tr td:nth-child(3)')).toHaveText('USD unavailable');
+  await expect(page.locator('#activity-chart')).toContainText('USD volume unavailable for this selection');
+  await expect(page.locator('#activity-chart svg')).toHaveCount(0);
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#activity-chart')).toContainText('USD volume unavailable for this selection');
+  await expect(page.locator('#activity-chart svg')).toHaveCount(0);
+  await expect(page.locator('#payment-count')).toHaveText('4');
+});
