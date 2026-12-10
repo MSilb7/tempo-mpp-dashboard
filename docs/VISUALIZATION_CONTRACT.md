@@ -1,13 +1,27 @@
 # Visualization contract
 
-User-confirmed December 10, 2026. Applies to public, synthetic and private analytical views and future charts. This is presentation policy; it never changes audited facts, valuation, evidence levels or coverage. [Dashboard design](DASHBOARD_DESIGN.md) owns the accepted BI layout.
+User-confirmed December 10, 2026. Every information display is a visualization for this project. Applies to public, synthetic and private views: charts, tables, KPI cards, counters, percentages, badges, summaries, filters, legends, tooltips, detail panels, empty/error/loading states and human-readable reports. New components inherit this contract without a separate request. This is presentation policy; it never changes audited facts, valuation, evidence levels or coverage. [Dashboard design](DASHBOARD_DESIGN.md) owns the accepted BI layout.
+
+## Choose the presentation for the task
+
+| Surface | Reading task and default | Required context / exact-value access |
+| --- | --- | --- |
+| KPI cards and counters | Scan magnitude or status quickly. Use compact large amounts/counts where space warrants (`$11.2M`, `1.2M`); use grouped exact counts when they fit (`12,345`). Avoid strings of insignificant decimals. | Metric name, unit, selected period/population and material coverage; compact values have an accessible exact value in focus/tap details or an associated table. A hover-only title is insufficient. |
+| Comparison/ranking tables | Compare values down a column. Align numbers right, labels left, use tabular numerals and consistent precision/units within each numeric column. | Clear column headers, readable dates and meaningful default sorting. Sort/filter using original values, never formatted strings. If compacted, exact values remain accessible. Do not truncate numbers or identifiers into ambiguous values. |
+| Audit/detail tables | Inspect exact observations. Group integer digits and preserve meaningful atomic-derived decimal precision; trailing zeros need not imply extra accuracy. | Evidence, unit, time context and coverage remain available. Exact amount and identity values are readable/copyable; do not silently replace them with rounded summaries. |
+| Charts and legends | Compare magnitude and time patterns. Compact ticks and readable cadence-aware dates; limit label density rather than data. | Same metric/population as related cards and tables, clear units, honest gaps and accessible exact details. |
+| Percentages, deltas and progress counters | Show a rate or change with useful precision (usually 0–1 decimal places; more only when material). Counts remain integers. | Name the denominator/base and comparison period; distinguish percent change from percentage-point change. Missing/zero denominators or incomparable periods are unavailable, not a fabricated zero or infinity. |
+| Filters, badges and summaries | Explain selected scope and current state in plain language. Use the same unit/date vocabulary as the results. | Native date inputs may use the browser's locale; selected-range summaries still state UTC semantics. Status is conveyed in text, not color alone. |
+| Tooltips, details and human-readable exports | Supply the precision and qualifications omitted from the summary. | Keyboard/touch access, consistent units and readable timestamps with timezone. Machine exports retain canonical raw values and ISO times; presentation never rewrites them. |
+
+Compaction is contextual, not a requirement to abbreviate every number. A small exact count such as `11` needs no suffix. Do not force identical precision on unlike metrics; use consistent treatment for comparable values. Exact values must remain reachable without relying on a mouse. Nonzero small amounts must remain distinguishable from zero on every surface.
 
 ## Numbers and units
 
 - Use compact axis labels: `$11.2M`, `$1.1K`, `$50`; counts use `1.1K` without a currency sign. Use K/M/B/T suffixes and a meaningful level of precision, removing unnecessary trailing zeros. Never truncate a number with an ellipsis.
 - Use rounded, evenly spaced tick intervals and a zero baseline for bars. Preserve nonzero sub-cent payments with additional precision (or short scientific notation at very small/large scales); never disguise activity as `$0`. Sparse count axes use distinct integer ticks.
 - Show `$` only for a supported USD value. Native assets and atomic units retain their own unit context; a ticker that resembles a stablecoin is not valuation evidence. Peg/credit-face assumptions and partial valuation stay visible.
-- Rounded labels are for reading magnitude. Keep exact atomic-derived amounts in details, tooltips/accessibility descriptions and tables. Do not round stored values, calculations, sort keys, chart coordinates or exports. KPI compaction, if later introduced, must also expose its exact amount.
+- Rounded labels are for reading magnitude. Keep exact atomic-derived amounts in details, tooltips/accessibility descriptions and audit/detail tables. Do not round stored values, calculations, sort keys, chart coordinates or exports. Any compact card, counter or table cell must also expose its exact value through a keyboard/touch-accessible detail or associated exact table. Use digit grouping for readable full-value amounts and counts; retain all meaningful decimal precision in exact details.
 
 ## Calendar and time
 
@@ -23,6 +37,14 @@ Omit daily/weekly/intraday axis years only when all displayed buckets share a ye
 
 Use horizontal month names and a bounded set of non-overlapping labels that fit the available width. Reduce label frequency, not the underlying data. Dense series preserve all observations and missing-period gaps; exact detail remains available in the paginated table. Mobile labels must stay within the SVG bounds.
 
+## Tables, states and interaction
+
+Table captions/headings establish the population and units; a row count, subtotal and KPI must not silently refer to different selections. Totals use the underlying metric definition, including distinct-set unions where required. Rounded cells need not sum visually to an exact total; do not alter values to force a match. Keep reported, inferred and unknown funding separate in table rows/columns, counters, legends and accessible text as well as charts.
+
+Use clear text for unknown, unavailable, no observations, loading and failed states. A dash is only acceptable with nearby context explaining it. Missing observations are not numeric zero; unavailable rates are not `0%`; a pending request must not leave stale values appearing current. Suppressed or inapplicable values need their own explanation when relevant. Signs and color communicate meaning consistently; an increase is not automatically good.
+
+On narrow screens, use an explicitly scrollable table, sensible column priority, pagination or a detail view. Keep headers, units, labels and values associated; never clip the significant digits to make a layout fit. Use semantic table headers/captions, keyboard-operable sorting with its direction announced, readable contrast and tabular numerals for comparisons. Do not rely solely on color, a hover interaction or a tiny tooltip to explain material uncertainty.
+
 ## Analytical and visual rules
 
 Start from the business question and selected population. Titles identify the metric and units; a claimed takeaway needs supporting coverage. Favor bars for magnitude/ranking and lines for ordered trends. Do not smooth away gaps, fill unknown periods with zero, imply causation, or manufacture growth from uneven acquisition. Distinct counts remain nonadditive.
@@ -31,9 +53,9 @@ Keep color restrained and consistent. Highlight selected data purposefully; dist
 
 ## Implementation and acceptance
 
-`public-site/chart-format.mjs` is the shared display formatter used by both chart entry points. Public export includes this reviewed static module; no additional data endpoint or data fields are introduced. Formatting tests belong in `test/chart-format.test.mjs`; rendered acceptance belongs in `browser/tests/`. New chart work must check this contract, add relevant edge cases, and visually inspect desktop/mobile output. The daily quality loop includes formatting and visual regression checks. Passing numeric tests alone is not visual acceptance.
+`public-site/chart-format.mjs` is the shared display formatter used by both chart entry points. Public export includes this reviewed static module; no additional data endpoint or data fields are introduced. Formatting tests belong in `test/chart-format.test.mjs`; rendered acceptance belongs in `browser/tests/`. Any new or changed information display must check this contract, cover relevant edge cases, and visually inspect desktop/mobile output when rendering changes. Reuse shared display formatting rather than inventing a separate number/date convention per component. Existing table/card formatting is not yet all centralized in this module; the contract is a requirement, not a claim of universal implementation coverage. The daily quality loop includes formatting and visual regression checks. Passing numeric tests alone is not visual acceptance.
 
-Acceptance cases: tiny positive/zero amounts, millions and values beyond JavaScript's safe integer range; USD versus native units; exact details after axis rounding; minute/hour/day/week/month; UTC midnight and cross-year dates; dense and sparse series; narrow-screen label bounds; unknown valuation and reported/inferred separation. Existing browser, offline and container gates remain required.
+Acceptance cases: tiny positive/zero amounts, millions and values beyond JavaScript's safe integer range; USD versus native units; exact details after axis rounding; minute/hour/day/week/month; UTC midnight and cross-year dates; dense and sparse series; narrow-screen label bounds; unknown valuation and reported/inferred separation. For rendered changes, exercise cards, counters, comparison/detail tables, tooltips, filters and states as applicable—not just chart axes. Check that a filter selects the same population across surfaces, exact values survive compaction, numeric sorting uses raw values, percentages name their bases, and touch/keyboard users can inspect precision. Verify table header alignment, tabular numerals, readable dates and horizontal overflow on mobile. Presentation review is separate from metric correctness; document unresolved deviations instead of treating passing chart tests as full contract compliance. Existing browser, offline and container gates remain required.
 
 ## Sources and interpretation
 
@@ -42,4 +64,4 @@ These are project defaults informed by Storytelling with Data, not a claim that 
 - [Declutter! (and question default settings)](https://www.storytellingwithdata.com/blog/2019/5/13/declutter-and-question-defaults), Elizabeth Ricks: remove non-informative decoration, label units clearly, simplify precision and date text, and use color intentionally.
 - [Axis vs data labels](https://www.storytellingwithdata.com/blog/2017/8/2/axis-vs-data-labels), Cole Nussbaumer Knaflic: choose axis versus direct labels according to the audience's need for overall shape, exact values and emphasis.
 
-Sources checked December 10, 2026. The compact-dollar and cadence-aware date preferences come directly from the user; thresholds, UTC examples and regression cases above are this project's implementation contract.
+Sources checked December 10, 2026. The compact-dollar, cadence-aware date and all-information-display scope preferences come directly from the user; thresholds, UTC examples and regression cases above are this project's implementation contract.

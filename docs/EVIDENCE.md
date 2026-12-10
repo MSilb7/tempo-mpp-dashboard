@@ -1,5 +1,9 @@
 # Research basis
 
+## All-information visualization contract — 2026-12-10
+
+Direct user clarification extends visualization preferences to anything displaying information. A source review of public/local entry points, the shared formatter and stylesheet found chart-specific formatting with remaining inline table/counter dates and numbers. The contract now specifies per-surface readability, exact-value access, denominator/context, table interaction and unknown/loading/error states. Agent, product, design and daily-review sources link the same contract. C-DISPLAY1 records concrete implementation follow-ups. This documentation-only change does not establish new rendered compliance or alter data, accounting, deployment or pipeline behavior. Local links/diff review and required final-head CI are the acceptance gates; no live evidence or paid calls are used.
+
 ## Independent local campaign authority — 2026-12-10
 
 Synthetic acceptance verifies independent counter reservation before dispatch, old-campaign rollback after later consumption, exclusive writers across separate campaign directories, replaced owner retention, authority changes at final chain verification, charged failed requests, corrupt/missing/scope-mismatched authority, refused legacy migration and abandoned-lock blocking. Completed replay keeps the same six invented payment identities and manifest. The offline Node suite passes 98 tests; generated schema freshness and demo ingestion pass. A guarded three-day campaign passes receipt replay → SQLMesh → audited publication and byte-identical repeat import, with six payments and incomplete-chain coverage preserved; runtime authority identity is absent from the publication.
