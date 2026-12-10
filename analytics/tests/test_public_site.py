@@ -21,7 +21,7 @@ class PublicSiteTests(unittest.TestCase):
         other.update(id='another-payment', date='2026-01-09', amount='9007199254740993')
         data['payments'].append(other)  # Same transaction/payer in a second selected day.
         result = public_aggregates(data)
-        cell = result['windows'][0]['cells'][0]
+        cell = result['windows'][0]['cells'][1]
         self.assertEqual(cell['amountAtomic'], '9007199268740993')
         self.assertEqual((cell['movements'], cell['transactions'], cell['payerAddresses']), (5, 4, 2))
         self.assertGreater(sum(r['payerAddresses'] for r in cell['series']['day']), cell['payerAddresses'])
@@ -46,10 +46,10 @@ class PublicSiteTests(unittest.TestCase):
         self.data['payments'].append(other)
         result = public_aggregates(self.data)
         cells = result['windows'][0]['cells']
-        self.assertEqual([c['amountAtomic'] for c in cells], ['14000000', '77'])
+        self.assertEqual([c['amountAtomic'] for c in cells], ['0', '14000000', '77'])
         window = next(w for w in result['windows'] if w['id'] == 'day:2026-01-08')
-        self.assertEqual(window['cells'][1]['movements'], 0)
-        self.assertEqual(window['cells'][1]['series']['day'], [])
+        self.assertEqual(window['cells'][2]['movements'], 0)
+        self.assertEqual(window['cells'][2]['series']['day'], [])
         self.data['payments'].append(other)
         with self.assertRaisesRegex(ValueError, 'Duplicate'):
             public_aggregates(self.data)
@@ -57,16 +57,16 @@ class PublicSiteTests(unittest.TestCase):
     def test_release_allowlist_and_explicit_live_flag(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / 'release'
-            with patch('analytics.public_site.load_dashboard', return_value=self.data) as loader:
+            with patch('analytics.public_site.load_public_projection', return_value=self.data) as loader:
                 build_site('synthetic-home', target)
-                loader.assert_called_once_with('synthetic-home', private=False)
+                loader.assert_called_once_with('synthetic-home', allow_live=False)
                 self.assertEqual({p.name for p in target.iterdir()}, set(ASSETS) | {'style.css', 'public-data.json'})
                 self.assertEqual((target / 'style.css').read_bytes(), (ROOT / 'overview.css').read_bytes())
                 with self.assertRaises(FileExistsError):
                     build_site('synthetic-home', target)
-            with patch('analytics.public_site.load_dashboard', return_value=self.data) as loader:
+            with patch('analytics.public_site.load_public_projection', return_value=self.data) as loader:
                 build_site('authorized-home', Path(directory) / 'live', allow_live=True)
-                loader.assert_called_once_with('authorized-home', private=True)
+                loader.assert_called_once_with('authorized-home', allow_live=True)
 
 
     def test_export_matches_independent_deployment_contract(self):

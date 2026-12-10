@@ -47,14 +47,16 @@ flowchart TD
     DEMO[data/dashboard-demo.json audited synthetic fixture] --> PREVIEW[Loopback-only frozen preview]
     SCENARIO[Invented eight-week UI scenario] --> PREVIEW
     PROJECTION --> PREVIEW
-    PROJECTION --> EXPORT[Explicit public aggregate export]
+    PUB --> EXPORT[Explicit chain-only public aggregate export]
+    REGISTRY[Reviewed token USD assumptions] --> EXPORT
+    CATALOG[Approved public catalog] --> EXPORT
     EXPORT --> REVIEW[Privacy and exact-total release checks]
     REVIEW --> STATIC[Cloudflare static assets]
     STATIC --> PUBLIC[Ungated frozen aggregate dashboard]
     PREVIEW --> UI[Evidence-aware browser filters and charts]
 ```
 
-The public release discards payment identities, private assertions and private provenance references before upload. The implemented public catalog projection can add qualified service attribution with its own public evidence and coverage; this does not imply that projection has been deployed. It serves only precomputed per-token aggregate cells and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
+The public release discards payment identities, private assertions and private provenance references before upload. The implemented public catalog projection can add qualified service attribution with its own public evidence and coverage; this does not imply that projection has been deployed. The serving contract supports precomputed per-token and cross-token USD-equivalent cells, bounded intraday buckets and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
 
 The private browser receives a minimized projection through the local preview, with an explicit private opt-in for live data. Full publications and raw evidence are not served. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
 

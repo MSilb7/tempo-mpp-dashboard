@@ -29,3 +29,10 @@
 /* Bounded acquisition progress stays separate from analytical metrics. */
 .acquisition-panel{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:9px 12px;margin-bottom:12px;font-size:11px}.acquisition-panel>summary{cursor:pointer;font-weight:600}.acquisition-panel>summary span{font-weight:400;color:var(--muted);margin-left:8px}.acquisition-panel p{margin:9px 0}.acquisition-panel td,.acquisition-panel th{font-size:11px}.acquisition-panel tr.acquisition-selected{background:#edf2fb}
 @media(max-width:800px){.acquisition-panel>summary span{display:block;margin:4px 0 0}.acquisition-panel{padding:9px 10px}}
+
+/* Keep the analysis tabs available on long pages without covering anchors. */
+:root{--nav-height:106px}html{scroll-padding-top:calc(var(--nav-height) + 12px)}
+.sidebar{position:sticky;top:0;z-index:20;box-shadow:0 1px 0 var(--line)}
+.table-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:11px;color:var(--muted)}
+.table-pagination button:disabled{opacity:.45;cursor:default}
+#amount-native:empty{display:none}
