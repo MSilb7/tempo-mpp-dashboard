@@ -2,7 +2,7 @@
 
 ## Readability across every data display — 2026-12-10
 
-User-confirmed: all information displays are visualizations. Tables, KPI cards, counters, percentages, summaries, filters, tooltips and states must follow the same [presentation contract](VISUALIZATION_CONTRACT.md) as charts. Scannability, accessible exact values, clear units/dates and honest missingness apply throughout; chart-only polish does not satisfy this requirement.
+User-confirmed: all information displays are visualizations. Tables, KPI cards, counters, percentages, summaries, filters, tooltips and states must follow the same [presentation contract](VISUALIZATION_CONTRACT.md) as charts. Scannability, accessible exact values, clear units/dates and honest missingness apply throughout; chart-only polish does not satisfy this requirement. The current implementation displays grouped exact numbers in public/local tables and counters, readable UTC dates and timestamps, and separate funding evidence rows; precision is directly accessible as text, with keyboard scrolling on narrow tables.
 
 ## Guarded acquisition requirement — 2026-12-10
 

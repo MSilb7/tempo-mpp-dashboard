@@ -16,8 +16,8 @@ test('mixed sources stay separate; split funding does not multiply counts',()=>{
   assert.equal(select(data,{...base,role:'provider_settlement'}).amount,2000000n);
 });
 test('large atomic amounts and token isolation do not round or pool',()=>{
-  assert.equal(formatAmount('9007199254740993',{decimals:6,symbol:'T'}),'9007199254.740993 T');
-  assert.equal(formatAmount('9007199254740993',{}),'9007199254740993 atomic units');
+  assert.equal(formatAmount('9007199254740993',{decimals:6,symbol:'T'}),'9,007,199,254.740993 T');
+  assert.equal(formatAmount('9007199254740993',{}),'9,007,199,254,740,993 atomic units');
   const mixed=structuredClone(data); mixed.payments.push({...data.payments[0],id:'other-token',token:'other',amount:'99999999999999999999'});
   assert.equal(select(mixed,base).amount,9500000n);
   mixed.payments.push({...data.payments[0],id:'another-leg'});

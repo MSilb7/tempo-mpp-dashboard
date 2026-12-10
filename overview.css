@@ -36,3 +36,10 @@
 .table-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:11px;color:var(--muted)}
 .table-pagination button:disabled{opacity:.45;cursor:default}
 #amount-native:empty{display:none}
+
+/* Exact values stay selectable; comparison columns use aligned, tabular digits. */
+table,.metrics strong,.funding-item .value,.service-coverage-item,.table-pagination{font-variant-numeric:tabular-nums}
+th.text-cell{text-align:left}th.number-cell{text-align:right}
+#service-rows td:nth-child(2),#acquisition-rows td:nth-child(2),#funding-rows td:nth-child(-n+3),#tool-rows td:last-child{text-align:left}
+#payment-rows td:nth-child(3),#credit-rows td:nth-child(3){text-align:right;white-space:nowrap}
+.scroll:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
