@@ -85,3 +85,14 @@ export function timestampLabel(value) {
   const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2}(?:\.\d+)?)(?:Z|\+00:00)$/.exec(value);
   return m?`${dateLabel(m[1])}, ${m[2]} UTC`:value;
 }
+
+// Summary USD amounts; full atomic-derived precision belongs in accessible details.
+export function summaryUsd(value, decimals=0) {
+  if(value===null || value===undefined) return 'Unavailable';
+  const n=BigInt(value),a=magnitude(n),scale=10n**BigInt(decimals);
+  const sign=n<0n?'−':'';
+  if(a && a*100n<scale) return `${sign}<$0.01`;
+  const cents=(a*100n+scale/2n)/scale;
+  if(cents>=100000n) return compactNumber(n,decimals,{usd:true});
+  return `${sign}$${cents/100n}.${(cents%100n).toString().padStart(2,'0')}`;
+}
