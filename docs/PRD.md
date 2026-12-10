@@ -1,5 +1,9 @@
 # Product brief
 
+## Readability across every data display — 2026-12-10
+
+User-confirmed: all information displays are visualizations. Tables, KPI cards, counters, percentages, summaries, filters, tooltips and states must follow the same [presentation contract](VISUALIZATION_CONTRACT.md) as charts. Scannability, accessible exact values, clear units/dates and honest missingness apply throughout; chart-only polish does not satisfy this requirement.
+
 ## Guarded acquisition requirement — 2026-12-10
 
 An opt-in new campaign must retain consumed request budgets independently of its checkpoint backups, block simultaneous local writers and stop on lost ownership or ambiguous continuity. Synthetic recovery exercises must prove an older copy makes no new requests, while ordinary reruns preserve payment totals. [Local authority](CAMPAIGN_AUTHORITY.md) implements this limited slice; restoring both authority and campaign together does not prove freshness. Existing real campaigns and unattended cloud execution remain gated.

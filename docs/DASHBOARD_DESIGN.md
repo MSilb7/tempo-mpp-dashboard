@@ -76,3 +76,7 @@ Acceptance: with synthetic two-token data and overlapping payer/transaction iden
 ## Readable chart values and dates — 2026-12-10
 
 The user requests compact currency axes and cadence-aware readable dates throughout. Follow the maintained [visualization contract](VISUALIZATION_CONTRACT.md), including exact detail values and synthetic desktop/mobile acceptance. This is a refinement of the accepted BI design, not a new layout direction.
+
+## All information displays — 2026-12-10
+
+The user treats all information displays as visualizations. Apply the [visualization contract](VISUALIZATION_CONTRACT.md) to tables, cards, counters, filters, tooltips and states as well as charts. This extends the existing BI design standards without changing the approved layout or measurement semantics.
