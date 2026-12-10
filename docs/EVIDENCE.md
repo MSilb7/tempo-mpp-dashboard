@@ -1,5 +1,13 @@
 # Research basis
 
+## Service destination hosted acceptance — 2026-12-10
+
+[PR #37](https://github.com/MSilb7/tempo-mpp-dashboard/pull/37) passed `dashboard-browser`, `offline-validation` and `container-smoke`, including the offline container eval, on `a18ce9387f19a91b302b362f1af3e36429263de8` ([CI run](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48656550020)). The merged `c6b3da43dee087bc69be914307f8d6726281d558` tree is identical. Independent review fixes and all 43 synthetic browser checks passed before merge. No open blocking GitHub review threads remained.
+
+Before upload, current hosted v3 bytes matched approved digest `5962974ecd27b07009d4291fdaed5aab2aec1c0613abf5173d2e461e66b4a270`. The reviewed v4 candidate described below passed the independent upload guard; its seven serving assets match the merged tree. Deployment `277b6b75cbc6415c92718ee9d27d7acf` uses recipient-enabled data digest `fa0ed554743b431f69d9793942cf1da5e145497236cfeaa97c5327e7c77cc390`. Every hosted asset matches staged bytes; no-store, CSP, no-referrer and nosniff headers pass. `/api/dashboard`, `/latest.json`, `/.local/` and `/data/dashboard-demo.json` return 404.
+
+Hosted Chromium desktop/mobile acceptance verifies $108.13 / 3,000 overall; Unknown expands to 14 recipients, exact 100.342317 USD, 59.8% largest-recipient and 98.9% top-five concentration. Volume/transaction ranking, five-row pagination, scoped charts and the separate dashboard filter work; filtering shows $100.34 / 2,813. Acquisition remains 3,000/13,908 discovered receipts and Unknown remains 93.8% of movements. The Funding tab still explicitly excludes reported and inferred funding; no JavaScript errors occurred. Detailed receipts/screenshots and real data remain ignored under `.local/` in the `campaign-budget-authority` worktree. The previous `table-counter-46b54a3` bundle is retained for rollback. No source acquisition, private job access, paid tests or resource provisioning occurred.
+
 ## Service destination acceptance — 2026-12-10
 
 Expandable service rows expose recipient rankings by exact volume, transaction count or movements, a scoped activity chart, and largest/top-five concentration. The opt-in v4 exporter and independent upload guard enforce canonical chain/address identities, exact amount/movement partitions, cross-token scaling and recipient unions. Transaction/payer counts are deliberately nonadditive; custom ranges retain only supported distincts. No private assertion becomes a public label. Summary USD uses two decimals below compaction, positive sub-cent disclosure, and accessible full precision.
@@ -8,7 +16,7 @@ Local acceptance passes 136 Python, 102 Node and 43 synthetic browser checks, sc
 
 A separately ignored v4 candidate was generated from the existing immutable audited real publication and cached public catalog, with no acquisition. Removing destination fields and restoring v3 version/export metadata reproduces the prior approved aggregate structure exactly, including every total, series, coverage and catalog field. New data SHA-256 is `fa0ed554743b431f69d9793942cf1da5e145497236cfeaa97c5327e7c77cc390`. Independent source reconciliation confirms Unknown contains 14 recipients, 2,813 movements and 100.342317 nominal USD; largest recipient has 59.8% and top five have 98.9% of that volume. This is recipient concentration in the selected incomplete sample, not identified service market share.
 
-Owned-loopback desktop/mobile browser acceptance and screenshot inspection verify $108.13 / 3,000 overall, $100.34 / 2,813 after Unknown filtering, exact expanded values, rankings, pagination, concentration and no JavaScript errors. All detailed evidence and the real candidate remain ignored. These are local acceptance results, not hosted acceptance; final-head CI, merge and deployment are pending. No paid call, private job data, new resource or credential persistence.
+Owned-loopback desktop/mobile browser acceptance and screenshot inspection verify $108.13 / 3,000 overall, $100.34 / 2,813 after Unknown filtering, exact expanded values, rankings, pagination, concentration and no JavaScript errors. All detailed evidence and the real candidate remain ignored. These local results were subsequently followed by the separately recorded hosted acceptance above. No paid call, private job data, new resource or credential persistence.
 
 ## Scheduled recovery-loop configuration audit — 2026-12-10
 
