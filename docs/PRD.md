@@ -1,5 +1,9 @@
 # Product brief
 
+## Recurring engineering assurance — confirmed 2026-12-10
+
+The maintained daily audit should discover discrepancies, test recovery and single-writer failure cases, and carry eligible fixes through review/merge without repeated user prompts. Prioritize the open recovery acceptance gap using synthetic inputs, while preserving explicit boundaries for unresolved design choices, provisioning and paid calls. Track remaining objectives and actual execution rather than equating green tests with a finished pipeline. [Continuous quality](CONTINUOUS_QUALITY.md) owns the bounded loop.
+
 ## Release completion — confirmed 2026-12-10
 
 Eligible serving changes should reach the existing Cloudflare dashboard after review, merge and required checks without another user prompt. Completion includes hosted verification and recorded evidence, not just merged code. Reuse the approved snapshot for UI-only updates; data refresh, acquisition and infrastructure activation retain separate acceptance. [Merge/deployment policy](MERGE_POLICY.md#merge-to-verified-deployment--confirmed-2026-12-10) owns this agent-operated workflow.

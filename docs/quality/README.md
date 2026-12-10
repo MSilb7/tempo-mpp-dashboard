@@ -9,7 +9,8 @@ Required receipt fields:
 - Run time, scheduler/manual source, base/main SHA and candidate SHA (or explicitly uncommitted changes); inspected scope and environment.
 - Before/after unresolved counts and queue keys: newly found, reopened, repaired awaiting review, resolved on main, blocked. Count blocked items as unresolved.
 - Each check's command or exact CI URL/revision, result and evidence location. Distinguish passed, failed, skipped and unavailable. Include remote coordination, offline gates, container and applicable rendered checks.
-- Rotation scenario, independent expected versus observed result, limitations and next untested case.
+- Rotation scenario, independent expected versus observed result, limitations and next untested case. While C-REC1 is open, also record the recovery-priority fault composition, tested versus missing guarantees and its next untested case; cite full-gate results rather than rerunning identical suites.
+- Schedule/prompt health when inspected, latest actual execution and any missed/blocked run. Distinguish saved configuration readback from execution of newly updated instructions.
 - PR/commit links, owner and next action for every remaining issue. Never mark a local fix as shipped.
 - Closure assessment: zero justified or not, why, and evidence freshness. Record the prior receipt gap rather than silently filling missing run dates.
 
