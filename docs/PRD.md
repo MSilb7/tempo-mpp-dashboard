@@ -1,5 +1,9 @@
 # Product brief
 
+## Recovery readiness boundary — 2026-12-10
+
+The read-only acquisition recovery assessment must distinguish locally intact evidence from permission to resume. All assessment reports remain blocked until an independent authority proves consumed-budget continuity and writer ownership; a valid old backup cannot renew request allowance. This supports the existing production-readiness goal without claiming external-store restore or cloud scheduling is complete. See [recovery](RECOVERY.md#read-only-acquisition-recovery-assessment).
+
 ## Public snapshot release — 2026-12-08
 
 User authorized an ungated Cloudflare site with real aggregates and private details excluded. The [public release contract](PUBLIC_DEPLOYMENT.md) publishes only chain-derived amounts/counts with explicit observed coverage. Private role/tool/funding assertions and all payment-level identifiers/provenance stay out. No login, new paid tests or live refresh is required for this first frozen release; cloud analytics execution remains separate future work.

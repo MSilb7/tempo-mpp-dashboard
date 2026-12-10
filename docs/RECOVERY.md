@@ -48,3 +48,30 @@ After restoring, exercise `resume`, independent publication audits and relevant 
 ```
 
 All fixtures are invented. Tests cover a restored SQLMesh restatement, campaign replay, corruption, disallowed files, symlinks, remote rejection, byte budgets, refusal to overwrite and injected copy interruptions. Full offline and container suites include this test module through discovery. Keep test logs and all bundles out of Git.
+
+## Read-only acquisition recovery assessment
+
+`analytics.acquisition_recovery` inspects trusted **quiescent** saved campaign and catalog stores without creating files, directories, pointers or network requests:
+
+```sh
+.local/venv/bin/python -m analytics.acquisition_recovery \
+  --campaign .local/saved-campaign --catalog .local/saved-catalog
+```
+
+The report always has `resumeAllowed: false`. Exit **2** means local structural checks passed but acquisition remains blocked; exit **1** means those checks failed. Neither exit is permission to resume. Keep reports and inputs ignored: they are operational recovery evidence, not public dashboard data.
+
+The assessment canonicalizes both roots and requires disjoint stores. It holds a shared read-only lock on the catalog’s existing `.lock` file for the complete assessment, rejecting an active exclusive catalog writer without creating a lock file. It bounds each store separately to 20,000 files/directories and 2 GiB, rejects symlinks/special files and a campaign writer-lock marker, inventories before/after, reconciles request counters only in memory, and reuses canonical campaign discovery/receipt replay plus the latest manifest validator. It verifies approved/candidate catalog pointers, their dependencies and retained snapshot/raw versions. Original observation/approval state is never changed; expired catalog freshness is reported separately. A changed store fails assessment. Trusted filesystem and stopped writers remain prerequisites: before/after checks are not a distributed snapshot or global lock.
+
+```mermaid
+flowchart LR
+  C[Saved campaign + request ledger + receipt artifacts] --> A[Read-only structural assessment]
+  K[Saved catalog versions + raw sources + pointers] --> A
+  A --> R[Blocked report: resumeAllowed false]
+  X[Independent current budget authority + global writer fencing: not implemented] -. required for future resume .-> R
+```
+
+A valid older backup can omit later requests. The command cannot detect that omission from the backup alone, and deliberately does not accept a local high-water file, recent timestamp or user-supplied flag as proof. It neither copies/restores external stores nor changes the acquisition entry points. Arbitrary directory copies remain outside a safe recovery/resume contract. Legacy SQLite acquisition and warehouse-path relocation are also outside this assessment.
+
+[C-REC1](compounding/2026-12-09-1630.md) stays OPEN. The next slice is an independent durable-before-dispatch request authority and generation fencing, then quarantined external-store restore/reconciliation. Reserve budget atomically before every dispatch; ambiguous outcomes remain charged. Fencing must protect acquisition, SQLMesh mutation and last-good publication, not merely a runner lease.
+
+Focused synthetic acceptance: `.local/venv/bin/python -m unittest analytics.tests.test_acquisition_recovery -v`. An old N-request capture remains blocked after the live synthetic store consumes additional requests; corrupt/missing artifacts, absent/unapproved catalogs, source mutation, symlinks and inventory limits fail closed. No real acquisition or cloud readiness is established.

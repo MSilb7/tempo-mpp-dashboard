@@ -1,5 +1,9 @@
 # Technical design
 
+## Acquisition recovery assessment — 2026-12-10
+
+`analytics.acquisition_recovery` inventories bounded quiescent campaign/catalog stores, invokes canonical offline campaign validation through `scripts/assess-campaign.mjs`, replays catalog source dependencies and verifies inventories remain unchanged. It emits a blocked structural report, never a resume permit. No state/schema, source call, restore path or existing acquisition behavior changes. [Recovery assessment](RECOVERY.md#read-only-acquisition-recovery-assessment) owns the dataflow and acceptance. Independent budget authority and cross-stage writer fencing remain prerequisites for resumed cloud acquisition.
+
 [System diagrams](ARCHITECTURE.md) is the shared visual entry point; [data dictionary](DATA_DICTIONARY.md) explains grains/artifact ownership and [generated schema/lineage](DATA_SCHEMA.md) derives exact SQL details from code. [Pipeline maintenance](PIPELINE_MAINTENANCE.md) defines same-PR ownership, CI drift checks and daily reconciliation.
 
 Review-to-merge orchestration follows [MERGE_POLICY.md](MERGE_POLICY.md): agents may complete eligible reviewed PRs after exact-head browser, offline and container checks. This is a workflow policy, not a change to analytics semantics or automatic deployment.
