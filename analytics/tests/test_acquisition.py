@@ -82,6 +82,28 @@ def partial(full, queried=1):
 
 
 class CampaignWarehouseTests(unittest.TestCase):
+    def test_guarded_campaign_sqlmesh_publication_replay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); source=root/'campaign'; home=root/'warehouse'
+            authority=root/'independent-authority'
+            result=subprocess.run(['node',str(ROOT/'test/memo-campaign-fixtures.mjs'),
+                str(source),str(authority)],capture_output=True,text=True,check=True)
+            manifest=Path(result.stdout.strip())
+            import_campaign(home,manifest)
+            before=(home/'latest.json').read_bytes(); out=json.loads(before)
+            self.assertTrue(out['synthetic'])
+            self.assertEqual(sum(d['payment_count'] for d in out['daily']),6)
+            self.assertEqual(out['acquisition']['totals']['receiptsVerified'],6)
+            self.assertFalse(out['acquisition']['completeForDays'])
+            record=json.loads((authority/'authority.json').read_text())
+            checkpoint=json.loads((source/'checkpoint.json').read_text())
+            self.assertEqual(record['counters'],checkpoint['counters'])
+            self.assertEqual(record['authorityId'],checkpoint['authorityId'])
+            self.assertIsNone(import_campaign(home,manifest))
+            self.assertEqual((home/'latest.json').read_bytes(),before)
+            # Runtime authority identity/counters do not leak into publication.
+            self.assertNotIn(record['authorityId'],before.decode())
+
     def test_overlap_replay_coverage_only_revision_and_historical_expansion(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory); source=root/'campaign';home=root/'warehouse'

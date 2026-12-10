@@ -1,5 +1,11 @@
 # Research basis
 
+## Independent local campaign authority — 2026-12-10
+
+Synthetic acceptance verifies independent counter reservation before dispatch, old-campaign rollback after later consumption, exclusive writers across separate campaign directories, replaced owner retention, authority changes at final chain verification, charged failed requests, corrupt/missing/scope-mismatched authority, refused legacy migration and abandoned-lock blocking. Completed replay keeps the same six invented payment identities and manifest. The offline Node suite passes 98 tests; generated schema freshness and demo ingestion pass. A guarded three-day campaign passes receipt replay → SQLMesh → audited publication and byte-identical repeat import, with six payments and incomplete-chain coverage preserved; runtime authority identity is absent from the publication.
+
+Separate diff review corrected canonical configuration hashing, reservation ordering before in-memory checkpoint increments, the CLI's direct `.local/` child handling and a test's checkpoint filename. No live evidence, remote database, source call, credential or paid test was used. The [authority runbook](CAMPAIGN_AUTHORITY.md) records the trusted-local boundary and failure handling. C-REC1 remains OPEN: this is not remote freshness proof, both-store rollback recovery or cross-stage ownership fencing. Exact final-head browser, offline and container acceptance belongs to the associated PR, as required by the merge policy.
+
 ## Compact axes and readable dates — 2026-12-10
 
 Release `363146c` passed all three [CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48625052177), then deployed as `fd190426ecbe43fe8331c8d7e8356ace`. Seven hosted assets match the reviewed bundle byte-for-byte, including the shared formatting module. The approved public aggregate digest remains `5962974ecd27b07009d4291fdaed5aab2aec1c0613abf5173d2e461e66b4a270`; four private routes return 404. Hosted browser screenshots verify readable daily dollar ticks and dates, centered `Nov 2026` monthly labeling, unchanged total 108.129617 USD and readable exact period rows. Synthetic desktop/mobile acceptance passes 34 tests. The final documentation-only head is revalidated through PR #31 before merge.

@@ -4,6 +4,7 @@ import { resolve, join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { hash, token, payer, recipient, memo } from './fixtures.mjs';
 import { TRANSFER, TRANSFER_WITH_MEMO } from '../lib/tempo.mjs';
+import {initializeCampaignAuthority,runGuardedCampaign} from '../lib/campaign-authority.mjs';
 import { runMemoCampaign } from '../lib/memo-campaign.mjs';
 const q = n => '0x' + BigInt(n).toString(16);
 export function campaignFixture({ days = 3, receiptsPerDay = 2, blocksPerDay = 1, runCaps, campaignCaps, batchSize = 2 } = {}) {
@@ -45,13 +46,16 @@ export function campaignFixture({ days = 3, receiptsPerDay = 2, blocksPerDay = 1
   };
   return { config, blocks, receipts, calls, rpc };
 }
-export async function writeCampaignFixture(home, options) {
+export async function writeCampaignFixture(home, options, authority) {
   const f = campaignFixture(options);
-  const state = await runMemoCampaign(f.config, home, f.rpc, { newBatch: true, synthetic: true });
+  if(authority) await initializeCampaignAuthority(f.config,authority,{synthetic:true});
+  const state = authority
+    ? await runGuardedCampaign(f.config,home,authority,f.rpc,{newBatch:true,synthetic:true})
+    : await runMemoCampaign(f.config, home, f.rpc, { newBatch: true, synthetic: true });
   return { state, manifestPath: join(home, state.latestManifest.file), manifest: JSON.parse(await readFile(join(home, state.latestManifest.file), 'utf8')) };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (!process.argv[2]) throw new Error('Usage: node test/memo-campaign-fixtures.mjs /temporary/fixture-home');
-  const result = await writeCampaignFixture(resolve(process.argv[2]));
+  const result = await writeCampaignFixture(resolve(process.argv[2]),undefined,process.argv[3] ? resolve(process.argv[3]) : undefined);
   console.log(result.manifestPath);
 }

@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | Analytical database | Local DuckDB per isolated warehouse home | Project-owned `raw` tables, SQLMesh modeled outputs and local SQLMesh bookkeeping. Synthetic/live homes stay separate. |
 | Single-selection ingestion checkpoint | Local SQLite `checkpoints.sqlite3`, separate from warehouse | Jobs, requested windows and receipt batch progress. It is not the canonical payment table. |
+| Local campaign authority | Separate ignored directory; one `authority.json` per immutable campaign scope and one ephemeral `.writer-lock/owner.json` | UUID, generation, mode, immutable caps and cumulative RPC/log/receipt counters. Current authority must survive campaign-only restore; never public or a warehouse backup dependency. [Contract](CAMPAIGN_AUTHORITY.md). |
 | Multi-day campaign store | Local JSON checkpoint and append-only request ledger, separate from warehouse | Immutable scope, consumed attempts, discovery/verification progress and source snapshots. Imported manifests are retained inside the analytical home too. |
 | Public catalog | Local immutable source/snapshot JSON plus candidate/approved pointers | Versioned public realm declarations; a catalog match is an inference, not authenticated identity. |
 | Publication and recovery artifacts | Ignored local files | Validated serving versions and private warehouse recovery bundles. Different allowlists and access boundaries. |

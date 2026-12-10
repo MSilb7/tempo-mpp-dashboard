@@ -41,6 +41,8 @@ This review checks analytical usefulness and truthful presentation. It does not 
 
 **Read-only assessment available:** [the recovery assessment](RECOVERY.md#read-only-acquisition-recovery-assessment) validates saved campaign/catalog dependencies but always denies resume. It does not provide external-store restore, an independent latest-generation authority or writer fencing.
 
+**Local guarded slice implemented:** [independent campaign authority](CAMPAIGN_AUTHORITY.md) protects opt-in new campaigns against campaign-only rollback and simultaneous cooperating local writers. It remains separate from the read-only assessment and cannot prove freshness if the authority itself is rolled back. No existing live campaign is migrated and no cloud schedule is enabled.
+
 **Acquisition recovery gate:** a valid older campaign backup can still omit requests consumed after capture. Restored acquisition must remain stopped until a latest-generation/high-water authority proves budget continuity. Local checkpoint/ledger agreement alone is insufficient. The cloud runner needs durable-before-dispatch accounting and verified writer ownership; periodic warehouse backups cannot provide either. [C-REC1](compounding/2026-12-09-1630.md) records the reproduction and acceptance criteria.
 
 Each phase ends with observed acceptance, a maintained receipt and a recoverable stopping point. A checked box for code implementation is not evidence of a configured cloud resource.

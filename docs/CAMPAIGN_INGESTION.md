@@ -76,3 +76,5 @@ npm --prefix browser test
 ```
 
 Fixtures are explicitly synthetic. Tests cover three-day round-robin progression, interrupted calls and staging, request-ledger recovery, missing-checkpoint refusal, immutable budgets, altered manifests/snapshots, day/finality/chronology checks, overlaps, unknown services, no-observation UI states and unchanged reported/inferred funding separation. No paid validation or private jobs are needed.
+
+New campaigns can opt into the [independent local authority](CAMPAIGN_AUTHORITY.md) to prevent a campaign-only rollback from renewing consumed request allowance. Existing campaigns are not migrated automatically; cloud recovery remains gated.
