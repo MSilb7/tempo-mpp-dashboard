@@ -75,3 +75,7 @@ A valid older backup can omit later requests. The command cannot detect that omi
 [C-REC1](compounding/2026-12-09-1630.md) stays OPEN. The next slice is an independent durable-before-dispatch request authority and generation fencing, then quarantined external-store restore/reconciliation. Reserve budget atomically before every dispatch; ambiguous outcomes remain charged. Fencing must protect acquisition, SQLMesh mutation and last-good publication, not merely a runner lease.
 
 Focused synthetic acceptance: `.local/venv/bin/python -m unittest analytics.tests.test_acquisition_recovery -v`. An old N-request capture remains blocked after the live synthetic store consumes additional requests; corrupt/missing artifacts, absent/unapproved catalogs, source mutation, symlinks and inventory limits fail closed. No real acquisition or cloud readiness is established.
+
+## Opt-in independent local campaign authority
+
+[Guarded campaign runner](CAMPAIGN_AUTHORITY.md) binds new campaign checkpoints to a separately stored local budget authority and non-expiring writer lock. It rejects old campaign counters before dispatch and checks ownership before campaign writes. It does not migrate existing runs, restore external stores, authorize exhausted live campaigns or provide cloud/SQLMesh fencing. The structural recovery assessment remains blocked.

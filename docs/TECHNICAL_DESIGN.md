@@ -1,5 +1,9 @@
 # Technical design
 
+## Independent local campaign authority — 2026-12-10
+
+`lib/campaign-authority.mjs` adds an opt-in local writer and budget guard around the existing campaign runner. A separate fsynced record retains lifetime request counters across campaign-only rollback; UUID binding, exact counter reconciliation and a non-expiring owner lock precede dispatch. [Authority runbook and diagram](CAMPAIGN_AUTHORITY.md) own the interface, crash behavior and limits. Legacy campaigns are not migrated, the read-only assessment still denies resume, and distributed/cross-stage fencing remains outstanding. No analytics schema or metric semantics change.
+
 ## Acquisition recovery assessment — 2026-12-10
 
 `analytics.acquisition_recovery` inventories bounded quiescent campaign/catalog stores, invokes canonical offline campaign validation through `scripts/assess-campaign.mjs`, replays catalog source dependencies and verifies inventories remain unchanged. It emits a blocked structural report, never a resume permit. No state/schema, source call, restore path or existing acquisition behavior changes. [Recovery assessment](RECOVERY.md#read-only-acquisition-recovery-assessment) owns the dataflow and acceptance. Independent budget authority and cross-stage writer fencing remain prerequisites for resumed cloud acquisition.
@@ -100,7 +104,6 @@ Tempo RPC/indexer -> raw receipts/logs -> canonical transfers -> MPP memo decode
 Preserve raw evidence, acquisition time and source. Use integer token units; never floating-point accounting. Normalize duplicate event representations without discarding provenance. Handle pagination, retries, reorgs and finality before claiming complete coverage.
 
 Operator signatures establish attributable assertions, not truth of delivered work. HTTP challenge references can bind a known challenge to a payment; they do not automatically join separate upstream and downstream purchases.
-
 
 ## Durable bounded acquisition
 

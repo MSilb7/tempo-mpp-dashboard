@@ -1,5 +1,9 @@
 # Product brief
 
+## Guarded acquisition requirement — 2026-12-10
+
+An opt-in new campaign must retain consumed request budgets independently of its checkpoint backups, block simultaneous local writers and stop on lost ownership or ambiguous continuity. Synthetic recovery exercises must prove an older copy makes no new requests, while ordinary reruns preserve payment totals. [Local authority](CAMPAIGN_AUTHORITY.md) implements this limited slice; restoring both authority and campaign together does not prove freshness. Existing real campaigns and unattended cloud execution remain gated.
+
 ## Recovery readiness boundary — 2026-12-10
 
 The read-only acquisition recovery assessment must distinguish locally intact evidence from permission to resume. All assessment reports remain blocked until an independent authority proves consumed-budget continuity and writer ownership; a valid old backup cannot renew request allowance. This supports the existing production-readiness goal without claiming external-store restore or cloud scheduling is complete. See [recovery](RECOVERY.md#read-only-acquisition-recovery-assessment).

@@ -224,3 +224,7 @@ flowchart LR
 A failed/partial import does not replace the last good publication. Per-day candidate counts remain RPC observations and known pending work; completing the selected scan does not prove chain completeness. Public unknown service identities and incomplete-day coverage remain visible.
 
 The [read-only acquisition recovery assessment](RECOVERY.md#read-only-acquisition-recovery-assessment) checks campaign/catalog dependencies and emits a blocked report. Its documented dataflow is observational only; it adds no runtime writer, restore authority or cloud resource.
+
+## Local acquisition ownership and budget guard
+
+The opt-in [campaign authority dataflow](CAMPAIGN_AUTHORITY.md) places a separate fsynced budget record and exclusive owner check before each RPC, then guards campaign artifact writes. Keep this authority outside campaign backup/restore lifecycles. Its local generation is not a distributed fencing token; the diagram does not imply protection of SQLMesh, catalog or remote publication. Both-store rollback and cloud scheduling remain blocked production gates.
