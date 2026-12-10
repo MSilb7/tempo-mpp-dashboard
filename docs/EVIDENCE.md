@@ -1,5 +1,13 @@
 # Research basis
 
+## Public intraday, all-token USD and sticky navigation — 2026-12-10
+
+Synthetic acceptance covers exact cross-token transaction/address unions, mixed decimal scaling, stablecoin peg versus credit face value, unvalued movements, midnight boundaries, strict 31/366-day limits, missing timestamps, legacy releases, and service/period conservation. Independent upload validation rejects false combined values and service allocations even when coarse totals conserve. The full Python suite passed before two final focused guard regressions; all seven usage regressions passed afterward. Node acceptance passes 83 tests, schema freshness and offline ingestion/eval pass, and rendered acceptance passes 32 browser tests including funding evidence separation.
+
+Separate review found and fixed unvalued service coverage displayed as zero USD, incomplete valuation denominators, chart unknown/partial bucket handling, invisible isolated dense-chart points, and inconsistent synthetic transaction counts. Four synthetic browser oracles now pass the actual deployment guard before rendering, without networking.
+
+The existing audited November 18–20 publication was exported offline into ignored local release storage. Independent reconciliation preserves all six prior native-token windows and checks 569 minute / 35 hour all-token buckets against retained timestamps and source identity sets. Gross volume remains 108.129617 USDC.e; the reviewed $1 peg assumption gives the same nominal USD value. Checks found none of 13,019 raw identity values in the export. Original acquisition coverage and pending receipts remain unchanged; catalog interpretation retains unknown/shared classifications. No raw evidence, private jobs, credentials or live aggregates enter Git; no new RPC or paid call occurred. This is candidate acceptance; exact-head CI/merge and hosted readback are recorded separately.
+
 ## Acquisition recovery assessment — 2026-12-10
 
 Eight synthetic tests verify read-only canonical campaign/receipt replay and catalog dependency checks, old-valid-capture refusal, corrupt ledger/missing receipt detection, unchanged approval/freshness, missing/busy stores, symlinks/limits, mid-assessment changes, an active catalog writer and parent-symlink aliases. The CLI returns exit 2 for valid-but-blocked evidence and exit 1 for invalid evidence; every report has `resumeAllowed: false`. The N-then-M request scenario proves that local integrity cannot renew allowance, not that a durable authority exists. No live evidence, source request, restored acquisition, remote object store or cloud writer was exercised. C-REC1 remains OPEN.

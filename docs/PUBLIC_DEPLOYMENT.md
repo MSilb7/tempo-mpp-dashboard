@@ -20,6 +20,16 @@ Amounts stay exact atomic-unit strings, per token. Counts are computed from iden
 
 Acquisition dates, observed dates, selection bias and incomplete coverage remain visible. Export generation time is not acquisition freshness. This is a frozen saved-data snapshot; ingestion, SQLMesh, durable checkpoints and private evidence remain local. No cloud model runner, remote database or automatic refresh is provisioned.
 
+## Public usage contract v3 — 2026-12-10
+
+Version 3 adds an exact `all` token cell alongside individual token cells, timestamp-derived UTC minute/hour series, and explicit valuation coverage. `amountAtomic` in the `all` cell uses the shared USD decimal scale; native token cells retain their own units. Cross-token transaction/address totals are source-set unions computed before identifiers are discarded. Never derive them by summing token cells.
+
+Reviewed registry identities supply `usdPeg: "1"` and `usdBasis`: `stablecoin-peg` or `credit-face-value`. The user explicitly chose nominal USD assumptions instead of DEX prices. [Mercator's public MACH documentation](https://mercator.sh/docs#mach) supports its USD purchase face value, not cash redemption; [Open Standard](https://joinopenstandard.com/integrate) documents OUSD's USD parity and exact Tempo contract. Unknown denominations have null valuation and remain counted in `unvaluedMovements`; any combined USD result is a valued subtotal when that count is nonzero. This does not change FIFO evidence or identify paid funding.
+
+Minute series require fewer than 31 inclusive selected days; hour series require fewer than 366. Missing source timestamps produce unavailable intraday series, never fabricated midnight activity. Sparse observed buckets retain gaps as unobserved. Rendering limits and table pagination do not change the underlying aggregate values. Custom date ranges still cannot sum distinct counts; only exact exported ranges carry exact window distincts.
+
+The schema and independent deployment guard keep the same public-data exclusions. Public service groups remain catalog/memo inferences with unverified historical validity, explicit shared gateways and unknowns. Legacy v1/v2 releases remain supported for rollback. The SQL warehouse schema and SQLMesh model lineage are unchanged by this serving-schema extension.
+
 ## Build and review a release
 
 Use the pinned analytics venv. Choose a **new ignored output directory**; the builder refuses overwriting an existing release and copies only six serving files plus the header configuration. The shared BI stylesheet `overview.css` is served as `style.css`.

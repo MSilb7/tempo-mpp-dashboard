@@ -146,3 +146,9 @@ The local dashboard connects audited publications to token/date/role/tool filter
 ## Approved dashboard name and navigation — 2026-12-09
 
 Use **Tempo MPP Dashboard**. The user approved a usage-first Overview, separate Growth & retention and Funding tabs, and date presets plus full start/end calendar inputs. General usage and where usage comes from are the first priority; growth accounting is secondary. Preserve shared selections across tabs and label unsupported metrics unavailable until audited data/models support them. [Dashboard design](DASHBOARD_DESIGN.md#approved-usage-first-layout-and-calendar-controls--2026-12-09) records the accepted interactions and public custom-range limitations. This is UI implementation scope, not authorization for new acquisition, private-data publication or deployment.
+
+## Public usage controls — confirmed 2026-12-10
+
+Keep the header/navigation visible while scrolling. Default the public Token filter to **All tokens** and show USD equivalents using reviewed stablecoin pegs (USDC.e at $1), not live DEX prices. Non-redeemable credits may use a separately identified documented USD face value; unknown denominations remain unvalued and partial valuation must be visible. Never add unlike native units or sum per-token distinct counts.
+
+Support UTC minute grouping for selected inclusive ranges shorter than 31 days and hour grouping shorter than 366 days, alongside day/week/month. Require retained timestamps and bounded rendering; date ranges outside a cadence's limit fall back to a supported cadence. Public service rankings may use the reviewed catalog, with shared gateways, unknowns and attribution coverage visible. They do not identify the originating interface or prove delivered calls. Ship the existing bounded three-day real aggregate sample after synthetic tests and the ordinary reviewed release gates; no new acquisition or paid calls are needed.

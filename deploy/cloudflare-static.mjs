@@ -14,18 +14,31 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const time = value => typeof value === 'string' &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+  let modern = false;
   const counts = ['movements','transactions','payerAddresses','recipientAddresses'];
-  const metrics = ['amountAtomic', ...counts];
+  let metrics = ['amountAtomic', ...counts];
   const totals = row => {
     require(typeof row.amountAtomic === 'string' && /^(0|[1-9]\d*)$/.test(row.amountAtomic));
     for (const key of counts) require(Number.isSafeInteger(row[key]) && row[key] >= 0);
+    if(modern) {
+      require(Number.isSafeInteger(row.valuedMovements) && row.valuedMovements>=0 &&
+        Number.isSafeInteger(row.unvaluedMovements) && row.unvaluedMovements>=0 &&
+        row.valuedMovements+row.unvaluedMovements===row.movements);
+    }
   };
-  const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(
-    Uint8Array.from(atob(bundle.files['/public-data.json'].base64), c => c.charCodeAt(0))));
-  const attributed = data.schemaVersion === 2 && data.release === 'public-service-aggregates-v2';
-  keys(data, ['schemaVersion','release','synthetic','generatedAt','coverage','tokens','windows', ...(attributed?['serviceAttribution']:[])]);
-  require((attributed || data.release === 'public-chain-aggregates-v1' && data.schemaVersion === 1) &&
+  const publicBytes = Uint8Array.from(atob(bundle.files['/public-data.json'].base64), c => c.charCodeAt(0));
+  require(publicBytes.byteLength<=20*1024*1024);
+  const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(publicBytes));
+  modern = data.schemaVersion === 3 && data.release === 'public-usage-aggregates-v3';
+  if(modern) metrics.push('valuedMovements','unvaluedMovements');
+  const attributed = (data.schemaVersion === 2 && data.release === 'public-service-aggregates-v2') || (modern && Object.hasOwn(data,'serviceAttribution'));
+  keys(data, ['schemaVersion','release','synthetic','generatedAt','coverage','tokens','windows', ...(attributed?['serviceAttribution']:[]), ...(modern?['valuation']:[])]);
+  require((modern || attributed || data.release === 'public-chain-aggregates-v1' && data.schemaVersion === 1) &&
     typeof data.synthetic === 'boolean' && time(data.generatedAt));
+  if(modern) {
+    keys(data.valuation,['method','currency','marketPrice']);
+    require(data.valuation.method==='reviewed-token-peg-v1' && data.valuation.currency==='USD' && data.valuation.marketPrice===false);
+  }
   const services = new Set();
   if (attributed) {
     const a = data.serviceAttribution;
@@ -53,7 +66,7 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   }
   const breakdown = row => {
     require(Array.isArray(row.serviceBreakdown));
-    const seen=new Set();let volume=0n,movements=0;
+    const seen=new Set();let volume=0n,movements=0,valued=0,unvalued=0;
     const distinctSums=Object.fromEntries(counts.slice(1).map(k=>[k,0]));
     for(const group of row.serviceBreakdown) {
       keys(group,['service',...metrics]);totals(group);
@@ -64,8 +77,10 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
         distinctSums[key]+=group[key];
       }
       volume+=BigInt(group.amountAtomic);movements+=group.movements;
+      if(modern){valued+=group.valuedMovements;unvalued+=group.unvaluedMovements;}
     }
     require(volume===BigInt(row.amountAtomic) && movements===row.movements);
+    if(modern) require(valued===row.valuedMovements && unvalued===row.unvaluedMovements);
     for(const key of counts.slice(1)) require(row[key]<=distinctSums[key]);
   };
   const acquisition = attributed && Object.hasOwn(data.coverage, 'acquisition') ? data.coverage.acquisition : null;
@@ -108,16 +123,27 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   if(attributed && data.coverage.acquiredFrom!==null && data.coverage.acquiredThrough!==null)
     require(Date.parse(data.coverage.acquiredFrom)<=Date.parse(data.coverage.acquiredThrough));
   require(Array.isArray(data.tokens) && data.tokens.length > 0);
-  if(acquisition) require(data.tokens.length<=acquisition.tokenCount);
+  if(acquisition) require(data.tokens.length-(modern?1:0)<=acquisition.tokenCount);
   const tokenIds = new Set();
   for (const token of data.tokens) {
-    keys(token, ['id','symbol','decimals']);
-    require(typeof token.id === 'string' && /^token-[1-9]\d*$/.test(token.id) && !tokenIds.has(token.id));
+    keys(token, ['id','symbol','decimals', ...(modern?['usdPeg','usdBasis']:[])]);
+    require(typeof token.id === 'string' && (modern && token.id==='all' || /^token-[1-9]\d*$/.test(token.id)) && !tokenIds.has(token.id));
     require(token.symbol === null || (typeof token.symbol === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(token.symbol)));
     require(token.decimals === null || (Number.isInteger(token.decimals) && token.decimals >= 0 && token.decimals <= 255));
+    if(modern) {
+      require(token.usdPeg===null || token.usdPeg==='1');
+      require(token.usdPeg===null?token.usdBasis===null:['stablecoin-peg','credit-face-value'].includes(token.usdBasis));
+      if(token.usdPeg==='1') require(token.decimals!==null);
+      if(token.id==='all') require(token.symbol==='USD' && token.decimals!==null && token.usdPeg===null);
+    }
     tokenIds.add(token.id);
   }
   require(Array.isArray(data.windows) && data.windows.length > 0 && data.windows.length <= 1500);
+  if(modern) {
+    require(data.tokens.length>1 && data.tokens[0].id==='all');
+    require(data.tokens[0].decimals===Math.max(...data.tokens.filter(t=>t.usdPeg==='1').map(t=>t.decimals), ...(data.tokens.some(t=>t.usdPeg==='1')?[]:[6])));
+  }
+  let seriesRows=0;
   const windowIds = new Set();
   for (const window of data.windows) {
     keys(window, ['id','start','end','label','cells']);
@@ -133,23 +159,30 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
       keys(cell, ['token', ...metrics, 'series', ...(attributed?['serviceBreakdown']:[])]); totals(cell);
       if(attributed) breakdown(cell);
       require(tokenIds.has(cell.token) && !cellTokens.has(cell.token)); cellTokens.add(cell.token);
-      keys(cell.series, ['day','week','month']);
+      keys(cell.series, [...(modern?['minute','hour']:[]),'day','week','month']);
       for (const [cadence,rows] of Object.entries(cell.series)) {
+        const intraday=['minute','hour'].includes(cadence);
+        const span=(Date.parse(window.end)-Date.parse(window.start))/86400000+1;
+        if(modern && intraday && rows===null) continue;
         require(Array.isArray(rows));
+        if(intraday) require(span<(cadence==='minute'?31:366));
+        seriesRows+=rows.length;require(seriesRows<=150000);
         for (const row of rows) {
           keys(row, ['period', ...metrics, ...(attributed?['serviceBreakdown']:[])]);
-          require(day(row.period));totals(row);if(attributed) breakdown(row);
+          require(intraday ? typeof row.period==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00Z$/.test(row.period) &&
+            time(row.period) && new Date(row.period).toISOString().replace('.000Z','Z')===row.period && (cadence!=='hour' || row.period.slice(14,16)==='00') : day(row.period));
+          totals(row);if(attributed) breakdown(row);
           if(acquisition && cadence==='day') {
             require(acquisitionDays.has(row.period) && row.transactions<=acquisitionDays.get(row.period).receiptsVerified);
           }
         }
-        if(attributed) {
+        if(attributed || modern) {
           for(let i=0;i<rows.length;i++) {
-            const row=rows[i],start=new Date(row.period+'T00:00:00Z'),end=new Date(start);
+            const row=rows[i],start=new Date(intraday?row.period:row.period+'T00:00:00Z'),end=new Date(start);
             require(row.movements>0 && (i===0 || rows[i-1].period<row.period));
             if(cadence==='week') { require(start.getUTCDay()===1);end.setUTCDate(end.getUTCDate()+6); }
             if(cadence==='month') { require(start.getUTCDate()===1);end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0); }
-            require(row.period<=window.end && end.toISOString().slice(0,10)>=window.start);
+            require(row.period.slice(0,10)<=window.end && end.toISOString().slice(0,10)>=window.start);
           }
           const distinctBounds=(whole,parts)=>{
             for(const key of counts.slice(1)) {
@@ -160,13 +193,48 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
           distinctBounds(cell,rows);
           require(rows.reduce((n,r)=>n+BigInt(r.amountAtomic),0n)===BigInt(cell.amountAtomic));
           require(rows.reduce((n,r)=>n+r.movements,0)===cell.movements);
-          for(const group of cell.serviceBreakdown) {
+          if(modern) for(const key of ['valuedMovements','unvaluedMovements']) require(rows.reduce((n,r)=>n+r[key],0)===cell[key]);
+          for(const group of cell.serviceBreakdown || []) {
             const parts=rows.flatMap(r=>r.serviceBreakdown.filter(g=>g.service===group.service));
             distinctBounds(group,parts);
             require(parts.reduce((n,g)=>n+BigInt(g.amountAtomic),0n)===BigInt(group.amountAtomic));
             require(parts.reduce((n,g)=>n+g.movements,0)===group.movements);
           }
-          require(rows.every(r=>r.serviceBreakdown.every(g=>cell.serviceBreakdown.some(c=>c.service===g.service))));
+          if(attributed) require(rows.every(r=>r.serviceBreakdown.every(g=>cell.serviceBreakdown.some(c=>c.service===g.service))));
+        }
+      }
+    }
+    if(modern) {
+      const all=window.cells.find(c=>c.token==='all'),native=window.cells.filter(c=>c.token!=='all');
+      const allDecimals=data.tokens[0].decimals;
+      const checkUnion=(whole,parts)=>{
+        require(whole.movements===parts.reduce((n,r)=>n+r.movements,0));
+        for(const key of counts.slice(1)) require(parts.every(p=>p[key]<=whole[key]) && whole[key]<=parts.reduce((n,p)=>n+p[key],0));
+        for(const key of ['valuedMovements','unvaluedMovements']) require(whole[key]===parts.reduce((n,p)=>n+p[key],0));
+        const amount=parts.reduce((n,p)=>{
+          const t=data.tokens.find(t=>t.id===p.token);
+          require(t.usdPeg==='1'?p.unvaluedMovements===0:p.valuedMovements===0);
+          return n+(t.usdPeg==='1'?BigInt(p.amountAtomic)*10n**BigInt(allDecimals-t.decimals):0n);
+        },0n);
+        require(BigInt(whole.amountAtomic)===amount);
+      };
+      const checkServices=(whole,parts)=>{
+        if(!attributed) return;
+        const identities=new Set(parts.flatMap(p=>p.serviceBreakdown.map(g=>g.service)));
+        require(identities.size===whole.serviceBreakdown.length && whole.serviceBreakdown.every(g=>identities.has(g.service)));
+        for(const group of whole.serviceBreakdown)
+          checkUnion(group,parts.flatMap(p=>p.serviceBreakdown.filter(g=>g.service===group.service).map(g=>({...g,token:p.token}))));
+      };
+      checkUnion(all,native);checkServices(all,native);
+      for(const cadence of Object.keys(all.series)) {
+        const allRows=all.series[cadence];
+        if(allRows===null) {require(native.some(c=>c.series[cadence]===null));continue;}
+        require(native.every(c=>c.series[cadence]!==null));
+        const periods=new Set(native.flatMap(c=>c.series[cadence].map(r=>r.period)));
+        require(periods.size===allRows.length && allRows.every(r=>periods.has(r.period)));
+        for(const row of allRows) {
+          const parts=native.flatMap(c=>c.series[cadence].filter(r=>r.period===row.period).map(r=>({...r,token:c.token})));
+          checkUnion(row,parts);checkServices(row,parts);
         }
       }
     }
