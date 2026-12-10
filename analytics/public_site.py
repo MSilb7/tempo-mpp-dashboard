@@ -11,7 +11,7 @@ from analytics.dashboard import atomic
 from analytics.tokens import approved_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ('index.html', 'app.js', '404.html', 'robots.txt', '_headers')
+ASSETS = ('chart-format.mjs', 'index.html', 'app.js', '404.html', 'robots.txt', '_headers')
 INTRADAY_DAYS = {'minute': 31, 'hour': 366}
 MAX_SERIES_ROWS = 150_000
 MAX_EXPORT_BYTES = 20 * 1024 * 1024

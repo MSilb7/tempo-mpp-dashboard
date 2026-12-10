@@ -185,3 +185,13 @@ test('public campaign coverage rejects private fields, false completion and inco
   for(const mutate of mutations){const d=campaignData();mutate(d);
     await assert.rejects(deployStatic(stop,stop,'ACCOUNT','synthetic-site',bundle(d)),/public aggregate contract/);}
 });
+
+test('shared formatting module is the only additional allowed static asset',async()=>{
+  const release=bundle();
+  release.files['/chart-format.mjs']={...release.files['/app.js']};
+  let reached=false;
+  await assert.rejects(()=>deployStatic(async()=>{reached=true;throw new Error('validated');},async()=>{},'ACCOUNT','synthetic-site',release),/validated/);
+  assert.equal(reached,true);
+  release.files['/other.mjs']={...release.files['/app.js']};
+  await assert.rejects(()=>deployStatic(async()=>{},async()=>{},'ACCOUNT','synthetic-site',release),/Unexpected asset paths/);
+});

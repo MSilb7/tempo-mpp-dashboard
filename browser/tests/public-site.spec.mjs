@@ -23,7 +23,7 @@ const data={schemaVersion:1,release:'public-chain-aggregates-v1',synthetic:true,
     {id:'day:2026-01-08',start:'2026-01-08',end:'2026-01-08',label:'Day: 2026-01-08 through 2026-01-08',cells:[cell('token-1',second,[second],[{...second,period:'2026-01-05'}],[{...second,period:'2026-01-01'}]),cell('token-2',zero,[],[],[])]}
   ]};
 async function openPublic(page,previewURL,source=data) {
-  for(const [path,file,type] of [['/','public-site/index.html','text/html'],['/app.js','public-site/app.js','text/javascript'],['/style.css','overview.css','text/css']]) {
+  for(const [path,file,type] of [['/chart-format.mjs','public-site/chart-format.mjs','text/javascript'],['/','public-site/index.html','text/html'],['/app.js','public-site/app.js','text/javascript'],['/style.css','overview.css','text/css']]) {
     await page.route(previewURL+path,route=>route.fulfill({contentType:type,body:readFileSync(new URL('../../'+file,import.meta.url),'utf8')}));
   }
   await page.route(previewURL+'/public-data.json',route=>route.fulfill({json:source}));
@@ -53,7 +53,7 @@ test('public BI synchronizes chart, precomputed counts, sorting and window filte
   expect(await page.locator('#activity-chart').evaluate(el=>el.getBoundingClientRect().bottom<innerHeight)).toBe(true);
   await page.screenshot({path:testInfo.outputPath('public-bi-desktop.png'),fullPage:true});
   await page.getByRole('combobox',{name:'Sort periods by',exact:true}).selectOption('amountAtomic');
-  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['2026-01-05','2026-01-19','2026-01-08']);
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Jan 5, 2026','Jan 19, 2026','Jan 8, 2026']);
   await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('week');
   await expect(bars).toHaveCount(2);
   await expect(bars.first()).toHaveAttribute('aria-label','2026-01-05: 9.5 SYN');
@@ -202,7 +202,7 @@ test('public service attribution preserves coverage, shared gateways, unknowns a
   await expect(page.locator('#tx-count')).toHaveText('2');
   await expect(page.locator('#payer-count')).toHaveText('1');
   await expect(page.locator('#activity-chart [data-period]')).toHaveCount(2);
-  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['2026-01-05','2026-01-19']);
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Jan 5, 2026','Jan 19, 2026']);
   // Coverage remains explicitly scoped before the service filter.
   await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('50.0% of movements');
   await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('all');
@@ -347,7 +347,7 @@ for (const viewport of [{width:1280,height:900},{width:390,height:844}]) {
     await expect(bar).toHaveAttribute('aria-label','2026-01-05: 123.456789 SYN');
     await expect(bar.locator('title')).toHaveText('2026-01-05: 123.456789 SYN');
     const labels=page.locator('#activity-chart text[text-anchor=end]');
-    await expect(labels).toHaveText(['0','30.864198','61.728396','92.592594','123.456792']);
+    await expect(labels).toHaveText(['0','50','100','150']);
     const boxes=await labels.evaluateAll(nodes=>nodes.map(node=>{
       const box=node.getBBox(),bounds=node.ownerSVGElement.viewBox.baseVal;
       return {label:node.textContent,left:box.x,right:box.x+box.width,min:bounds.x,max:bounds.x+bounds.width};
@@ -438,7 +438,7 @@ test('minute and hour groupings preserve intraday spacing, exact values and sele
   const bars=page.locator('#activity-chart [data-period]');
   await expect(bars).toHaveCount(3);
   await expect(bars.nth(1)).toHaveAttribute('aria-label','2026-01-05T00:02:00Z: 3 USD');
-  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['2026-01-05T00:01:00Z','2026-01-05T00:02:00Z','2026-01-05T01:01:00Z']);
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Jan 5, 2026, 00:01 UTC','Jan 5, 2026, 00:02 UTC','Jan 5, 2026, 01:01 UTC']);
   const xs=await bars.evaluateAll(nodes=>nodes.map(n=>Number(n.getAttribute('x'))));
   expect((xs[2]-xs[1])/(xs[1]-xs[0])).toBeCloseTo(59);
   await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('hour');
@@ -503,7 +503,7 @@ test('dense minute charts retain all points with bounded labels and a paginated 
   await expect(page.locator('#period-page')).toHaveText('1001 observed buckets · Page 1 of 11');
   await page.getByRole('button',{name:'Next periods',exact:true}).click();
   await expect(page.locator('#period-page')).toHaveText('1001 observed buckets · Page 2 of 11');
-  await expect(page.locator('#aggregate-rows tr:first-child td:first-child')).toHaveText('2026-01-05T01:40:00Z');
+  await expect(page.locator('#aggregate-rows tr:first-child td:first-child')).toHaveText('Jan 5, 2026, 01:40 UTC');
 });
 
 test('legacy All avoids adding native token amounts or per-token distinct counts',async({page,previewURL})=>{
@@ -538,4 +538,48 @@ test('fully unvalued all-token selections stay unavailable through resize and se
   await expect(page.locator('#activity-chart')).toContainText('USD volume unavailable for this selection');
   await expect(page.locator('#activity-chart svg')).toHaveCount(0);
   await expect(page.locator('#payment-count')).toHaveText('4');
+});
+
+test('public currency axes and calendar labels stay concise with exact details intact',async({page,previewURL},testInfo)=>{
+  const source=usageData();
+  await openPublic(page,previewURL,source);
+  await expect(page.locator('#activity-chart text[text-anchor=end]')).toHaveText(['$0','$1','$2','$3','$4','$5']);
+  await expect(page.locator('#activity-chart [data-axis=date]')).toHaveText(['Jan 5']);
+  await expect(page.locator('#amount')).toHaveText('4.5 USD');
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('month');
+  await expect(page.locator('#activity-chart [data-axis=date]')).toHaveText(['Jan 2026']);
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Jan 2026']);
+  await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('hour');
+  await expect(page.locator('#activity-chart [data-axis=date]').first()).toContainText('Jan 5, 00:00 UTC');
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:testInfo.outputPath('formatted-chart-mobile.png'),fullPage:true});
+  const bounds=await page.locator('#activity-chart text').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBBox();return {box:{x:b.x,width:b.width},width:n.ownerSVGElement.viewBox.baseVal.width};}));
+  for(const {box,width} of bounds) {expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);}
+});
+
+test('millions use compact currency ticks and cross-year daily axes retain years',async({page,previewURL},testInfo)=>{
+  const large=usageData();
+  const scaleAmounts=value=>{if(!value || typeof value!=='object') return;
+    for(const [key,item] of Object.entries(value)) {if(key==='amountAtomic') value[key]=String(BigInt(item)*10000000n);else scaleAmounts(item);}
+  };
+  scaleAmounts(large);
+  await openPublic(page,previewURL,large);
+  await expect(page.locator('#activity-chart text[text-anchor=end]')).toHaveText(['$0','$10M','$20M','$30M','$40M','$50M']);
+  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 45000000 USD');
+  const center=await page.locator('#activity-chart [data-period]').evaluate(n=>Number(n.getAttribute('x'))+Number(n.getAttribute('width'))/2);
+  const dateX=await page.locator('#activity-chart [data-axis=date]').getAttribute('x');
+  expect(Number(dateX)).toBeCloseTo(center);
+  await page.screenshot({path:testInfo.outputPath('compact-millions-desktop.png'),fullPage:true});
+  const years=structuredClone(data);
+  years.tokens=[years.tokens[0]];
+  years.coverage.start='2026-12-31';years.coverage.end='2027-01-01';
+  years.windows=[{id:'all',start:years.coverage.start,end:years.coverage.end,label:'All observed dates',cells:[
+    cell('token-1',{...all,amountAtomic:'9500000',movements:3,transactions:2},[{...first,period:'2026-12-31'},{...second,period:'2027-01-01'}],[],[])]}];
+  await openPublic(page,previewURL,years);
+  const dates=await page.locator('#activity-chart [data-axis=date]').allTextContents();
+  expect(dates).toContain('Dec 31, 2026');
+  // Sparse labels may omit the last point at a narrow edge; every shown label
+  // must include its year, and the exact table contains both boundary dates.
+  expect(dates.every(d=>/2026|2027/.test(d))).toBe(true);
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Dec 31, 2026','Jan 1, 2027']);
 });
