@@ -54,3 +54,34 @@ export function periodLabel(value, cadence='day', {includeYear=true}={}) {
   return cadence==='week'?`Week of ${date}`:date;
 }
 export function sameYear(periods) {return new Set(periods.map(p=>p.slice(0,4))).size===1;}
+
+// Exact non-chart labels: group integer digits without Number coercion or rounding.
+export function exactNumber(value, decimals=0) {
+  if(value===null || value===undefined) return 'Unavailable';
+  if(typeof value==='number' && !Number.isSafeInteger(value)) throw new RangeError('Expected a safe integer or exact integer string');
+  if(!Number.isInteger(decimals) || decimals<0 || decimals>255) throw new RangeError('Invalid decimal scale');
+  const n=BigInt(value), a=magnitude(n), scale=10n**BigInt(decimals);
+  const integer=(a/scale).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  const fraction=(a%scale).toString().padStart(decimals,'0').replace(/0+$/,'');
+  return `${n<0n?'−':''}${integer}${fraction?'.'+fraction:''}`;
+}
+export function exactAmount(value,token) {
+  if(value===null || value===undefined) return 'Unavailable';
+  return token.decimals==null?`${exactNumber(value)} atomic units`:
+    `${exactNumber(value,token.decimals)} ${token.symbol || 'tokens'}`;
+}
+export function shareLabel(part,total) {
+  const n=BigInt(part), d=BigInt(total);
+  if(d<=0n) return 'Unavailable';
+  const tenths=(n*1000n+d/2n)/d;
+  if(n>0n && tenths===0n) return '<0.1%';
+  return `${exactNumber(tenths/10n)}.${tenths%10n}%`;
+}
+export function dateLabel(value) {return value?periodLabel(value,'day'):'Unavailable';}
+export function timestampLabel(value) {
+  if(!value) return 'Unavailable';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(value)) return dateLabel(value);
+  // Retain source sub-second precision; all stored timestamps are UTC.
+  const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2}(?:\.\d+)?)(?:Z|\+00:00)$/.exec(value);
+  return m?`${dateLabel(m[1])}, ${m[2]} UTC`:value;
+}

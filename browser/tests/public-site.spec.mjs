@@ -71,7 +71,7 @@ test('public BI synchronizes chart, precomputed counts, sorting and window filte
   await expect(bars).toHaveCount(1);
   await page.getByRole('link',{name:'View methodology',exact:true}).click();
   await expect(page.locator('#methodology')).toHaveAttribute('open','');
-  await expect(page.locator('#coverage')).toContainText('Acquired 2026-02-01');
+  await expect(page.locator('#coverage')).toContainText('Acquired Feb 1, 2026');
   await expect(page.locator('#payment-rows, #funding-rows, #funding-composition')).toHaveCount(0);
   await expect(page.locator('#funding-panel')).toContainText('Reported and inferred funding are excluded');
 });
@@ -79,8 +79,8 @@ test('public BI synchronizes chart, precomputed counts, sorting and window filte
 test('public BI isolates exact token amounts and treats empty sample cells as unobserved',async({page,previewURL})=>{
   await openPublic(page,previewURL);
   await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
-  await expect(page.locator('#amount')).toHaveText('9007199254740993 atomic units');
-  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 9007199254740993 atomic units');
+  await expect(page.locator('#amount')).toHaveText('9,007,199,254,740,993 atomic units');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 9,007,199,254,740,993 atomic units');
   await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('day:2026-01-08');
   await expect(page.locator('#amount')).toHaveText('0 atomic units');
   await expect(page.getByRole('status')).toContainText('does not establish zero chain activity');
@@ -234,7 +234,7 @@ test('public service filters retain custom-range nonadditivity, token isolation 
   await expect(page.locator('#activity-chart [data-period]')).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('does not establish zero chain activity');
   await page.getByRole('combobox',{name:'Service',exact:true}).selectOption('service-3');
-  await expect(page.locator('#amount')).toHaveText('9007199254740993 atomic units');
+  await expect(page.locator('#amount')).toHaveText('9,007,199,254,740,993 atomic units');
   await expect(page.locator('#service-coverage [data-status=unknown]')).toContainText('100.0% of volume');
   await page.getByLabel('From',{exact:true}).fill('2026-01-20');
   await expect(page.locator('#amount')).toHaveText('—');
@@ -292,8 +292,8 @@ test('acquisition coverage distinguishes completed, partial and unqueried UTC da
   await expect(page.locator('#acquisition-panel')).toContainText('before dashboard filters');
   await expect(page.locator('#acquisition-note')).toContainText('unqueried windows may contain additional receipts');
   await expect(page.locator('#acquisition-rows tr td:nth-child(2)')).toHaveText(['Selected windows complete','Pending','Partial']);
-  await expect(page.locator('#acquisition-rows tr[data-date="2026-01-06"] td')).toHaveText(['2026-01-06','Pending','0 / 2','0','2','0 / 0','0']);
-  await expect(page.locator('#acquisition-rows tr[data-date="2026-01-08"] td')).toHaveText(['2026-01-08','Partial','1 / 2','2','1','2 / 3','1']);
+  await expect(page.locator('#acquisition-rows tr[data-date="2026-01-06"] td')).toHaveText(['Jan 6, 2026','Pending','0 / 2','0','2','0 / 0','0']);
+  await expect(page.locator('#acquisition-rows tr[data-date="2026-01-08"] td')).toHaveText(['Jan 8, 2026','Partial','1 / 2','2','1','2 / 3','1']);
   await page.getByLabel('From',{exact:true}).fill('2026-01-06');
   await page.getByLabel('Through',{exact:true}).fill('2026-01-06');
   for(const id of ['amount','payment-count','tx-count','payer-count','recipient-count']) await expect(page.locator('#'+id)).toHaveText('No observations');
@@ -323,7 +323,7 @@ test('acquisition details fit mobile and retain scope through token and tab filt
   await page.screenshot({path:testInfo.outputPath('public-acquisition-mobile.png'),fullPage:true});
   await page.locator('#filter-panel summary').click();
   await page.getByRole('combobox',{name:'Token',exact:true}).selectOption('token-2');
-  await expect(page.locator('#amount')).toHaveText('9007199254740993 atomic units');
+  await expect(page.locator('#amount')).toHaveText('9,007,199,254,740,993 atomic units');
   await page.getByRole('button',{name:'Funding',exact:true}).click();
   await expect(page.locator('#acquisition-summary')).toHaveText('3/6 windows complete · 7/8 discovered receipts verified');
   await expect(page.locator('#funding-panel')).toContainText('Reported and inferred funding are excluded');
@@ -491,7 +491,7 @@ test('dense minute charts retain all points with bounded labels and a paginated 
   source.windows[0].cells[0].series.minute=Array.from({length:1001},(_,i)=>({...base,period:new Date(Date.UTC(2026,0,5,0,i<500?i:i+1)).toISOString().replace('.000Z','Z')}));
   await openPublic(page,previewURL,source);
   await page.getByRole('combobox',{name:'Group chart by',exact:true}).selectOption('minute');
-  await expect(page.locator('#activity-chart path[aria-label]')).toHaveAttribute('aria-label','1001 observed buckets; exact values in the paginated table');
+  await expect(page.locator('#activity-chart path[aria-label]')).toHaveAttribute('aria-label','1,001 observed buckets; exact values in the paginated table');
   const line=await page.locator('#activity-chart path[aria-label]').getAttribute('d');
   expect(line.match(/[ML]/g)).toHaveLength(1001);
   expect(line.match(/M/g)).toHaveLength(2); // Break at the missing minute.
@@ -500,9 +500,9 @@ test('dense minute charts retain all points with bounded labels and a paginated 
   expect((await marks.getAttribute('d')).match(/v0.01/g)).toHaveLength(1001); // Isolated points stay visible.
   expect(await page.locator('#activity-chart text').count()).toBeLessThan(20);
   await expect(page.locator('#aggregate-rows tr')).toHaveCount(100);
-  await expect(page.locator('#period-page')).toHaveText('1001 observed buckets · Page 1 of 11');
+  await expect(page.locator('#period-page')).toHaveText('1,001 observed buckets · Page 1 of 11');
   await page.getByRole('button',{name:'Next periods',exact:true}).click();
-  await expect(page.locator('#period-page')).toHaveText('1001 observed buckets · Page 2 of 11');
+  await expect(page.locator('#period-page')).toHaveText('1,001 observed buckets · Page 2 of 11');
   await expect(page.locator('#aggregate-rows tr:first-child td:first-child')).toHaveText('Jan 5, 2026, 01:40 UTC');
 });
 
@@ -565,7 +565,7 @@ test('millions use compact currency ticks and cross-year daily axes retain years
   scaleAmounts(large);
   await openPublic(page,previewURL,large);
   await expect(page.locator('#activity-chart text[text-anchor=end]')).toHaveText(['$0','$10M','$20M','$30M','$40M','$50M']);
-  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 45000000 USD');
+  await expect(page.locator('#activity-chart [data-period]')).toHaveAttribute('aria-label','2026-01-05: 45,000,000 USD');
   const center=await page.locator('#activity-chart [data-period]').evaluate(n=>Number(n.getAttribute('x'))+Number(n.getAttribute('width'))/2);
   const dateX=await page.locator('#activity-chart [data-axis=date]').getAttribute('x');
   expect(Number(dateX)).toBeCloseTo(center);
@@ -582,4 +582,48 @@ test('millions use compact currency ticks and cross-year daily axes retain years
   // must include its year, and the exact table contains both boundary dates.
   expect(dates.every(d=>/2026|2027/.test(d))).toBe(true);
   await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Dec 31, 2026','Jan 1, 2027']);
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Dec 31, 2026','Jan 1, 2027']);
+});
+
+for(const width of [1280,390]) test(`public exact tables and counters stay readable and sort numerically at ${width}px`,async({page,previewURL},testInfo)=>{
+  await page.setViewportSize({width,height:844});
+  const source=structuredClone(data);
+  // Invented aggregate-only display fixture with 9,000 versus 12,000: lexical sorting would be wrong.
+  const c=source.windows[0].cells[0];c.amountAtomic='22000000000';
+  const seen=new WeakSet();
+  function scaleCounts(value) {
+    if(!value || typeof value!=='object' || seen.has(value)) return;seen.add(value);
+    for(const [key,v] of Object.entries(value)) {
+      if(['movements','transactions','payerAddresses','recipientAddresses'].includes(key)) value[key]=v*1000;
+      else scaleCounts(v);
+    }
+  }
+  scaleCounts(source);
+  c.series.day[0].amountAtomic='9000000000';c.series.day[1].amountAtomic='12000000000';c.series.day[2].amountAtomic='1000000000';
+  c.series.week[0].amountAtomic='21000000000';c.series.week[1].amountAtomic='1000000000';
+  c.series.month[0].amountAtomic='22000000000';
+  const selected=source.windows[1].cells[0];selected.amountAtomic='12000000000';
+  for(const rows of Object.values(selected.series)) for(const row of rows) row.amountAtomic='12000000000';
+  await openPublic(page,previewURL,source);
+  await expect(page.locator('#amount')).toHaveText('22,000 SYN');
+  await expect(page.locator('#payment-count')).toHaveText('4,000');
+  await expect(page.locator('#tx-count')).toHaveText('3,000');
+  await expect(page.locator('#payer-count')).toHaveText('1,000');
+  await page.getByRole('combobox',{name:'Sort periods by',exact:true}).selectOption('amountAtomic');
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText(['Jan 8, 2026','Jan 5, 2026','Jan 19, 2026']);
+  await expect(page.locator('#aggregate-rows tr td:nth-child(2)')).toHaveText(['12,000 SYN','9,000 SYN','1,000 SYN']);
+  const table=page.getByRole('table',{name:'Observed periods',exact:true});
+  await expect(table.getByRole('columnheader',{name:'Movements',exact:true})).toHaveAttribute('scope','col');
+  await expect(page.locator('#aggregate-rows td').nth(1)).toHaveCSS('font-variant-numeric','tabular-nums');
+  const region=page.getByRole('region',{name:'Observed periods scroll area',exact:true});
+  await region.evaluate(el=>{el.scrollLeft=0;});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+  await page.screenshot({path:testInfo.outputPath(`exact-public-table-${width}.png`),fullPage:true});
+  await region.focus();await expect(region).toBeFocused();
+  if(width<800) {await page.keyboard.press('ArrowRight');await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);}
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(width<800) await page.locator('#filter-panel summary').click();
+  await page.getByRole('combobox',{name:'Period',exact:true}).selectOption('day:2026-01-08');
+  await expect(page.locator('#amount')).toHaveText('12,000 SYN');
+  await expect(page.locator('#payment-count')).toHaveText('1,000');
+  await expect(page.locator('#aggregate-rows tr')).toHaveCount(1);
 });

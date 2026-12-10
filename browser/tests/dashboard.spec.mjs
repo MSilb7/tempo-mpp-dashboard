@@ -139,9 +139,9 @@ test('a second synthetic token stays isolated and large amounts render exactly',
   await page.getByRole('combobox', {name: 'Payment role', exact: true}).selectOption('customer_charge');
   await metrics(page, '9.5 USDC.e', 2, 2, 1, 1);
   await page.getByRole('combobox', {name: 'Token', exact: true}).selectOption(token.id);
-  await metrics(page, '9007199254.740993 SYN', 1, 1, 1, 1);
+  await metrics(page, '9,007,199,254.740993 SYN', 1, 1, 1, 1);
   await expect(page.locator('#payment-rows')).not.toContainText('USDC.e');
-  await expect(page.locator('#funding-rows')).toContainText('9007199254.740993 SYN');
+  await expect(page.locator('#funding-rows')).toContainText('9,007,199,254.740993 SYN');
   await expect(page.locator('#credit-rows')).toContainText('No observed inbound funding');
   await page.getByRole('combobox', {name: 'Token', exact: true}).selectOption(data.tokens[0].id);
   await metrics(page, '9.5 USDC.e', 2, 2, 1, 1);
@@ -165,4 +165,58 @@ test('narrow viewport preserves visible evidence and keyboard-reachable filters'
   await expect(page.getByRole('combobox', {name: 'Period', exact: true})).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('From', {exact: true})).toBeFocused();
+});
+
+for(const width of [1280,390]) test(`exact grouped funding tables remain separate and keyboard accessible at ${width}px`,async({page,previewURL},testInfo)=>{
+  await page.setViewportSize({width,height:844});
+  const data=structuredClone(synthetic);
+  for(const list of [data.payments,data.allocations,data.credits]) for(const row of list) row.amount=String(BigInt(row.amount)*1000000n);
+  await page.route(`${previewURL}/api/dashboard`,route=>route.fulfill({json:data}));
+  await openDashboard(page,previewURL);
+  if(width<800) await page.locator('#filter-panel summary').click();
+  await page.getByRole('combobox',{name:'Payment role',exact:true}).selectOption('customer_charge');
+  await metrics(page,'9,500,000 USDC.e',2,2,1,1);
+  await page.getByRole('button',{name:'Funding',exact:true}).click();
+  await page.getByText('Funding evidence breakdown',{exact:true}).click();
+  expect(await fundingRows(page)).toEqual([
+    ['Free credit','operator-reported','reported','5,000,000 USDC.e','1'],
+    ['Inferred paid','model-inferred','low','500,000 USDC.e','1'],
+    ['Reported paid','operator-reported','reported','1,000,000 USDC.e','1'],
+    ['Reported paid','user-reported','reported','3,000,000 USDC.e','1'],
+  ]);
+  const exact=page.locator('#funding-rows tr').nth(1).locator('td').nth(3);
+  await expect(exact).toBeVisible(); // Precision is text, not a hover-only tooltip.
+  await expect(exact).toHaveCSS('font-variant-numeric','tabular-nums');
+  await expect(exact).toHaveCSS('text-align','right');
+  const region=page.getByRole('region',{name:'Funding evidence breakdown scroll area',exact:true});
+  await region.evaluate(el=>{el.scrollLeft=0;});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+  await page.screenshot({path:testInfo.outputPath(`funding-table-${width}.png`),fullPage:true});
+  await region.focus();await expect(region).toBeFocused();
+  if(width<800) {
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByText('Wallet funding received',{exact:true}).click();
+  await expect(page.locator('#credit-rows tr').first().locator('td').first()).toHaveText(/Jan \d+, 2026/);
+  await page.getByRole('button',{name:'Overview',exact:true}).click();
+  await page.getByText('Payment evidence',{exact:true}).click();
+  await expect(page.locator('#payment-rows tr').first().locator('td').first()).toHaveText('Jan 5, 2026');
+  await page.getByRole('combobox',{name:'Tool',exact:true}).selectOption('synthetic_search');
+  await page.getByLabel('Through',{exact:true}).fill('2026-01-05');
+  await metrics(page,'8,500,000 USDC.e',1,1,1,1);
+});
+
+test('tiny exact funding amounts remain readable with reported and inferred evidence',async({page,previewURL})=>{
+  const data=structuredClone(synthetic);data.tokens[0].decimals=18;
+  await page.route(`${previewURL}/api/dashboard`,route=>route.fulfill({json:data}));
+  await openDashboard(page,previewURL);
+  await page.getByRole('combobox',{name:'Payment role',exact:true}).selectOption('customer_charge');
+  await expect(page.locator('#amount')).toHaveText('0.0000000000095 USDC.e');
+  expect(await fundingRows(page)).toEqual([
+    ['Free credit','operator-reported','reported','0.000000000005 USDC.e','1'],
+    ['Inferred paid','model-inferred','low','0.0000000000005 USDC.e','1'],
+    ['Reported paid','operator-reported','reported','0.000000000001 USDC.e','1'],
+    ['Reported paid','user-reported','reported','0.000000000003 USDC.e','1'],
+  ]);
 });
