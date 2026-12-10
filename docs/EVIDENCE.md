@@ -1,5 +1,15 @@
 # Research basis
 
+## Scheduled recovery-loop configuration audit — 2026-12-10
+
+The existing local Tempo zero-discrepancies heartbeat was inspected through the supported automation interface and its saved configuration. It is ACTIVE, daily at 06:00 America/New_York, attached to the same chat/repository. The [December 10 scheduled receipt](quality/2026-12-10-1059.md) records actual execution of the earlier instructions; this audit did not run an additional full daily review or catalog refresh. No duplicate automation was created.
+
+Found and corrected prompt drift: the saved task still prohibited all deployment after PR #35 established the narrow verified post-merge serving workflow. Updated that exception and added daily recovery/ownership fault exploration, objective reconciliation and explicit tested-versus-missing acceptance reporting. Readback matched the complete submitted prompt and preserved ID, kind, name, cadence, active state and target chat. Updated scheduling configuration is verified; its next scheduled execution is not yet verified.
+
+Focused synthetic validation passes 11 Node campaign-authority checks and 21 Python acquisition-recovery, recovery and acquisition tests. These exercise old-checkpoint rejection against an independent current local authority, concurrent writer refusal, ownership loss, interrupted backup/staging, overlapping import and repeated SQLMesh publication. No new fault composition or distributed fencing implementation is claimed by this configuration audit. Full final-head browser/offline/container acceptance is recorded in the associated PR. Separate documentation/prompt review preserves the three-fix budget, existing Ready: no decisions, no paid calls/provisioning, evidence separation and the authorized catalog-only exception. No live warehouse, private job or credential was read; artifacts/logs remain ignored.
+
+The unresolved inventory remains two: C-REC1 and C-PUB1. Nothing in this audit closes recovery acceptance or establishes remote freshness, both-store rollback safety or cross-stage single-writer enforcement. The next scheduled run must include a new bounded recovery fault composition alongside its normal rotation and retain an explicit next untested case.
+
 ## Table and counter hosted acceptance — 2026-12-10
 
 [PR #34](https://github.com/MSilb7/tempo-mpp-dashboard/pull/34) passed all three [final-head CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48639133340) on `f25cc3764cd522d00e8390f508f0fa9994c5bef6`, including the network-disabled container eval; its tree matches merged revision `46b54a337a6a08d2c4a7d9d0664c9bb23dd26db0`. The new seven-file bundle passed the independent upload contract guard without network calls, then deployed to the existing static site as `3febb552c8eb49feb268614ed14841ba`. All seven hosted assets match the staged release byte-for-byte, with canonical HTML redirects followed. No-store, CSP, no-referrer and nosniff headers pass; `/api/dashboard`, `/latest.json`, `/.local/` and `/data/dashboard-demo.json` return 404.

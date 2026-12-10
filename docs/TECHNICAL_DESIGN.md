@@ -1,5 +1,9 @@
 # Technical design
 
+## Recurring recovery assurance — 2026-12-10
+
+The existing local scheduler invokes the [portable daily contract](CONTINUOUS_QUALITY.md), now with an explicit recovery/ownership fault-composition priority while C-REC1 remains open. It reuses existing synthetic suites and records expected versus observed dispatch/write and publication behavior. This changes audit orchestration, not the authority implementation, SQL schema, pipeline topology or cloud deployment. Saved automation configuration and observed execution remain separate evidence.
+
 ## Independent local campaign authority — 2026-12-10
 
 `lib/campaign-authority.mjs` adds an opt-in local writer and budget guard around the existing campaign runner. A separate fsynced record retains lifetime request counters across campaign-only rollback; UUID binding, exact counter reconciliation and a non-expiring owner lock precede dispatch. [Authority runbook and diagram](CAMPAIGN_AUTHORITY.md) own the interface, crash behavior and limits. Legacy campaigns are not migrated, the read-only assessment still denies resume, and distributed/cross-stage fencing remains outstanding. No analytics schema or metric semantics change.
