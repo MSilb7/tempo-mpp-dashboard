@@ -1,5 +1,9 @@
 # Research basis
 
+## Acquisition recovery assessment — 2026-12-10
+
+Eight synthetic tests verify read-only canonical campaign/receipt replay and catalog dependency checks, old-valid-capture refusal, corrupt ledger/missing receipt detection, unchanged approval/freshness, missing/busy stores, symlinks/limits, mid-assessment changes, an active catalog writer and parent-symlink aliases. The CLI returns exit 2 for valid-but-blocked evidence and exit 1 for invalid evidence; every report has `resumeAllowed: false`. The N-then-M request scenario proves that local integrity cannot renew allowance, not that a durable authority exists. No live evidence, source request, restored acquisition, remote object store or cloud writer was exercised. C-REC1 remains OPEN.
+
 Latest scheduled quality evidence: [December 10 receipt](quality/2026-12-10-1059.md) records the inspected revision, synthetic gate exits, Thursday FIFO expectations, unchanged catalog integrity/promotion and the two retained unresolved findings. Final candidate acceptance is recorded in the associated maintenance PR.
 
 ## Verified recovery object transport — 2026-12-09

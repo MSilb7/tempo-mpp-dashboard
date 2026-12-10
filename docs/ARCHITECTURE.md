@@ -220,3 +220,5 @@ flowchart LR
 ```
 
 A failed/partial import does not replace the last good publication. Per-day candidate counts remain RPC observations and known pending work; completing the selected scan does not prove chain completeness. Public unknown service identities and incomplete-day coverage remain visible.
+
+The [read-only acquisition recovery assessment](RECOVERY.md#read-only-acquisition-recovery-assessment) checks campaign/catalog dependencies and emits a blocked report. Its documented dataflow is observational only; it adds no runtime writer, restore authority or cloud resource.
