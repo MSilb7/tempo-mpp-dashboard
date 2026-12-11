@@ -65,10 +65,10 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
 .graph-controls select {width:auto;max-width:260px;}
 
 /* Whole-bucket breakdowns share colors and exact metric values with the stack. */
-.stacked-tooltip {position:fixed;z-index:1000;width:max-content;max-width:min(420px,calc(100vw - 16px));max-height: min(70vh,540px);overflow:auto;padding:14px;background:#fff;color:#24344c;border:1px solid #c7d2e3;border-radius:8px;box-shadow:0 5px 22px #10203b26;font-size:13px;white-space:normal;text-align:left;box-sizing:border-box;}
+.stacked-tooltip {position:fixed;z-index:1000;width:max-content;max-width:min(290px,calc(100vw - 16px));max-height:min(42vh,300px);overflow:auto;padding:8px 10px;background:#fff;color:#24344c;border:1px solid #c7d2e3;border-radius:8px;box-shadow:0 5px 22px #10203b26;font-size:12px;line-height:1.35;white-space:normal;text-align:left;box-sizing:border-box;}
 .stacked-tooltip[hidden] {display:none;}
-.stacked-tooltip ul {list-style:none;margin:10px 0;padding:0;}
-.stacked-tooltip li {display:grid;grid-template-columns:10px minmax(60px,1fr) auto;gap:8px;align-items:start;padding:5px 0;}
+.stacked-tooltip ul {list-style:none;margin:5px 0;padding:0;}
+.stacked-tooltip li {display:grid;grid-template-columns:10px minmax(60px,1fr) auto;gap:6px;align-items:start;padding:2px 0;}
 .tooltip-swatch {width:10px;height:10px;border-radius:2px;margin-top:4px;}
 .tooltip-values {display:flex;flex-direction:column;text-align:right;font-variant-numeric:tabular-nums;}
 .stacked-tooltip small {font-size:11px;color:#5e6e85;overflow-wrap:anywhere;}
@@ -76,3 +76,8 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
 .stacked-chart [data-bar-period]:focus-visible {outline:2px solid #315ac1;outline-offset:2px;}
 
 .stacked-tooltip li > span {min-width:0;overflow-wrap:anywhere;}
+
+.stacked-tooltip .tooltip-total {font-weight:600;border-bottom:1px solid #e3e8f0;padding:3px 0 5px;}
+.stacked-tooltip details {font-size:11px;margin-top:4px;}
+.stacked-tooltip summary {cursor:pointer;}
+.stacked-tooltip details div {overflow-wrap:anywhere;}

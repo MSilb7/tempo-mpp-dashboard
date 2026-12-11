@@ -1,5 +1,9 @@
 # Product brief
 
+## Compact chart inspection
+
+Chart inspection must answer “what is in this bucket?” with a compact total-first tooltip; basic bars show readable period and metric, grouped bars add ranked components. Preserve chart visibility and accessible precision.
+
 ## Safe pipeline continuation
 
 Resume and expand ingestion only with preserved consumed budgets, one writer through model/publication stages, canonical deduplication and explicit requested/queried/verified/pending coverage. [Local pipeline](LOCAL_PIPELINE.md) supplies the trusted-local implementation; account/cloud readiness and legacy migration remain separate gates.

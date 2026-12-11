@@ -1,5 +1,9 @@
 # Current state
 
+## Compact chart inspection
+
+Compact total-first chart tooltips are under synthetic acceptance. Basic activity bars gain readable period/value inspection. Existing public aggregate bytes and funding evidence distinctions remain unchanged.
+
 ## Local pipeline recovery — December 10, 2026
 
 Local pipeline ownership and coordinated recovery pass synthetic fault acceptance, including loss of active stores and retry after interrupted restore. Full-suite/container CI and review are recorded in the associated PR. [Runbook](LOCAL_PIPELINE.md) distinguishes the inherited OS lock, independent budget authority and generation-checked restore from unimplemented distributed/cloud fencing. No existing live campaign was migrated or expanded; C-REC1 remains open for remote continuity and legacy migration.

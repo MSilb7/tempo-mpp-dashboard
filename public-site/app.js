@@ -1,5 +1,5 @@
 import {renderGraph,selectedApp,graphCell} from './client-server.mjs';
-import {compactNumber,axisTicks,periodLabel,sameYear,exactNumber,exactAmount,dateLabel,timestampLabel,shareLabel,summaryUsd} from './chart-format.mjs';
+import {compactNumber,axisTicks,periodLabel,sameYear,exactNumber,exactAmount,dateLabel,timestampLabel,shareLabel,summaryUsd,positionTooltip} from './chart-format.mjs';
 const $ = id => document.getElementById(id);
 const amount = exactAmount;
 const isUsd = token => (token.id==='all' && !token.legacySingle) || token.usdPeg==='1';
@@ -19,9 +19,13 @@ function svgNode(tag, attrs={}, text='') {
   for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
   el.textContent = text; return el;
 }
+const chartEvents=new WeakMap();
+let chartTooltipId=0;
 function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric').value, chartTitle='Observed activity') {
   rows=rows || [];
   if(token.id==='all' && metric==='amountAtomic') rows=rows.filter(row=>!valuationUnavailable(row,token));
+  chartEvents.get(target)?.abort();
+  const events=new AbortController();chartEvents.set(target,events);
   target.replaceChildren();
   if (!rows.length) { const p=document.createElement('p');p.className='chart-empty';p.textContent='No observed payments in this selection.';target.append(p);return; }
   const value=r=>BigInt(r[metric]);
@@ -31,7 +35,7 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
   // Compact axes are display-only; exact token values remain in titles and tables.
   const width=Math.max(300,target.clientWidth),height=245,left=90,right=24,top=20,bottom=42;
   const plotH=height-top-bottom,plotW=width-left-right;
-  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`${chartTitle}: ${metricNames[metric]}`});
+  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'group','aria-label':`${chartTitle}: ${metricNames[metric]}`});
   for(const tick of ticks) {
     const y=top+plotH*(1-Number(tick*1000000n/max)/1000000);
     svg.append(svgNode('line',{x1:left,x2:width-right,y1:y,y2:y,class:'grid'}));
@@ -59,13 +63,32 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
     const marks=rows.map((row,i)=>`M${positions[i].toFixed(3)},${(top+plotH-Number(value(row)*1000000n/max)/1000000*plotH).toFixed(3)}v0.01`).join(' ');
     svg.append(svgNode('path',{d:marks,fill:'none',stroke:'var(--blue)','stroke-width':2,'stroke-linecap':'round','data-observed-points':rows.length,'aria-hidden':true}));
   }
+  const tip=document.createElement('div');tip.className='stacked-tooltip';tip.hidden=true;tip.tabIndex=0;tip.id=`activity-tooltip-${++chartTooltipId}`;tip.setAttribute('role','tooltip');
+  let active=null,pinned=false;
+  const hide=()=>{tip.hidden=true;active=null;pinned=false;};
+  const show=(row,anchor)=>{
+    active=anchor;tip.replaceChildren();
+    const heading=document.createElement('strong');heading.textContent=periodLabel(row.period,cadence);
+    const total=document.createElement('div');total.className='tooltip-total';total.textContent=`${metric==='amountAtomic'?(isUsd(token)?'USD equivalent':'Token volume'):metricNames[metric]}: ${metric==='amountAtomic'?summaryAmount(row,token):exactNumber(value(row))}`;
+    const details=document.createElement('details'),summary=document.createElement('summary'),exact=document.createElement('div');summary.textContent='Exact value';exact.textContent=format(value(row));details.append(summary,exact);tip.append(heading,total,details);
+    if(metric==='amountAtomic'&&token.id==='all'&&row.unvaluedMovements){const note=document.createElement('small');note.textContent=`${exactNumber(row.unvaluedMovements)} unvalued movements excluded.`;tip.append(note);}
+    details.addEventListener('toggle',()=>positionTooltip(tip,anchor,svg));tip.hidden=false;positionTooltip(tip,anchor,svg);
+  };
+  target.addEventListener('pointerleave',()=>{if(!pinned&&!target.contains(document.activeElement))hide();},{signal:events.signal});
+  target.addEventListener('focusout',e=>{if(!target.contains(e.relatedTarget))hide();},{signal:events.signal});
+  target.addEventListener('keydown',e=>{if(e.key==='Escape')hide();},{signal:events.signal});
+  document.addEventListener('pointerdown',e=>{if(!target.contains(e.target))hide();},{signal:events.signal});
+  for(const event of ['scroll','resize'])window.addEventListener(event,()=>{if(active&&!tip.hidden)positionTooltip(tip,active,svg);},{capture:true,signal:events.signal});
   let lastLabelX=-Infinity;
   rows.forEach((row,i)=>{
     const h=Number(value(row)*1000000n/max)/1000000*plotH,x=positions[i];
     if(!dense) {
       const valueLabel=format(value(row))+(metric==='amountAtomic' && token.id==='all' && row.unvaluedMovements>0?' (partial)':'');
       const rect=svgNode('rect',{x:x-barW/2,y:top+plotH-h,width:barW,height:h,rx:2,class:'bar',tabindex:0,'data-period':row.period,'aria-label':`${row.period}: ${valueLabel}`});
-      rect.append(svgNode('title',{},`${row.period}: ${valueLabel}`));svg.append(rect);
+      rect.setAttribute('role','button');rect.setAttribute('aria-describedby',tip.id);
+      rect.addEventListener('pointerenter',()=>{pinned=false;show(row,rect);});rect.addEventListener('focus',()=>show(row,rect));
+      rect.addEventListener('click',()=>{if(pinned&&active===rect)hide();else{pinned=true;show(row,rect);}});
+      rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rect.dispatchEvent(new Event('click'));}});svg.append(rect);
     }
     const label=periodLabel(row.period,cadence,{includeYear});
     const labelWidth=label.length*6.5,anchor='middle';
@@ -75,7 +98,7 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
       svg.append(svgNode('text',{x:labelX,y:height-14,'text-anchor':anchor,'data-axis':'date'},label));lastLabelX=labelLeft+labelWidth;
     }
   });
-  target.append(svg);
+  target.append(svg,tip);
 }
 
 const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);

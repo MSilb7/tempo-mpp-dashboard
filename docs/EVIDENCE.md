@@ -1,5 +1,9 @@
 # Research basis
 
+## Compact chart inspection
+
+Compact tooltip acceptance covers ranked groups, totals, exact-value expansion, basic-bar inspection, keyboard/tap dismissal and desktop/mobile bounds using synthetic data. Validation results and release state are recorded in the associated PR.
+
 ## Local pipeline recovery acceptance — 2026-12-10
 
 Synthetic fault tests exercise an actual killed supervisor with a surviving lock-holding child, competing writers, owner loss before publication, restored receipt continuation, idempotent import, stale/corrupt capture rejection and unchanged catalog pointers. All inputs are invented; no live acquisition, paid call, cloud provisioning or migration. Local acceptance includes 155 Python tests on the initial integrated revision, 88 Node tests and the offline end-to-end eval; final ownership/restore refinements pass focused recovery tests. Final-head full-suite/container CI is recorded with the implementation PR.
