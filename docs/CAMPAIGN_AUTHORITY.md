@@ -1,5 +1,7 @@
 # Independent local campaign budget authority
 
+**Migration update:** explicit reviewed local memo-campaign migration is now provided by [the pipeline runbook](LOCAL_PIPELINE.md#reviewed-legacy-campaign-migration). Earlier statements below about migration being unimplemented describe the original slice. Consumed allowance remains immutable; SQLite/cloud migration is still unsupported.
+
 Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and legacy migration remain outstanding.
 
 The opt-in guarded runner keeps consumed request allowance outside the campaign checkpoint/backup directory. It is implemented for cooperating processes on a trusted local filesystem, using Node's atomic directory creation, fsynced files and rename. It does not provide a distributed lease, remote freshness proof, SQLMesh/catalog fencing or automatic recovery. The existing unguarded runner remains available for legacy campaigns; a guarded checkpoint cannot dispatch through it.

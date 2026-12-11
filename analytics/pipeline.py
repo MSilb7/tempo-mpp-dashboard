@@ -79,6 +79,54 @@ def initialize(coordinator, config, campaign, warehouse, catalog=None, *, synthe
     return spec['id']
 
 
+def migrate(coordinator,campaign,warehouse,checkpoint_sha,ledger_sha,*,catalog=None):
+    """One-time quiescent local migration. Digests pin reviewed current history.
+
+    Failure leaves a migration lock and incomplete coordinator for inspection;
+    it never resets consumed requests or silently retries a partial migration.
+    """
+    from contextlib import ExitStack
+    from analytics.workflow import locked
+    if os.environ.get('TEMPO_BACKEND','duckdb')!='duckdb': raise ValueError('Local migration only')
+    root=Path(coordinator).absolute();home=Path(campaign).absolute();wh=Path(warehouse).absolute()
+    stores=dict(campaign=str(home),warehouse=str(wh))
+    if catalog is not None:stores['catalog']=str(Path(catalog).absolute())
+    disjoint([root,*stores.values()])
+    if any(Path(p).resolve()!=Path(p) for p in [str(root),*stores.values()]):raise ValueError('Symlink migration paths forbidden')
+    if root.exists() or any((Path(p)/MARKER).exists() for p in stores.values()):raise ValueError('Existing migration/binding')
+    if not (wh/'warehouse.duckdb').is_file():raise ValueError('Existing reviewed warehouse required')
+    for name,digest in [('checkpoint.json',checkpoint_sha),('requests.jsonl',ledger_sha)]:
+        if hashlib.sha256((home/name).read_bytes()).hexdigest()!=digest:raise ValueError('Reviewed migration input changed')
+    with ExitStack() as stack:
+        stack.enter_context(locked(wh))
+        from analytics.backend import connect
+        state=read(home/'checkpoint.json')
+        if not state.get('servingValid') or not state.get('latestManifest'):raise ValueError('Validated current manifest required')
+        with connect(wh) as db:
+            current=db.execute('SELECT manifest_id FROM raw.acquisition_current').fetchall()
+            if current!=[(state['latestManifest']['sha256'],)]:raise ValueError('Warehouse must match current campaign manifest before migration')
+        if catalog is not None:
+            from analytics.catalog import _locked
+            stack.enter_context(_locked(Path(stores['catalog'])))
+        lock=home/'.writer-lock';lock.mkdir(mode=0o700)
+        token=str(uuid.uuid4());write(lock/'migration-owner.json',dict(token=token))
+        # Failure deliberately retains lock: do not unlock a partly bound campaign.
+        root.mkdir(parents=True,mode=0o700)
+        write(root/'migration.json',dict(schemaVersion=1,status='incomplete',checkpointSha256=checkpoint_sha,ledgerSha256=ledger_sha))
+        script="import {migrateCampaignAuthority} from './lib/campaign-authority.mjs';console.log(JSON.stringify(await migrateCampaignAuthority(process.argv[1],process.argv[2],JSON.parse(process.argv[3]))));"
+        result=subprocess.run(['node','--input-type=module','-e',script,str(home),str(root/'budget'),json.dumps(dict(lockToken=token,checkpointSha256=checkpoint_sha,ledgerSha256=ledger_sha))],cwd=ROOT,check=True,capture_output=True,text=True)
+        report=json.loads(result.stdout);write(root/'config.json',report['config'])
+        stores['budget']=str(root/'budget')
+        spec=dict(schemaVersion=1,kind='local-pipeline',id=str(uuid.uuid4()),synthetic=report['synthetic'],stores=stores,generation=0)
+        # Bind every writer before exposing a usable coordinator.
+        for path in stores.values():write(Path(path)/MARKER,dict(id=spec['id'],coordinator=str(root)))
+        write(root/'pipeline.json',spec)
+        write(root/'migration.json',dict(schemaVersion=1,status='complete',checkpointSha256=checkpoint_sha,ledgerSha256=ledger_sha,counters=report['counters'],campaignId=report['campaignId']))
+        if read(lock/'migration-owner.json')['token']!=token:raise ValueError('Migration owner changed')
+        shutil.rmtree(lock)
+        return dict(migrated=True,counters=report['counters'],requiresAuditedReplay=True,cloudReady=False)
+
+
 class Owner:
     def __init__(self, root, spec, fd, operation):
         self.root,self.spec,self.fd,self.operation=root,spec,fd,operation
@@ -135,6 +183,7 @@ def owner(coordinator, *, operation='work'):
         try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError: raise ValueError('Pipeline writer is active') from None
         spec=read(root/'pipeline.json')
+        if (root/'migration.json').exists() and read(root/'migration.json')['status']!='complete':raise ValueError('Incomplete migration requires inspection')
         if operation not in ('work','restore'): raise ValueError('Invalid owner operation')
         if operation=='work':
             spec['generation']+=1
@@ -272,6 +321,7 @@ def main():
     parser.add_argument('--coordinator',type=Path,required=True)
     commands=parser.add_subparsers(dest='command',required=True)
     init=commands.add_parser('init');init.add_argument('--config',type=Path,required=True);init.add_argument('--campaign',type=Path,required=True);init.add_argument('--warehouse',type=Path,required=True);init.add_argument('--catalog',type=Path)
+    mig=commands.add_parser('migrate');mig.add_argument('--campaign',type=Path,required=True);mig.add_argument('--warehouse',type=Path,required=True);mig.add_argument('--catalog',type=Path);mig.add_argument('--checkpoint-sha',required=True);mig.add_argument('--ledger-sha',required=True)
     commands.add_parser('run');commands.add_parser('import-latest')
     cap=commands.add_parser('capture');cap.add_argument('--bundle',type=Path,required=True)
     res=commands.add_parser('restore');res.add_argument('--bundle',type=Path,required=True);res.add_argument('--destination',type=Path,required=True);res.add_argument('--manifest-sha',required=True)
@@ -282,6 +332,7 @@ def main():
         if path is not None and not path.resolve().is_relative_to((ROOT/'.local').resolve()):parser.error('Pipeline stores must remain in ignored .local')
     try:
         if args.command=='init':result=initialize(args.coordinator,read(args.config),args.campaign,args.warehouse,args.catalog)
+        elif args.command=='migrate':result=migrate(args.coordinator,args.campaign,args.warehouse,args.checkpoint_sha,args.ledger_sha,catalog=args.catalog)
         else:
             with owner(args.coordinator,operation='restore' if args.command=='restore' else 'work') as session:
                 if args.command=='run':result=session.run()
