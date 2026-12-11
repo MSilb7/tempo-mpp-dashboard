@@ -34,7 +34,7 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
   const ticks=axisTicks(rows.reduce((n,r)=>value(r)>n?value(r):n,1n),{amount:metric==='amountAtomic'});
   const max=ticks.at(-1),cadence=$('cadence').value,includeYear=!sameYear(rows.map(r=>r.period));
   // Compact axes are display-only; exact token values remain in titles and tables.
-  const width=Math.max(300,target.clientWidth),height=245,left=90,right=24,top=20,bottom=42;
+  const width=Math.max(300,target.clientWidth),height=Math.max(120,Math.min(245,innerHeight*.32)),left=90,right=24,top=20,bottom=42;
   const plotH=height-top-bottom,plotW=width-left-right;
   const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'group','aria-label':`${chartTitle}: ${metricNames[metric]}`});
   for(const tick of ticks) {
@@ -65,21 +65,21 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
     svg.append(svgNode('path',{d:marks,fill:'none',stroke:'var(--blue)','stroke-width':2,'stroke-linecap':'round','data-observed-points':rows.length,'aria-hidden':true}));
   }
   const tip=document.createElement('div');tip.className='stacked-tooltip';tip.hidden=true;tip.tabIndex=0;tip.id=`activity-tooltip-${++chartTooltipId}`;tip.setAttribute('role','tooltip');
-  let active=null,pinned=false;
+  let active=null,pinned=false,cursor=null,hoverDismissed=false;
   const hide=()=>{tip.hidden=true;active=null;pinned=false;};
-  const show=(row,anchor)=>{
-    active=anchor;tip.replaceChildren();
+  const show=(row,anchor,event=null)=>{
+    cursor=event?{x:event.clientX,y:event.clientY}:null;active=anchor;tip.replaceChildren();
     const heading=document.createElement('strong');heading.textContent=periodLabel(row.period,cadence);
     const total=document.createElement('div');total.className='tooltip-total';total.textContent=`${metric==='amountAtomic'?(isUsd(token)?'USD equivalent':'Token volume'):metricNames[metric]}: ${metric==='amountAtomic'?summaryAmount(row,token):exactNumber(value(row))}`;
     const details=document.createElement('details'),summary=document.createElement('summary'),exact=document.createElement('div');summary.textContent='Exact value';exact.textContent=format(value(row));details.append(summary,exact);tip.append(heading,total,details);
     if(metric==='amountAtomic'&&token.id==='all'&&row.unvaluedMovements){const note=document.createElement('small');note.textContent=`${exactNumber(row.unvaluedMovements)} unvalued movements excluded.`;tip.append(note);}
-    details.addEventListener('toggle',()=>positionTooltip(tip,anchor,svg));tip.hidden=false;positionTooltip(tip,anchor,svg);
+    details.addEventListener('toggle',()=>positionTooltip(tip,anchor,svg,cursor));tip.hidden=false;positionTooltip(tip,anchor,svg,cursor);
   };
   target.addEventListener('pointerleave',()=>{if(!pinned&&!target.contains(document.activeElement))hide();},{signal:events.signal});
   target.addEventListener('focusout',e=>{if(!target.contains(e.relatedTarget))hide();},{signal:events.signal});
-  target.addEventListener('keydown',e=>{if(e.key==='Escape')hide();},{signal:events.signal});
+  target.addEventListener('keydown',e=>{if(e.key==='Escape'){hoverDismissed=true;hide();}},{signal:events.signal});
   document.addEventListener('pointerdown',e=>{if(!target.contains(e.target))hide();},{signal:events.signal});
-  for(const event of ['scroll','resize'])window.addEventListener(event,()=>{if(active&&!tip.hidden)positionTooltip(tip,active,svg);},{capture:true,signal:events.signal});
+  for(const event of ['scroll','resize'])window.addEventListener(event,()=>{if(active&&!tip.hidden)positionTooltip(tip,active,svg,cursor);},{capture:true,signal:events.signal});
   let lastLabelX=-Infinity;
   rows.forEach((row,i)=>{
     const h=Number(value(row)*1000000n/max)/1000000*plotH,x=positions[i];
@@ -87,8 +87,8 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
       const valueLabel=format(value(row))+(metric==='amountAtomic' && token.id==='all' && row.unvaluedMovements>0?' (partial)':'');
       const rect=svgNode('rect',{x:x-barW/2,y:top+plotH-h,width:barW,height:h,rx:2,class:'bar',tabindex:0,'data-period':row.period,'aria-label':`${row.period}: ${valueLabel}`});
       rect.setAttribute('role','button');rect.setAttribute('aria-describedby',tip.id);
-      rect.addEventListener('pointerenter',()=>{pinned=false;show(row,rect);});rect.addEventListener('focus',()=>show(row,rect));
-      rect.addEventListener('click',()=>{if(pinned&&active===rect)hide();else{pinned=true;show(row,rect);}});
+      rect.addEventListener('pointerenter',e=>{if(!pinned&&!hoverDismissed)show(row,rect,e);});rect.addEventListener('pointermove',e=>{if(!pinned&&(!hoverDismissed||e.movementX||e.movementY)){hoverDismissed=false;cursor={x:e.clientX,y:e.clientY};if(active!==rect)show(row,rect,e);else positionTooltip(tip,rect,svg,cursor);}});rect.addEventListener('focus',()=>show(row,rect));
+      rect.addEventListener('click',e=>{if(pinned&&active===rect)hide();else{pinned=true;show(row,rect,e.detail?e:null);}});
       rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rect.dispatchEvent(new Event('click'));}});svg.append(rect);
     }
     const label=periodLabel(row.period,cadence,{includeYear});

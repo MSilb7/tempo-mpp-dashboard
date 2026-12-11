@@ -81,3 +81,11 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
 .stacked-tooltip details {font-size:11px;margin-top:4px;}
 .stacked-tooltip summary {cursor:pointer;}
 .stacked-tooltip details div {overflow-wrap:anywhere;}
+
+/* Chart coordinates track CSS pixels; labels never grow with a wide SVG. */
+.stacked-chart svg {display:block;width:100%;height:auto;max-height:32vh;}
+.stacked-chart svg text {font-family:inherit;font-size:11px;fill:var(--muted);}
+.graph-legend {font-size:11px;line-height:1.4;max-height:14vh;overflow:auto;}
+.graph-legend span {border-left-width:8px!important;}
+.chart {min-height:0;}
+#payment-flow > svg {max-height:55vh;font-family:inherit;}

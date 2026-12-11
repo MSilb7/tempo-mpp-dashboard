@@ -1,5 +1,9 @@
 # Product brief
 
+## Cursor inspection and chart sizing
+
+Chart inspection follows the mouse cursor, while keyboard inspection retains a stable mark anchor. Chart typography matches the BI interface, and each plot/axes/legend fits within one viewport.
+
 ## Legacy campaign migration
 
 Existing campaign migration must preserve consumed allowance and use pinned current evidence. Expand exhausted campaigns only through separately bounded new-day scopes, with explicit campaign/day coverage.

@@ -1,4 +1,4 @@
-import {summaryUsd,exactAmount,exactNumber,dateLabel,compactNumber,positionTooltip} from './chart-format.mjs';
+import {summaryUsd,exactAmount,exactNumber,dateLabel,compactNumber,positionTooltip,periodLabel,sameYear} from './chart-format.mjs';
 export const titles={clients:'Apps & clients',servers:'Tools & services',edges:'App → tool connections'};
 export const descriptions={clients:'Apps, agents or backends declaring the memo’s client field—not necessarily a frontend or verified originating UI.',servers:'Underlying tools or service gateways inferred from the memo’s server field. Shared gateways do not identify downstream tools.',edges:'Each payment’s client → server pair. A transaction can contain several pairs; this is not proof of an API call or delivery.'};
 const zeros=()=>({amountAtomic:'0',usdAtomic:'0',movements:0,transactions:null,payers:null,unvalued:0,clientFingerprints:null,resolvedClients:null,payerConcentration:null,clientConcentration:null});
@@ -43,11 +43,11 @@ function mixChart(parent,series,kind,rows,labels,explicit,metric,decimals,title)
  if(!max){parent.append(node('p','No valued activity for this chart.'));return;}
  const wrapper=node('div',undefined,'stacked-chart');
  const tooltip=node('div',undefined,'stacked-tooltip');tooltip.hidden=true;tooltip.tabIndex=0;tooltip.id=`stacked-tooltip-${++tooltipSequence}`;tooltip.setAttribute('role','tooltip');
- let active=null,pinned=false;
+ let active=null,pinned=false,cursor=null,hoverDismissed=false;
  const hide=()=>{tooltip.hidden=true;active=null;pinned=false;};
- const position=anchor=>positionTooltip(tooltip,anchor,wrapper.querySelector('svg'));
- const show=(d,anchor)=>{
- active=anchor;
+ const position=anchor=>positionTooltip(tooltip,anchor,wrapper.querySelector('svg'),cursor);
+ const show=(d,anchor,event=null)=>{
+ cursor=event?{x:event.clientX,y:event.clientY}:null;active=anchor;
  const total=d.parts.reduce((n,[,v])=>n+v,0n),format=v=>metric==='usdAtomic'?summaryUsd(v,decimals):exactNumber(v);
  tooltip.replaceChildren(node('strong',dateLabel(d.period)),node('div',`Total ${metric==='usdAtomic'?'USD equivalent':'payments'}: ${format(total)}`,'tooltip-total'));
  const list=node('ul'),details=node('details'),exact=node('div');details.append(node('summary','Exact values'));
@@ -63,17 +63,24 @@ function mixChart(parent,series,kind,rows,labels,explicit,metric,decimals,title)
  };
  wrapper.addEventListener('pointerleave',()=>{if(!pinned&&!wrapper.contains(document.activeElement))hide();});
  wrapper.addEventListener('focusout',event=>{if(!wrapper.contains(event.relatedTarget))hide();});
- wrapper.addEventListener('keydown',event=>{if(event.key==='Escape'){hide();event.stopPropagation();}});
+ wrapper.addEventListener('keydown',event=>{if(event.key==='Escape'){hoverDismissed=true;hide();event.stopPropagation();}});
  document.addEventListener('pointerdown',event=>{if(!wrapper.contains(event.target))hide();},{signal:tooltipEvents.signal});
  window.addEventListener('scroll',()=>{if(active&&!tooltip.hidden)position(active);},{capture:true,signal:tooltipEvents.signal});
  window.addEventListener('resize',()=>{if(active&&!tooltip.hidden)position(active);},{signal:tooltipEvents.signal});
- const pic=svg('svg',{viewBox:'0 0 900 230',role:'group','aria-label':title});const times=folded.map(d=>Date.parse(d.period)),span=times.at(-1)-times[0];
- for(const [fraction,y] of [[0,190],[1,20]])pic.append(svg('text',{x:5,y},metric==='usdAtomic'?compactNumber(fraction?max:0n,decimals,{usd:true}):exactNumber(fraction?max:0n)));
- folded.forEach((d,i)=>{let y=190;const x=span?100+(times[i]-times[0])/span*755:450,width=Math.min(28,700/Math.max(1,folded.length));for(const [g,v]of d.parts){if(!color.has(g))color.set(g,colors[next++%colors.length]);const h=Number(v*1000000n/max)/1000000*170;pic.append(svg('rect',{x,y:y-h,width,height:h,fill:color.get(g),'aria-hidden':'true'}));y-=h;}
- const hit=svg('rect',{x,y:20,width,height:170,fill:'transparent',tabindex:0,role:'button','aria-label':`${dateLabel(d.period)} · ${title} · show group values`,'aria-describedby':tooltip.id,'data-bar-period':d.period});
- hit.addEventListener('pointerenter',()=>{pinned=false;show(d,hit);});hit.addEventListener('focus',()=>show(d,hit));hit.addEventListener('click',()=>{if(pinned&&active===hit)hide();else{pinned=true;show(d,hit);}});hit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();hit.dispatchEvent(new Event('click'));}});pic.append(hit);
+ const pic=svg('svg',{role:'group','aria-label':title});const times=folded.map(d=>Date.parse(d.period)),span=times.at(-1)-times[0];
+ const draw=(w=900)=>{
+ hide();const height=Math.max(120,Math.min(260,innerHeight*.32)),bottom=height-30,plotH=height-50,left=76,right=w-36;
+ pic.setAttribute('viewBox',`0 0 ${w} ${height}`);pic.replaceChildren();
+ for(const [fraction,y] of [[0,bottom],[1,20]])pic.append(svg('text',{x:5,y},metric==='usdAtomic'?compactNumber(fraction?max:0n,decimals,{usd:true}):exactNumber(fraction?max:0n)));
+ folded.forEach((d,i)=>{let y=bottom;const x=span?left+(times[i]-times[0])/span*(right-left):(left+right)/2,width=Math.min(28,(right-left)/Math.max(1,folded.length));for(const [g,v]of d.parts){if(!color.has(g))color.set(g,colors[next++%colors.length]);const h=Number(v*1000000n/max)/1000000*plotH;pic.append(svg('rect',{x,y:y-h,width,height:h,fill:color.get(g),'aria-hidden':'true'}));y-=h;}
+ const hit=svg('rect',{x,y:20,width,height:plotH,fill:'transparent',tabindex:0,role:'button','aria-label':`${dateLabel(d.period)} · ${title} · show group values`,'aria-describedby':tooltip.id,'data-bar-period':d.period});
+ hit.addEventListener('pointerenter',e=>{if(!pinned&&!hoverDismissed)show(d,hit,e);});hit.addEventListener('pointermove',e=>{if(!pinned&&(!hoverDismissed||e.movementX||e.movementY)){hoverDismissed=false;cursor={x:e.clientX,y:e.clientY};if(active!==hit)show(d,hit,e);else position(hit);}});hit.addEventListener('focus',()=>show(d,hit));hit.addEventListener('click',e=>{if(pinned&&active===hit)hide();else{pinned=true;show(d,hit,e.detail?e:null);}});hit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();hit.dispatchEvent(new Event('click'));}});pic.append(hit);
  });
- pic.append(svg('text',{x:100,y:220},dateLabel(folded[0].period)),svg('text',{x:760,y:220},dateLabel(folded.at(-1).period)));wrapper.append(pic,tooltip);parent.append(wrapper);
+ pic.append(svg('text',{x:left,y:height-8},periodLabel(folded[0].period,'day',{includeYear:!sameYear(folded.map(d=>d.period))})),svg('text',{x:w-8,y:height-8,'text-anchor':'end'},periodLabel(folded.at(-1).period,'day',{includeYear:!sameYear(folded.map(d=>d.period))})));
+ };
+ draw();wrapper.append(pic,tooltip);parent.append(wrapper);
+ let previousWidth=0;const observer=new ResizeObserver(()=>{const w=wrapper.clientWidth;if(w>0&&w!==previousWidth){previousWidth=w;draw(w);}});observer.observe(wrapper);tooltipEvents.signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+ window.addEventListener('resize',()=>{if(wrapper.clientWidth)draw(wrapper.clientWidth);},{signal:tooltipEvents.signal});
  const legend=node('p',undefined,'graph-legend');for(const [id,name]of names){const item=node('span',name);item.style.borderLeft=`10px solid ${color.get(id)}`;legend.append(item);}parent.append(legend,node('p','Top ten over the entire selected period + Other. Unknown identities remain separate. Daily chart; observed days only, gaps are unobserved.','subtle'));
 }
 export function renderGraph(target,data,selection){

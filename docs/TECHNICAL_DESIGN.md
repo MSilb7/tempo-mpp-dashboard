@@ -1,5 +1,9 @@
 # Technical design
 
+## Cursor inspection and chart sizing
+
+Stacked charts redraw SVG coordinates to observed container width and bounded viewport height; ResizeObserver is disconnected on render cleanup. Pointer coordinates feed the shared tooltip positioner, with keyboard fallback and edge flipping. Axes inherit muted 11px site typography.
+
 ## Legacy campaign migration
 
 Legacy migration takes warehouse/catalog and campaign directory locks, pins checkpoint/ledger digests, checks the warehouse manifest, validates counters, and binds the original authority identity before permitting the new supervisor. Partial migration fails closed. See LOCAL_PIPELINE.md.
