@@ -32,7 +32,7 @@ SELECT service_name, attribution_status,
 FROM tempo.public_payment_facts
 WHERE event_date BETWEEN DATE '2026-11-18' AND DATE '2026-11-20'
 GROUP BY service_name, attribution_status
-ORDER BY nominal_usd DESC NULLS LAST;
+ORDER BY nominal_usd_micro DESC NULLS LAST;
 ```
 
 ## Lineage and publication boundaries
