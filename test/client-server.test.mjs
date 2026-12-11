@@ -33,3 +33,10 @@ test('guard rejects a coherent graph server-ID swap against the independent serv
  const walk=o=>{if(!o||typeof o!=='object')return;if(o.servers)for(const r of o.servers)r.key[0]=swap(r.key[0]);if(o.edges)for(const r of o.edges)r.key[1]=swap(r.key[1]);for(const [k,v]of Object.entries(o))if(k!=='servers'&&k!=='edges')walk(v);};walk(d.clientServer.windows);
  assert.throws(()=>validateGraph(d),/Invalid public/);
 });
+
+test('bar tooltip ranking uses exact values and stable identity ties',async()=>{
+ const {rankedBarParts}=await import('../public-site/client-server.mjs');
+ const parts=[['z',9007199254740992n],['b',9007199254740993n],['a',9007199254740993n],['Unknown',0n]];
+ assert.deepEqual(rankedBarParts(parts).map(([k])=>k),['a','b','z','Unknown']);
+ assert.equal(parts[0][0],'z');
+});

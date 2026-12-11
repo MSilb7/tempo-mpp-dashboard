@@ -1,5 +1,9 @@
 # Research basis
 
+## Stacked-bar tooltip acceptance — 2026-12-10
+
+Synthetic browser acceptance exercises whole-bar ranking including Other, matching legend swatches, date/metric labels, exact USD, focus/Escape, tap dismissal, mobile bounds, payment-count switching and filter redraw. Integer ranking has a regression above the JavaScript safe-integer limit. All 48 browser and 88 Node tests pass; desktop/mobile screenshots were inspected. Final-head CI and hosted readback are recorded in the associated tooltip PR. Live aggregate bytes must remain identical during release.
+
 ## App/tool hosted acceptance — 2026-12-10
 
 [PR #41](https://github.com/MSilb7/tempo-mpp-dashboard/pull/41) passed `dashboard-browser`, `offline-validation` and `container-smoke` (including the network-disabled eval) on exact head `1432819d857012d956d2eb93be7e24b4a93346f1`: [CI run](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48700459540). Independent review cleared all findings; no blocking GitHub review remained. Merged `3a579ad52651f9051838e252ad6c1aa4103d0c76` has the identical tree. Local acceptance passed 148 Python, 107 Node and 47 browser tests plus the offline eval.

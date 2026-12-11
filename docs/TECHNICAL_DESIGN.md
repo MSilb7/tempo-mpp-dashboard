@@ -1,5 +1,9 @@
 # Technical design
 
+## Stacked-chart interaction
+
+The shared client-server mix chart creates one focusable hit area per date and a DOM tooltip with exact BigInt sorting. Render-scoped abort signals clean up outside-click/viewport listeners on filter redraw. This presentation-only change uses the same folded series and color mapping; no model, export or acquisition change.
+
 ## App/tool data path
 
 Pinned client registry → movement facts → SQLMesh client/tool/edge marts → audited v5 aggregate graph → static BI. See [the implemented contract](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits); the [generated schema](DATA_SCHEMA.md) is authoritative for physical columns.

@@ -1,5 +1,9 @@
 # Product brief
 
+## Whole-bar exploration
+
+Hover, focus or tap a stacked bar to compare all displayed groups for its date, ranked by the selected metric. Use readable dates, matching legend colors and formatted amounts with accessible precision. See the [visualization contract](VISUALIZATION_CONTRACT.md#stacked-bar-tooltips--confirmed-december-10-2026).
+
 ## Approved app/tool analysis
 
 The user approved the concrete preview and requested implementation. Business-facing titles lead, with technical client/server mappings in subtitles. The [contract](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits) records supported exact windows and deliberately unavailable combinations.

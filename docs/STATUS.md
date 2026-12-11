@@ -1,5 +1,9 @@
 # Current state
 
+## Stacked-bar tooltip update — December 10, 2026
+
+Whole-date ranked app/tool chart tooltips use matching swatches, formatted and exact USD, keyboard/tap access and viewport bounds. Synthetic acceptance passes 48 browser and 88 Node tests; no models or public data change. Final-head CI and hosted release acceptance are recorded in the tooltip PR.
+
 ## Client/server implementation — December 10, 2026
 
 Approved layout is merged in [PR #41](https://github.com/MSilb7/tempo-mpp-dashboard/pull/41) and deployed as `139e61e4c462411e8eed1f8ee2e8fe88`, with business-facing headings, app/tool/connection filters, exact-window aggregates, concentration, top-ten flow and coverage-gated comparisons. All final-head CI gates, eight-asset hosted verification and desktop/mobile acceptance pass. [Release evidence](EVIDENCE.md#app-tool-hosted-acceptance--2026-12-10) records the frozen sample and limitations. See [implementation and limits](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits).
