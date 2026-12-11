@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {summaryUsd} from '../../public-site/chart-format.mjs';
 import {test,expect} from '../fixtures.mjs';
 const fixture=()=>JSON.parse(readFileSync(new URL('../data/client-server.json',import.meta.url)));
 async function open(page,url,data=fixture()){
@@ -62,13 +63,15 @@ test('stacked bar tooltip ranks the whole date, matches colors, and supports foc
  const folded=new Map();for(const r of day.clients){const c=d.clientServer.clients.find(c=>c.id===r.key[0]),label=c.status!=='resolved'||top.includes(c.id)?c.label:'Other';folded.set(label,(folded.get(label)||0n)+BigInt(r.usdAtomic));}
  const labels=[...folded].sort((a,b)=>a[1]>b[1]?-1:1).map(([label])=>label);
  expect(await tip.locator('li > span:nth-child(2)').allTextContents()).toEqual(labels);
- await expect(tip.locator('strong')).toHaveText('Jan 1, 2026');await expect(tip).toContainText('USD equivalent');await expect(tip).toContainText('Exact:');
+ await expect(tip.locator('strong')).toHaveText('Jan 1, 2026');await expect(tip).toContainText('USD equivalent');await expect(tip).toContainText('Total USD equivalent:');await expect(tip).toContainText('Exact values');
  for(const row of await tip.locator('li').all()){
   const label=await row.locator('span').nth(1).textContent();const swatch=await row.locator('.tooltip-swatch').evaluate(n=>n.style.backgroundColor);
   const legend=apps.locator('.graph-legend').getByText(label,{exact:true});expect(await legend.evaluate(n=>n.style.borderLeftColor)).toBe(swatch);
  }
  await page.screenshot({path:info.outputPath('stacked-tooltip-desktop.png')});
- await tip.focus();await tip.press('End');await expect.poll(()=>tip.evaluate(n=>n.scrollTop)).toBeGreaterThan(0);
+ await expect(tip.locator('.tooltip-total')).toHaveText(`Total USD equivalent: ${summaryUsd([...folded.values()].reduce((a,b)=>a+b,0n),d.tokens[0].decimals)}`);
+ const compact=await tip.boundingBox();expect(compact.width).toBeLessThanOrEqual(290);expect(compact.height).toBeLessThanOrEqual(300);
+ await tip.getByText('Exact values',{exact:true}).click();await expect(tip.locator('details')).toHaveAttribute('open','');
  await first.focus();await expect(tip).toBeVisible();await first.press('Escape');await expect(tip).toBeHidden();
  await bars.nth(1).focus();await expect(tip).toBeVisible();await bars.nth(1).press('Enter');await bars.nth(1).press('Enter');await expect(tip).toBeHidden();
  await page.setViewportSize({width:390,height:844});await first.dispatchEvent('click');await expect(tip).toBeVisible();
@@ -78,6 +81,21 @@ test('stacked bar tooltip ranks the whole date, matches colors, and supports foc
  await apps.getByRole('button',{name:'▸ Example App 1',exact:true}).click();
  await apps.getByRole('combobox',{name:'Example App 1 chart metric'}).selectOption('movements');
  const detail=apps.locator('.service-detail');await detail.locator('[data-bar-period]').first().focus();
- await expect(detail.getByRole('tooltip')).toContainText('Payments');await expect(detail.getByRole('tooltip')).not.toContainText('$');
+ await expect(detail.getByRole('tooltip')).toContainText('Total payments:');await expect(detail.getByRole('tooltip')).not.toContainText('$');
  await page.setViewportSize({width:1280,height:900});await page.locator('#client').selectOption('unknown');await expect(page.locator('[role=tooltip]:visible')).toHaveCount(0);
+});
+
+test('basic activity inspection shows readable date, formatted value and accessible precision',async({page,previewURL},info)=>{
+ await open(page,previewURL);
+ const chart=page.locator('#activity-chart'),bar=chart.locator('[data-period]').first(),tip=chart.getByRole('tooltip');
+ await bar.hover();await expect(tip).toBeVisible();await expect(tip.locator('strong')).toHaveText('Jan 1, 2026');
+ await expect(tip.locator('.tooltip-total')).toContainText('USD equivalent: $');
+ await expect(chart.locator('svg title')).toHaveCount(0);
+ await tip.getByText('Exact value',{exact:true}).click();await expect(tip.locator('details div')).toContainText('USD');
+ await bar.focus();await bar.press('Escape');await expect(tip).toBeHidden();
+ await page.setViewportSize({width:390,height:844});await bar.dispatchEvent('click');await expect(tip).toBeVisible();
+ const box=await tip.boundingBox();expect(box.width).toBeLessThanOrEqual(290);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(390);
+ await page.screenshot({path:info.outputPath('basic-tooltip-mobile.png')});
+ await page.locator('#chart-metric').selectOption('movements');await expect(chart.getByRole('tooltip')).toBeHidden();
+ await chart.locator('[data-period]').first().focus();await expect(chart.getByRole('tooltip')).toContainText('Movements:');
 });

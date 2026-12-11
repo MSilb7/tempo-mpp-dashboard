@@ -1,5 +1,9 @@
 # Technical design
 
+## Compact chart inspection
+
+Shared positionTooltip places inspection cards beside/outside plots when space permits. Basic chart listeners are aborted on redraw; stacked and basic cards use expandable exact values and compact totals. No metric or publication schema changes.
+
 ## Local pipeline owner and recovery
 
 `analytics.pipeline` holds an inherited OS lock across guarded Node acquisition, SQLMesh import and last-good publication. Bound entry points check the owner capability; recovery keeps the independent budget/coordinator outside bundles, checks operation generation and budget before relocation, and preserves catalog timestamps and warehouse bindings. [Contract and diagram](LOCAL_PIPELINE.md). No distributed lease or remote fencing is implemented.

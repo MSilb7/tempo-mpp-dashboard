@@ -1,4 +1,4 @@
-import {summaryUsd,exactAmount,exactNumber,dateLabel,compactNumber} from './chart-format.mjs';
+import {summaryUsd,exactAmount,exactNumber,dateLabel,compactNumber,positionTooltip} from './chart-format.mjs';
 export const titles={clients:'Apps & clients',servers:'Tools & services',edges:'App → tool connections'};
 export const descriptions={clients:'Apps, agents or backends declaring the memo’s client field—not necessarily a frontend or verified originating UI.',servers:'Underlying tools or service gateways inferred from the memo’s server field. Shared gateways do not identify downstream tools.',edges:'Each payment’s client → server pair. A transaction can contain several pairs; this is not proof of an API call or delivery.'};
 const zeros=()=>({amountAtomic:'0',usdAtomic:'0',movements:0,transactions:null,payers:null,unvalued:0,clientFingerprints:null,resolvedClients:null,payerConcentration:null,clientConcentration:null});
@@ -45,9 +45,22 @@ function mixChart(parent,series,kind,rows,labels,explicit,metric,decimals,title)
  const tooltip=node('div',undefined,'stacked-tooltip');tooltip.hidden=true;tooltip.tabIndex=0;tooltip.id=`stacked-tooltip-${++tooltipSequence}`;tooltip.setAttribute('role','tooltip');
  let active=null,pinned=false;
  const hide=()=>{tooltip.hidden=true;active=null;pinned=false;};
- const position=anchor=>{const box=anchor.getBoundingClientRect(),tip=tooltip.getBoundingClientRect();tooltip.style.left=`${Math.max(8,Math.min(box.left+box.width/2-tip.width/2,innerWidth-tip.width-8))}px`;tooltip.style.top=`${Math.max(8,Math.min(box.top+box.height+8,innerHeight-tip.height-8))}px`;};
- const show=(d,anchor)=>{active=anchor;tooltip.replaceChildren(node('strong',dateLabel(d.period)),node('div',metric==='usdAtomic'?'USD equivalent':'Payments','subtle'));const list=node('ul');
- for(const [g,v] of rankedBarParts(d.parts)){const item=node('li'),swatch=node('span',undefined,'tooltip-swatch');swatch.style.backgroundColor=color.get(g);swatch.setAttribute('aria-hidden','true');const name=node('span',names.get(g)),values=node('span',undefined,'tooltip-values');values.append(node('b',metric==='usdAtomic'?summaryUsd(v,decimals):exactNumber(v)));if(metric==='usdAtomic')values.append(node('small',`Exact: ${exactAmount(v,{decimals,symbol:'USD'})}`));item.append(swatch,name,values);list.append(item);}tooltip.append(list);if(d.unvalued)tooltip.append(node('p',`${exactNumber(d.unvalued)} unvalued payments excluded from USD.`));tooltip.append(node('small','UTC day · observed activity only. Tap again or press Escape to close.'));tooltip.hidden=false;position(anchor);};
+ const position=anchor=>positionTooltip(tooltip,anchor,wrapper.querySelector('svg'));
+ const show=(d,anchor)=>{
+ active=anchor;
+ const total=d.parts.reduce((n,[,v])=>n+v,0n),format=v=>metric==='usdAtomic'?summaryUsd(v,decimals):exactNumber(v);
+ tooltip.replaceChildren(node('strong',dateLabel(d.period)),node('div',`Total ${metric==='usdAtomic'?'USD equivalent':'payments'}: ${format(total)}`,'tooltip-total'));
+ const list=node('ul'),details=node('details'),exact=node('div');details.append(node('summary','Exact values'));
+ exact.append(node('div',`Total: ${metric==='usdAtomic'?exactAmount(total,{decimals,symbol:'USD'}):exactNumber(total)}`));
+ for(const [g,v] of rankedBarParts(d.parts)){
+ const item=node('li'),swatch=node('span',undefined,'tooltip-swatch');swatch.style.backgroundColor=color.get(g);swatch.setAttribute('aria-hidden','true');
+ item.append(swatch,node('span',names.get(g)),node('b',format(v),'tooltip-values'));list.append(item);
+ exact.append(node('div',`${names.get(g)}: ${metric==='usdAtomic'?exactAmount(v,{decimals,symbol:'USD'}):exactNumber(v)}`));
+ }
+ details.append(exact);tooltip.append(list,details);
+ if(d.unvalued&&metric==='usdAtomic')tooltip.append(node('small',`${exactNumber(d.unvalued)} unvalued payments excluded.`));
+ details.addEventListener('toggle',()=>position(anchor));tooltip.hidden=false;position(anchor);
+ };
  wrapper.addEventListener('pointerleave',()=>{if(!pinned&&!wrapper.contains(document.activeElement))hide();});
  wrapper.addEventListener('focusout',event=>{if(!wrapper.contains(event.relatedTarget))hide();});
  wrapper.addEventListener('keydown',event=>{if(event.key==='Escape'){hide();event.stopPropagation();}});

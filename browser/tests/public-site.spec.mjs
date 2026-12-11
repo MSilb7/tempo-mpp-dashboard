@@ -347,7 +347,12 @@ for (const viewport of [{width:1280,height:900},{width:390,height:844}]) {
     await expect(page.locator('#aggregate-rows tr td:nth-child(2)')).toHaveText('123.456789 SYN');
     const bar=page.locator('#activity-chart [data-period]');
     await expect(bar).toHaveAttribute('aria-label','2026-01-05: 123.456789 SYN');
-    await expect(bar.locator('title')).toHaveText('2026-01-05: 123.456789 SYN');
+    await bar.focus();
+    const tip=page.locator('#activity-chart').getByRole('tooltip');
+    await expect(tip.locator('strong')).toHaveText('Jan 5, 2026');
+    await tip.getByText('Exact value',{exact:true}).click();
+    await expect(tip.locator('details div')).toHaveText('123.456789 SYN');
+    await bar.press('Escape');
     const labels=page.locator('#activity-chart text[text-anchor=end]');
     await expect(labels).toHaveText(['0','50','100','150']);
     const boxes=await labels.evaluateAll(nodes=>nodes.map(node=>{
