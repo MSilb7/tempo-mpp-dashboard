@@ -91,6 +91,13 @@ test('basic activity inspection shows readable date, formatted value and accessi
  await bar.hover();await expect(tip).toBeVisible();await expect(tip.locator('strong')).toHaveText('Jan 1, 2026');
  await expect(tip.locator('.tooltip-total')).toContainText('USD equivalent: $');
  await expect(chart.locator('svg title')).toHaveCount(0);
+ // Move into empty SVG space without leaving the chart.
+ const plot=await chart.locator('svg').boundingBox(),mark=await bar.boundingBox();
+ const gap={x:mark.x+mark.width/2,y:plot.y+4};
+ await page.mouse.move(gap.x,gap.y);await expect(tip).toBeHidden();
+ await bar.click();await expect(tip).toBeVisible();
+ await page.mouse.move(gap.x,gap.y);await expect(tip).toBeHidden();
+ await bar.hover();
  await tip.getByText('Exact value',{exact:true}).click();await expect(tip.locator('details div')).toContainText('USD');
  await bar.focus();await bar.press('Escape');await expect(tip).toBeHidden();
  await page.setViewportSize({width:390,height:844});await bar.dispatchEvent('click');await expect(tip).toBeVisible();
@@ -117,6 +124,9 @@ for(const viewport of [{width:1920,height:720},{width:390,height:844}])test(`cha
  const labels=await plot.locator('text').evaluateAll(nodes=>nodes.map(n=>({font:getComputedStyle(n).fontFamily,size:n.getBoundingClientRect().height,color:getComputedStyle(n).fill})));
  expect(labels.every(l=>l.size<=16&&l.size>=9)).toBe(true);
  await page.screenshot({path:info.outputPath('cursor-chart.png')});
+ const svgBox=await plot.boundingBox();
+ await page.mouse.move(svgBox.x+4,svgBox.y+4);await expect(tip).toBeHidden();
+ await page.mouse.move(point.x,point.y);await expect(tip).toBeVisible();
  await bar.press('Escape');await expect(tip).toBeHidden();
  await page.setViewportSize({width:1280,height:900});await page.locator('#chart-metric').selectOption('movements');
  const basic=page.locator('#activity-chart'),first=basic.locator('[data-period]').first();await first.scrollIntoViewIfNeeded();

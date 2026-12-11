@@ -1,5 +1,9 @@
 # Research basis
 
+## Chart hover dismissal
+
+Rendered regression coverage checks that moving within the plot after hovering or clicking a bar dismisses pointer inspection. Existing coverage retains keyboard, touch and exact-value checks.
+
 ## Population shares and flow inspection
 
 Synthetic checks cover percentage-point arithmetic, large integers, zero denominators, search/filter denominators, coverage gating and conservation of both flow metrics through top-ten/Other bucketing. Desktop/mobile acceptance exercises app, connection and tool tooltips, keyboard/tap dismissal and metric redraw. All 56 browser and 90 offline tests pass; final-head CI and hosted release are recorded in the associated PR.

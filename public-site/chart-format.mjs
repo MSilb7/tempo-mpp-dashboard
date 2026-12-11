@@ -98,6 +98,12 @@ export function summaryUsd(value, decimals=0) {
 }
 
 
+// A hover can move directly between a mark and its tooltip to inspect exact values.
+export function leavesTooltipHover(event, mark, tooltip) {
+  const inside = target => target instanceof Node && (mark.contains(target) || tooltip.contains(target));
+  return inside(event.target) && !inside(event.relatedTarget);
+}
+
 // Pointer inspection originates at the cursor; keyboard inspection uses the bar.
 export function positionTooltip(tooltip, anchor, plot, cursor=null) {
   const point=anchor.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
