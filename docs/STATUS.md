@@ -2,11 +2,11 @@
 
 ## Dashboard address drilldowns
 
-The address drilldown implementation is in review. Public tool rows reuse existing recipient aggregates; payer rankings require the explicit localhost app/tool mode. No public JSON schema or data refresh is required.
+Address drilldowns are deployed and verified. Public tool rows reuse the approved five-day recipient aggregates. Payer rankings require the explicit [localhost app/tool mode](CLIENT_SERVER_ANALYTICS.md#run-the-private-apptool-view). The public schema and JSON bytes are unchanged. See the [release record](PUBLIC_DEPLOYMENT.md) and [PR #58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58).
 
 ## Address drilldown preview
 
-The approved [address drilldown interaction preview](CLIENT_SERVER_ANALYTICS.md#approved-address-drilldown-preview) covers public recipients, private payers, separate evidence/comparison panels and Largest payer share. Production dashboard and publication are unchanged.
+The approved [address drilldown interaction preview](CLIENT_SERVER_ANALYTICS.md#approved-address-drilldown-preview) covers public recipients, private payers, separate evidence/comparison panels and Largest payer share. The synthetic preview remains the design reference for the deployed interaction.
 
 ## Offline daily planner
 

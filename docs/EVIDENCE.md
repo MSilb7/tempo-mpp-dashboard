@@ -2,7 +2,7 @@
 
 ## Dashboard address drilldowns
 
-Acceptance covers exact transaction unions, scope, HTTP origin/access boundaries, unchanged public payload, public tool recipient tables, split provenance/comparison sections and the largest-payer-share subtitle.
+All three final-head CI gates passed for [PR #58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58). Desktop and mobile checks verified the hosted recipient drilldown, separate attribution and comparison disclosures, largest payer share and Gini. The private payer route returned 404 publicly. The explicit loopback view passed app and tool payer acceptance against the audited five-day data. The public JSON digest matched the prior release byte-for-byte. The [release record](PUBLIC_DEPLOYMENT.md) documents deployment and rollback.
 
 ## Address drilldown preview acceptance
 
