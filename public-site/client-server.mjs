@@ -34,6 +34,11 @@ export function graphCell(data,{from,to,token}){
  return {exact:false,token,series,comparisons:{},...Object.fromEntries(['clients','servers','edges'].map(k=>[k,sumGroups(series.map(s=>s[k]))]))};
 }
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+function metricCell(primary,delta){
+ const cell=node('td',undefined,'metric-with-change');
+ cell.append(node('span',primary),node('small',delta==='Unavailable'||delta==='—'?'Change unavailable':delta));
+ return cell;
+}
 const svg=(tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n;};
 const pct=x=>x===null||x===undefined?'Unavailable':`${(x*100).toFixed(1)}%`;
 const state={};
@@ -123,7 +128,7 @@ export function renderGraph(target,data,selection){
  const explicit=(kind)=>new Set((kind==='clients'?clients:servers).filter(x=>x.status!=='resolved').map(x=>JSON.stringify([x.id])));
  const horizon=document.getElementById('comparison-horizon')?.value||'7',cmp=cell.comparisons[horizon];
  target.append(node('p',`Memo-declared identities · unverified inference · historical validity unverified. Exact counts ${cell.exact?'for this published window':'unavailable for custom dates'}. Growth: ${cmp?.ready?`${dateLabel(cmp.currentFrom)}–${dateLabel(cmp.currentThrough)} vs ${dateLabel(cmp.previousFrom)}–${dateLabel(cmp.previousThrough)}; lookback may precede From`:'Unavailable: complete comparable periods are required'}.`,'subtle'));
- target.append(node('p','Shares cover the filtered observed population, including unknowns—not the whole market. USD shares exclude unvalued payments. Small pp changes compare the windows above; search and pagination do not change denominators.','subtle'));
+ target.append(node('p','Shares cover the filtered observed population, including unknowns—not the whole market. USD shares exclude unvalued payments. Subtitles compare the windows above. % is relative change and pp means percentage points. Search and pagination do not change denominators.','subtle'));
  const scoped=(source,kind)=>scopedGroups(source,kind,selection);
  for(const kind of ['clients','servers','edges']){
  const section=node('section',undefined,'panel graph-section');section.dataset.graph=kind;const heading=node('div',undefined,'panel-heading');heading.append(node('h2',titles[kind]));section.append(heading,node('p',descriptions[kind],'subtle'));
@@ -133,15 +138,27 @@ export function renderGraph(target,data,selection){
  const redraw=()=>renderGraph(target,data,selection);search.addEventListener('change',()=>{st.search=search.value;st.page=0;redraw();target.querySelector(`[data-graph=${kind}] input`).focus();});sort.addEventListener('change',()=>{st.sort=sort.value;st.page=0;redraw();});controls.append(search,sort);section.append(controls);
  const population=scoped(cell,kind),den=totals(population),nowDen=totals(cmp?.ready?scoped(cmp.current,kind):[]),priorDen=totals(cmp?.ready?scoped(cmp.previous,kind):[]);const displayed=[...population];if(cmp?.ready){for(const prior of scoped(cmp.previous,kind)){if(!displayed.some(r=>key(r)===key(prior)))displayed.push({...zeros(),transactions:0,payers:0,clientFingerprints:0,key:prior.key});}}const rows=sortRows(displayed,st.sort).filter(r=>label(kind,r).toLowerCase().includes(st.search.toLowerCase()));
  if(kind!=='edges'){const total=population.reduce((n,r)=>n+r.movements,0),known=population.filter(r=>(kind==='clients'?cmap:smap).get(r.key[0]).status==='resolved').reduce((n,r)=>n+r.movements,0);section.append(node('p',`${exactNumber(known)} / ${exactNumber(total)} payments have named ${kind==='clients'?'apps':'tools'} (${total?(known/total*100).toFixed(1):'—'}%). Unknown and missing identities remain included.`,'subtle'));}
- const scroll=node('div',undefined,'scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',`${titles[kind]} table`);const table=node('table'),head=node('thead'),hr=node('tr');for(const text of [kind==='edges'?'Connection':kind==='clients'?'App / client':'Tool / service','USD equivalent','USD share','Payments','Payment share','Transactions','Payer addresses',...(kind==='servers'?['Named apps / fingerprints']:[]),'Δ USD','Δ payments','Δ transactions']){const th=node('th',text);th.scope='col';hr.append(th);}head.append(hr);table.append(head);const body=node('tbody');
+ const scroll=node('div',undefined,'scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',`${titles[kind]} table`);const table=node('table'),head=node('thead'),hr=node('tr');for(const text of [kind==='edges'?'Connection':kind==='clients'?'App / client':'Tool / service','USD equivalent','USD share','Payments','Payment share','Transactions','Payer addresses',...(kind==='servers'?['Named apps / fingerprints']:[])]){const th=node('th',text);th.scope='col';hr.append(th);}head.append(hr);table.append(head);const body=node('tbody');
  st.page=Math.min(st.page,Math.max(0,Math.ceil(rows.length/10)-1));
  for(const r of rows.slice(st.page*10,st.page*10+10)){
  const tr=node('tr'),first=node('td'),button=node('button',`${st.expanded===key(r)?'▾':'▸'} ${label(kind,r)}`);button.type='button';button.setAttribute('aria-expanded',String(st.expanded===key(r)));button.addEventListener('click',()=>{st.expanded=st.expanded===key(r)?null:key(r);redraw();target.querySelector(`[data-graph=${kind}] button[data-key='${CSS.escape(key(r))}']`)?.focus();});button.dataset.key=key(r);first.append(button);tr.append(first);
  const current=cmp?.ready?(scoped(cmp.current,kind).find(x=>key(x)===key(r))||{...zeros(),transactions:0,payers:0}):null,previous=cmp?.ready?(scoped(cmp.previous,kind).find(x=>key(x)===key(r))||{...zeros(),transactions:0,payers:0}):null;
- const values=[amount(r,graph.usdDecimals),exactNumber(r.movements),exactNumber(r.transactions),exactNumber(r.payers),...(kind==='servers'?[`${exactNumber(r.resolvedClients)} / ${exactNumber(r.clientFingerprints)}`]:[]),...['usdAtomic','movements','transactions'].map(f=>change(current,previous,f,cmp?.ready && (f!=='usdAtomic'||(!current?.unvalued&&!previous?.unvalued))))];
- const shareCells=[];
- for(const field of ['usdAtomic','movements']){const td=node('td',undefined,'share-cell');td.dataset.share=field;td.append(node('span',share(value(r,field),den[field])));const delta=shareChange(value(current||zeros(),field),nowDen[field],value(previous||zeros(),field),priorDen[field],cmp?.ready&&(field!=='usdAtomic'||(!nowDen.unvalued&&!priorDen.unvalued)));td.append(node('small',delta==='Unavailable'?'Change unavailable':delta));td.title=`Selected share: ${value(r,field)} / ${den[field]}. Comparison share: ${share(value(current||zeros(),field),nowDen[field])} vs ${share(value(previous||zeros(),field),priorDen[field])}.`;shareCells.push(td);}values.forEach((v,i)=>{tr.append(node('td',v));if(i<2)tr.append(shareCells[i]);});body.append(tr);
- if(st.expanded===key(r)){const detail=node('tr'),td=node('td');td.colSpan=values.length+3;const panel=node('section',undefined,'service-detail');panel.append(node('h3',`${label(kind,r)} · daily payment activity`),node('p',`Exact USD: ${amount(r,graph.usdDecimals,true)} · ${exactNumber(r.movements)} payments · ${r.unvalued} unvalued payments`));
+ const metricValues=[['usdAtomic',amount(r,graph.usdDecimals)],['movements',exactNumber(r.movements)],['transactions',exactNumber(r.transactions)]];
+ for(const [field,primary] of metricValues){
+  const isUsd=field==='usdAtomic';
+  const delta=change(current,previous,field,cmp?.ready&&(!isUsd||(!current?.unvalued&&!previous?.unvalued)));
+  const cell=metricCell(primary,delta);cell.dataset.metric=field;tr.append(cell);
+  if(field==='transactions')continue;
+  const currentValue=value(current||zeros(),field),previousValue=value(previous||zeros(),field);
+  const shareDelta=shareChange(currentValue,nowDen[field],previousValue,priorDen[field],cmp?.ready&&(!isUsd||(!nowDen.unvalued&&!priorDen.unvalued)));
+  const shareCell=metricCell(share(value(r,field),den[field]),shareDelta);shareCell.dataset.share=field;
+  shareCell.title=`Selected share: ${value(r,field)} / ${den[field]}. Comparison share: ${share(currentValue,nowDen[field])} vs ${share(previousValue,priorDen[field])}.`;
+  tr.append(shareCell);
+ }
+ tr.append(node('td',exactNumber(r.payers)));
+ if(kind==='servers')tr.append(node('td',`${exactNumber(r.resolvedClients)} / ${exactNumber(r.clientFingerprints)}`));
+ body.append(tr);
+ if(st.expanded===key(r)){const detail=node('tr'),td=node('td');td.colSpan=hr.cells.length;const panel=node('section',undefined,'service-detail');panel.append(node('h3',`${label(kind,r)} · daily payment activity`),node('p',`Exact USD: ${amount(r,graph.usdDecimals,true)} · ${exactNumber(r.movements)} payments · ${r.unvalued} unvalued payments`));
  const filterButton=node('button',kind==='edges'?'Filter dashboard to this connection':kind==='clients'?'Filter dashboard to this app':'Filter dashboard to this tool');filterButton.type='button';filterButton.onclick=()=>{if(kind!=='servers')document.getElementById('client').value=r.key[0];if(kind!=='clients')document.getElementById('service').value=r.key[kind==='edges'?1:0];document.getElementById('client').dispatchEvent(new Event('change'));};panel.append(filterButton);
  if(kind==='edges'){const c=cell.clients.find(x=>x.key[0]===r.key[0]),s=cell.servers.find(x=>x.key[0]===r.key[1]);const share=(den)=>den&&BigInt(den.usdAtomic)?`${Number(BigInt(r.usdAtomic)*10000n/BigInt(den.usdAtomic))/100}%`:'Unavailable';panel.append(node('p',`Share of app USD: ${share(c)} · share of tool USD: ${share(s)} (selected token/date population, before service filter).`));}
  concentration(panel,r.payerConcentration,'Payer-address concentration');if(kind==='servers')concentration(panel,r.clientConcentration,'Declared-client concentration');

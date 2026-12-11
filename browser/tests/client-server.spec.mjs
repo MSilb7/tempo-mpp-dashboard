@@ -12,9 +12,21 @@ test('business headings, exact app/tool metrics, expansion, unknowns and compari
  const apps=page.locator('[data-graph=clients]'),tools=page.locator('[data-graph=servers]'),edges=page.locator('[data-graph=edges]');
  await expect(apps.getByRole('heading',{name:'Apps & clients',exact:true})).toBeVisible();await expect(tools).toContainText('server field');
  await expect(apps).toContainText('not necessarily a frontend');
+ for(const [section,label,extra] of [[apps,'App / client',[]],[tools,'Tool / service',['Named apps / fingerprints']],[edges,'Connection',[]]]){
+  const headers=[label,'USD equivalent','USD share','Payments','Payment share','Transactions','Payer addresses',...extra];
+  await expect(section.getByRole('columnheader')).toHaveText(headers);
+  const first=section.locator('tbody tr').first();
+  await expect(first.locator('td')).toHaveCount(headers.length);
+  await expect(first.locator('[data-metric] small')).toHaveCount(3);
+  await expect(first.locator('[data-metric=usdAtomic] small')).toHaveText(/^[+-]?\d+(\.\d+)?%$|^New$/);
+  await expect(first.locator('[data-share=usdAtomic] small')).toHaveText(/^[+-]?\d+\.\d+ pp$/);
+ }
+
  await apps.getByRole('button',{name:'▸ Example App 1',exact:true}).click();await expect(apps).toContainText('Payer-address concentration');await expect(apps).toContainText('Exact USD:');
+ await expect(apps.locator('td:has(> .service-detail)')).toHaveAttribute('colspan','7');
  await apps.getByRole('searchbox').fill('Unknown');await apps.getByRole('searchbox').press('Enter');await expect(apps).toContainText('Unknown app');
- await page.locator('#comparison-horizon').selectOption('90');await expect(apps).toContainText('Unavailable');
+ await page.locator('#comparison-horizon').selectOption('90');
+ await expect(apps.locator('tbody tr').first().locator('[data-metric] small')).toHaveText(Array(3).fill('Change unavailable'));
  await page.locator('#comparison-horizon').selectOption('28');await expect(page.locator('#client-server-analysis')).toContainText('Jan 1, 2026');
  const flow=page.locator('#payment-flow');const values=await flow.locator('[data-flow-value]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-flow-value')));expect(values.reduce((n,v)=>n+BigInt(v),0n)).toBe(BigInt(fixture().windows[0].cells[0].amountAtomic));
  await flow.getByRole('combobox',{name:'Flow metric'}).selectOption('movements');await expect(flow).toContainText('141 payments');

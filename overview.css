@@ -90,8 +90,8 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
 .chart {min-height:0;}
 #payment-flow > svg {max-height:55vh;font-family:inherit;}
 
-.share-cell {white-space:nowrap;}
-.share-cell small {display:block;font-size:11px;color:var(--muted);}
+.metric-with-change {white-space:nowrap;}
+.metric-with-change small {display:block;font-size:11px;color:var(--muted);}
 #payment-flow [role=button] {cursor:pointer;}
 #payment-flow [role=button]:focus {outline:2px solid var(--blue);outline-offset:2px;}
 #payment-flow path[role=button]:hover {stroke-opacity:.6;}

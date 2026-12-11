@@ -84,11 +84,11 @@ Each table shows percent change for payments, transactions and nominal USD, with
 
 The current three-day, capped/partial live sample cannot support these comparisons. Keep growth unavailable there; exercise all horizons with separate synthetic multi-period fixtures. Historical label corrections restate both periods with the same reviewed rules. Rank entities over the selected chart period, not over a changing daily top-ten or each comparison window independently.
 
-[Open the concrete invented-data layout preview](design/client-server-overview.html). This is a static design checkpoint, not functional production UI.
+[Open the concrete invented-data layout preview](design/client-server-overview.html). This static design checkpoint predates the current table change subtitle convention.
 
 ## Overview layout and interactions
 
-Maintain shared token, dates, cadence, metric and evidence/coverage controls; add comparison horizon. Cascade: **headline metrics and trend → Clients → Servers → Client × server connections → Client-to-server Sankey**. Every section has a sortable table, amount/payments/transactions growth columns and row expansion with exact values, scoped activity, payer concentration and attribution detail. Reuse existing expandable server/recipient mechanics; filter action is separate from expansion.
+Maintain shared token, dates, cadence, metric and evidence/coverage controls; add comparison horizon. Cascade: **headline metrics and trend → Clients → Servers → Client × server connections → Client-to-server Sankey**. Every section has a sortable table, change subtitles under amount, payments and transactions and row expansion with exact values, scoped activity, payer concentration and attribution detail. Reuse existing expandable server/recipient mechanics; filter action is separate from expansion.
 
 Expanded section charts show the selected metric stacked by the top ten named entities over the entire selected period, then one Other bucket. Use stable membership through time. Show Unknown/unattributed and Shared gateway separately from Other. Tables remain paginated, searchable and complete; the top-ten limit is presentation, not data truncation. Nonadditive transaction/address series may overlap across clients/servers, so show grouped lines/small multiples or explicitly overlapping counts rather than a misleading additive stack. Stacked area/bar charts and Sankey use additive USD or movements.
 

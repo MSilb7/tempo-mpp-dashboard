@@ -53,6 +53,8 @@ Use horizontal month names and a bounded set of non-overlapping labels that fit 
 
 ## Tables, states and interaction
 
+Display each change as a smaller, readable subtitle directly under the metric in the same cell. Use signed percentages for relative changes (`+5%`), signed values with the metric’s own units for absolute changes (`+$1M`, `+120 payments`), and signed percentage points for differences between rates or shares (`+6 pp`). Define pp as percentage points in nearby text and name the comparison period and the relative base. Keep each column’s choice consistent. Use text for unavailable comparisons or an undefined relative base. Sort by the primary metric unless a separate sort control explicitly names the change.
+
 Table captions/headings establish the population and units; a row count, subtotal and KPI must not silently refer to different selections. Totals use the underlying metric definition, including distinct-set unions where required. Rounded cells need not sum visually to an exact total; do not alter values to force a match. Keep reported, inferred and unknown funding separate in table rows/columns, counters, legends and accessible text as well as charts.
 
 Use clear text for unknown, unavailable, no observations, loading and failed states. A dash is only acceptable with nearby context explaining it. Missing observations are not numeric zero; unavailable rates are not `0%`; a pending request must not leave stale values appearing current. Suppressed or inapplicable values need their own explanation when relevant. Signs and color communicate meaning consistently; an increase is not automatically good.
