@@ -18,6 +18,7 @@ from analytics.audits import audit_models, audit_snapshot_facts
 from analytics.backend import Backend, connect, table_count, assert_fresh
 from analytics.config import make_config
 from analytics.schema import create_raw
+from analytics.pipeline_owner import check_owner
 
 PROJECT = Path(__file__).resolve().parent
 END = "2026-01-10"
@@ -27,9 +28,11 @@ EXECUTION_TIME = "2026-01-11"
 @contextmanager
 def locked(home):
     home = Path(home).resolve()
+    check_owner(home)
     home.mkdir(parents=True, exist_ok=True)
     with (home / "writer.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        check_owner(home)
         backend = Backend.from_env(home)
         backend.require_execution()
         backend.bind(home)
@@ -39,6 +42,7 @@ def locked(home):
 
 @contextmanager
 def mesh(home):
+    check_owner(home)
     start = "2026-01-01"
     with connect(home) as db:
         from analytics.attribution import ensure_schema
@@ -76,6 +80,7 @@ def encoded(value):
 
 def publish(home):
     """Audit all history; latest.json is the serving boundary, not live tables."""
+    check_owner(home)
     with connect(home) as db:
         if is_snapshot_store(db):
             audit_snapshot_facts(db, rows)
@@ -125,6 +130,7 @@ def publish(home):
                 payload['public_tools'] = public_tools
             from analytics.funding_workflow import audit_and_publish
             payload['wallet_funding'] = audit_and_publish(home, db, rows)
+    check_owner(home)
     content = json.dumps(payload, default=encoded, sort_keys=True, indent=2) + "\n"
     digest = hashlib.sha256(content.encode()).hexdigest()
     folder = home / "publications"
@@ -136,6 +142,7 @@ def publish(home):
     # Immutable publication first; only a validated complete artifact is exposed.
     tmp = home / "latest.json.tmp"
     tmp.write_text(content)
+    check_owner(home)
     tmp.replace(home / "latest.json")
     return digest
 

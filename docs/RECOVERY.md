@@ -1,5 +1,7 @@
 # Local warehouse recovery
 
+Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and legacy migration remain outstanding.
+
 This is the first executable step in [the cloud pipeline rollout](PIPELINE_ROLLOUT.md). It prepares a bounded recovery bundle for one **local DuckDB analytical home**. It does not upload to R2, migrate to MotherDuck or back up the entire ingestion system.
 
 ## What travels together

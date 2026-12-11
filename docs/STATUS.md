@@ -1,5 +1,9 @@
 # Current state
 
+## Local pipeline recovery — December 10, 2026
+
+Local pipeline ownership and coordinated recovery pass synthetic fault acceptance, including loss of active stores and retry after interrupted restore. Full-suite/container CI and review are recorded in the associated PR. [Runbook](LOCAL_PIPELINE.md) distinguishes the inherited OS lock, independent budget authority and generation-checked restore from unimplemented distributed/cloud fencing. No existing live campaign was migrated or expanded; C-REC1 remains open for remote continuity and legacy migration.
+
 ## Stacked-bar tooltip update — December 10, 2026
 
 Whole-date ranked app/tool chart tooltips use matching swatches, formatted and exact USD, keyboard/tap access and viewport bounds. Synthetic acceptance passes 48 browser and 88 Node tests; no models or public data change. Final-head CI and hosted release acceptance are recorded in the tooltip PR.

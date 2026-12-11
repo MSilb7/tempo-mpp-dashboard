@@ -1,5 +1,9 @@
 # Research basis
 
+## Local pipeline recovery acceptance — 2026-12-10
+
+Synthetic fault tests exercise an actual killed supervisor with a surviving lock-holding child, competing writers, owner loss before publication, restored receipt continuation, idempotent import, stale/corrupt capture rejection and unchanged catalog pointers. All inputs are invented; no live acquisition, paid call, cloud provisioning or migration. Local acceptance includes 155 Python tests on the initial integrated revision, 88 Node tests and the offline end-to-end eval; final ownership/restore refinements pass focused recovery tests. Final-head full-suite/container CI is recorded with the implementation PR.
+
 ## Stacked-bar tooltip acceptance — 2026-12-10
 
 Synthetic browser acceptance exercises whole-bar ranking including Other, matching legend swatches, date/metric labels, exact USD, focus/Escape, tap dismissal, mobile bounds, payment-count switching and filter redraw. Integer ranking has a regression above the JavaScript safe-integer limit. All 48 browser and 88 Node tests pass; desktop/mobile screenshots were inspected. Final-head CI and hosted readback are recorded in the associated tooltip PR. Live aggregate bytes must remain identical during release.

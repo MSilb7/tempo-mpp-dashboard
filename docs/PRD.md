@@ -1,5 +1,9 @@
 # Product brief
 
+## Safe pipeline continuation
+
+Resume and expand ingestion only with preserved consumed budgets, one writer through model/publication stages, canonical deduplication and explicit requested/queried/verified/pending coverage. [Local pipeline](LOCAL_PIPELINE.md) supplies the trusted-local implementation; account/cloud readiness and legacy migration remain separate gates.
+
 ## Whole-bar exploration
 
 Hover, focus or tap a stacked bar to compare all displayed groups for its date, ranked by the selected metric. Use readable dates, matching legend colors and formatted amounts with accessible precision. See the [visualization contract](VISUALIZATION_CONTRACT.md#stacked-bar-tooltips--confirmed-december-10-2026).

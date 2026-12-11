@@ -106,3 +106,5 @@ the published pin. The optional public export flags
 tool and connection cells. Live export requires an audited pinned registry; no
 private job, funding assertion or identity set is copied. See
 [the contract and limitations](../docs/CLIENT_SERVER_ANALYTICS.md).
+
+Local acquisition/model/publication ownership and coordinated recovery: [pipeline runbook](../docs/LOCAL_PIPELINE.md). Use only new explicitly bounded campaigns; legacy migration and cloud fencing remain gated.
