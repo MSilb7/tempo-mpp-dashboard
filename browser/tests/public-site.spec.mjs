@@ -37,9 +37,25 @@ async function openPublic(page,previewURL,source=data) {
   }
 }
 
+test('public snapshot links to the existing JSON and describes its coverage and fields',async({page,previewURL})=>{
+  await openPublic(page,previewURL);
+  const downloadLink=page.getByRole('link',{name:'Download data (JSON)'});
+  const downloadPromise=page.waitForEvent('download');
+  await downloadLink.click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe('public-data.json');
+  expect(download.url()).toBe(previewURL+'/public-data.json');
+  await page.getByRole('link',{name:'View methodology'}).click();
+  await expect(page.locator('#coverage')).toContainText('Jan 5, 2026 through Jan 19, 2026');
+  await expect(page.locator('#download-fields')).toContainText('time-series volumes');
+  await expect(page.locator('#footer')).toContainText('Feb 1, 2026');
+  await page.locator('#methodology summary').click();
+});
+
 test('public BI synchronizes chart, precomputed counts, sorting and window filters',async({page,previewURL},testInfo)=>{
   await openPublic(page,previewURL);
   await expect(page.locator('#mode')).toHaveText('Synthetic aggregate test');
+
   await expect(page.locator('#acquisition-panel')).toBeHidden();
   await expect(page.locator('#amount')).toHaveText('11.5 SYN');
   await expect(page.locator('#payment-count')).toHaveText('4');

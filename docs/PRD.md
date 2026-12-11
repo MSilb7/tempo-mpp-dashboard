@@ -1,5 +1,9 @@
 # Product brief
 
+## Public data download
+
+Readers can download the same public aggregate JSON used by the dashboard. Data & methodology describes observed coverage, acquisition and export dates, and the contents of the file.
+
 ## Legacy campaign migration
 
 Existing campaign migration must preserve consumed allowance and use pinned current evidence. Expand exhausted campaigns only through separately bounded new-day scopes, with explicit campaign/day coverage.

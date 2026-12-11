@@ -1,5 +1,9 @@
 # Technical design
 
+## Public data download
+
+The public coverage row links directly to the existing static `/public-data.json` asset after the snapshot loads. Methodology describes the files using the loaded snapshot metadata and optional data sections. The snapshot and export contract are unchanged.
+
 ## Legacy campaign migration
 
 Legacy migration takes warehouse/catalog and campaign directory locks, pins checkpoint/ledger digests, checks the warehouse manifest, validates counters, and binds the original authority identity before permitting the new supervisor. Partial migration fails closed. See LOCAL_PIPELINE.md.

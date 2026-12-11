@@ -461,6 +461,12 @@ async function start() {
   $('period-prev').addEventListener('click',()=>{tablePage--;render(data);});
   $('period-next').addEventListener('click',()=>{tablePage++;render(data);});
   $('all-observed').addEventListener('click',()=>{$('window').value=all.id;$('from').value=all.start;$('to').value=all.end;render(data);});
+  const downloadFields=['token metadata','time-series volumes','movement, transaction and distinct-address counts','coverage metadata'];
+  if(data.valuation) downloadFields.push('nominal USD values');
+  if(data.serviceAttribution) downloadFields.push('service attribution');
+  if(data.schemaVersion>=4) downloadFields.push('settlement destination aggregates');
+  if(data.clientServer) downloadFields.push('app and tool breakdowns');
+  $('download-fields').textContent=`JSON fields include ${new Intl.ListFormat('en').format(downloadFields)}. The file covers the full published sample regardless of dashboard filters.`;
   $('footer').textContent=`Public aggregate export generated ${timestampLabel(data.generatedAt)}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
   document.querySelectorAll('a[href="#methodology"]').forEach(a=>a.addEventListener('click',()=>{$('methodology').open=true;}));
   const mobile=matchMedia('(max-width:800px)');
@@ -476,6 +482,7 @@ async function start() {
   document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>showTab(button.dataset.tab)));
   document.querySelector('.brand').addEventListener('click',()=>showTab('overview'));
   $('dashboard').hidden=false;render(data);
+  $('download-data').hidden=false;
   new ResizeObserver(()=>{
     drawServiceChart();
     const t=data.tokens.find(t=>t.id===$('token').value);
