@@ -10,9 +10,9 @@ from analytics.composition import import_campaigns
 from analytics.workflow import connect, resume
 
 
-def fixture(root,days):
-    code="import {writeCampaignFixture} from './test/memo-campaign-fixtures.mjs';const r=await writeCampaignFixture(process.argv[1],{days:Number(process.argv[2])});console.log(r.manifestPath);"
-    return Path(subprocess.check_output(['node','--input-type=module','-e',code,str(root),str(days)],cwd=ROOT,text=True).strip())
+def fixture(root,days,offset=0):
+    code="import {writeCampaignFixture} from './test/memo-campaign-fixtures.mjs';const r=await writeCampaignFixture(process.argv[1],{days:Number(process.argv[2]),offsetDays:Number(process.argv[3])});console.log(r.manifestPath);"
+    return Path(subprocess.check_output(['node','--input-type=module','-e',code,str(root),str(days),str(offset)],cwd=ROOT,text=True).strip())
 
 
 class CompositionTests(unittest.TestCase):

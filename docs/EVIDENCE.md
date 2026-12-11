@@ -616,3 +616,7 @@ Release assets and detailed live reconciliation remain ignored under `.local/too
 A synthetic registry regression reopens the database, accepts identical retries, rejects changed caps, and confirms the original record remains usable.
 
 A synthetic coordinated campaign test charges a batch, registers and reopens a daily plan without mutating the budget, and rejects caps above remaining headroom.
+
+Synthetic Usage index acceptance covers overlapping manifests and 35 requested days in five bounded campaigns.
+
+Retained real replay reconciled 3,400 verified receipts with the existing publication coverage. The index retained 11,044 raw movements across those receipts. Replaying both manifests in reverse order left the counts unchanged. No acquisition or public release ran.

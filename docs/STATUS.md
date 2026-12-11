@@ -232,3 +232,5 @@ Wallet-funding checkpoint `cd04aea` is integrated locally, excluding its seeded-
 Local daily plan registration persists retry identity in SQLite. Remote execution and scheduling remain disabled.
 
 The local coordinator supports offline daily registration against verified campaign budget headroom. Scheduled dispatch remains disabled.
+
+Phase 0 starts with the private append-only Usage evidence index. SQLMesh and the published dashboard still use the bounded composition path.
