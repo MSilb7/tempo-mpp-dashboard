@@ -1,5 +1,7 @@
 # Multi-day ingestion campaigns
 
+**Migration update:** explicit reviewed local memo-campaign migration is now provided by [the pipeline runbook](LOCAL_PIPELINE.md#reviewed-legacy-campaign-migration). Earlier statements below about migration being unimplemented describe the original slice. Consumed allowance remains immutable; SQLite/cloud migration is still unsupported.
+
 Use this path for bounded history expansion. It reuses the canonical receipt decoder and SQLMesh models; the older single-selection adapter in [INGESTION.md](INGESTION.md) remains compatible. A campaign is a durable acquisition scope, not proof of complete chain activity or a Mercator job log.
 
 ## Scope and limits

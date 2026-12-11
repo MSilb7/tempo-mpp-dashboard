@@ -1,5 +1,13 @@
 # Current state
 
+## Public data download
+
+The public dashboard release candidate links to its existing aggregate JSON and documents coverage, acquisition dates, export time and fields. [PR #47](https://github.com/MSilb7/tempo-mpp-dashboard/pull/47) tracks exact-head validation and hosted release verification.
+
+## Legacy campaign migration
+
+The November 18–20 campaign is migrated, recovered into coordinated storage and rerun with unchanged publication bytes and counters (8,703 RPC / 51 log / 3,000 receipt requests). Its exhausted allowance was not renewed. A separate November 21–22 campaign acquired 200 receipts per day (400 total) using 1,274 RPC and 34 log requests, plus 44 separately bounded boundary lookups. Recovery and repeated imports preserve its publication and counters. Coverage is partial: 400/3,564 discovered receipts verified and 19/34 windows complete; all 34 windows queried. Public dashboard data is unchanged. See LOCAL_PIPELINE.md for local operational pointers. Cloud coordination, legacy SQLite migration and combined multi-campaign serving remain outstanding.
+
 ## Compact chart inspection
 
 Compact total-first chart tooltips pass synthetic acceptance (49 browser and 88 offline tests); final-head CI and deployment are tracked in PR #45. Basic activity bars gain readable period/value inspection. Existing public aggregate bytes and funding evidence distinctions remain unchanged.

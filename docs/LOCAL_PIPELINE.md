@@ -61,9 +61,32 @@ Restore uses a restore-only owner that cannot mutate active stores or dispatch R
 
 ## Boundaries and next gates
 
-- Existing unguarded campaigns and legacy SQLite jobs are **not migrated**. Their warehouse-path binding and consumed requests require a reviewed migration; this runner refuses to initialize over them. The deployed three-day sample is unchanged.
+- Legacy memo campaigns can use the explicit migration below. Legacy SQLite jobs and remote migrations remain unsupported. Initialization still refuses existing stores.
 - New separately bounded local campaigns may use this runner after normal scope/budget review. No live acquisition was performed for its implementation.
 - Remote MotherDuck/PostgreSQL transactions, distributed fencing, remote authoritative generation durability and actual R2 recovery remain unverified/unprovisioned. No remote safety claim follows from local tests.
 - The read-only `analytics.acquisition_recovery` assessment still always denies resume: it lacks the independent coordinator capability. Do not interpret its integrity result as an operational permit.
 
 Synthetic acceptance lives in `analytics/tests/test_pipeline.py`: competing triggers, inherited locks after a real supervisor kill, binding/ownership loss, exact restored publication, stale capture after additional spending, corruption quarantine, preserved catalog pointers, continuation after relocation and repeated-import deduplication. CI runs the tests and end-to-end eval with no network in the container. [C-REC1](compounding/2026-12-09-1630.md) remains open for remote authority and legacy migration; local completion is not cloud readiness.
+
+
+## Reviewed legacy campaign migration
+
+`migrate` binds an existing quiescent memo campaign and its current warehouse in place; it makes no RPC calls. Use the original current source, not an arbitrary backup. Inspect all known copies/run receipts first: local hashes establish selected content, not proof of freshness after whole-machine rollback. Pin SHA-256 digests of `checkpoint.json` and `requests.jsonl`; require the warehouse acquisition pointer to match the latest validated source manifest. Preserve a private pre-migration backup.
+
+The migration holds the warehouse/catalog locks and exclusive legacy campaign directory lock. It validates the complete source, requires checkpoint counters to equal ledger-charged counters, and seeds the independent authority with those consumed counts and unchanged lifetime caps. It binds the checkpoint and all stores before exposing the coordinator. No counters are reset and no exhausted allowance is renewed. A failed migration deliberately leaves its directory lock and incomplete coordinator for inspection; do not delete/reinitialize them to retry. Existing independently bound campaigns cannot be remigrated.
+
+```sh
+python -m analytics.pipeline --coordinator .local/continuity/existing migrate \
+  --campaign .local/campaign/run --warehouse .local/campaign/warehouse \
+  --checkpoint-sha REVIEWED_CHECKPOINT_SHA --ledger-sha REVIEWED_LEDGER_SHA
+python -m analytics.pipeline --coordinator .local/continuity/existing import-latest
+```
+
+After migration, replay without network, capture, restore into fresh paths, replay again and compare publication bytes and request counters before acquisition. Old source paths remain fenced. If lifetime receipt allowance is exhausted, new dates require a separately scoped campaign with explicit new caps; do not change the original scope or combine separate campaign warehouses without a reviewed multi-campaign aggregation contract. Keep requested/queried/verified/pending coverage by day and campaign. Separate campaigns are not a coverage union or proof of completeness.
+
+
+## Current local operations — December 10, 2026
+
+In the `campaign-budget-authority` checkout, the surviving authorities are `.local/continuity/nov18-20` and `.local/continuity/nov21-22`. Read each `pipeline.json` to locate its active restored campaign and warehouse; do not resume the old pre-migration paths or backups. Both receipt caps are exhausted (3,000 and 400 respectively); a normal `run` is a no-acquisition audited rerun. Live acceptance and pre-migration/restore bundles are ignored under `.local/campaign-migration/`. The separate boundary planner used 44/100 permitted anonymous requests and refuses automatic reruns.
+
+November 21–22 is a separately scoped partial sample, not a continuation resetting the older budget. Both campaigns have been restored and replayed with exact publication/counter preservation. The website still serves its previously approved November 18–20 snapshot. Before combining these warehouses for a refreshed dashboard, implement an audited multi-campaign projection retaining scope, disjoint/overlap deduplication, per-day coverage, catalog provenance and exact distinct unions. Do not concatenate daily distinct counts or present uneven sampled volume as adoption growth. No cloud resources or scheduler were provisioned.

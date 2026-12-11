@@ -1,5 +1,13 @@
 # Research basis
 
+## Public data download acceptance
+
+50 browser and 88 Node tests passed locally. Desktop and mobile loopback checks downloaded the staged public snapshot byte-for-byte and showed the coverage, fields and export timestamp. The independent deployment guard passed on the unchanged snapshot. [PR #47](https://github.com/MSilb7/tempo-mpp-dashboard/pull/47) tracks the merged and deployed revision.
+
+## Legacy campaign migration
+
+Synthetic migration checks cover unchanged ledger/caps/counters, replay byte equality, capture/restore/continuation, stale inputs, competing legacy writers and partial-migration refusal. All regression fixtures are invented. Six migration tests and 25 focused Node tests pass; final CI is tracked in PR #46. Live acceptance preserves the original 3,000-receipt publication byte-for-byte through migration/recovery/rerun without new RPCs. Separate November 21–22 acquisition verified 200 receipts per day, then passed capture/restore and unchanged reruns. November 21: 17 queried windows, 11 complete, 525 discovered / 200 verified / 325 pending receipts. November 22: 17 queried windows, 8 complete, 3,039 discovered / 200 verified / 2,839 pending. Request totals: 1,274 RPC / 34 logs / 400 receipts, plus 44 boundary-only calls. No paid calls, private job access, live evidence in Git, or website data deployment. Detailed proofs remain ignored in .local/campaign-migration/.
+
 ## Compact chart inspection
 
 Compact tooltip acceptance covers ranked groups, totals, exact-value expansion, basic-bar inspection, keyboard/tap dismissal and desktop/mobile bounds using synthetic data. Validation results and release state are recorded in the associated PR.
