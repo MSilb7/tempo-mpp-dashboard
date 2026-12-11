@@ -1,5 +1,7 @@
 # Cloud pipeline rollout and learning walkthrough
 
+Current daily-refresh priorities and activation gates: [Production refresh plan](PRODUCTION_REFRESH.md).
+
 Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and legacy migration remain outstanding.
 
 User direction, 2026-12-09: review the sample dashboard and build the full data-engineering pipeline in parallel, explaining MotherDuck and SQLMesh through the work. Keep the accepted BI design and existing accounting contracts. This is an incremental rollout, not a claim that cloud analytics is already operating.
@@ -8,7 +10,7 @@ User direction, 2026-12-09: review the sample dashboard and build the full data-
 
 | Track | Current work | Acceptance |
 | --- | --- | --- |
-| Dashboard review | Three-day aggregate release deployed and verified December 10; review shared filters, service rankings, unknowns and per-day coverage. | Desktop/mobile walkthrough; amounts/counts reconcile to the candidate; incomplete days never imply complete usage or growth. |
+| Dashboard review | Five-day aggregate release deployed and verified December 11; review shared filters, service rankings, unknowns and per-day coverage. | Desktop/mobile walkthrough; amounts/counts reconcile to the candidate; incomplete days never imply complete usage or growth. |
 | Pipeline foundation | Test local recovery, then connect durable object storage, the selected analytical backend and a serialized runner. | Restore/replay gives the same metrics, failures retain last-good serving output, and overlapping triggers cannot double-count or lose progress. |
 
 The tracks meet at the versioned, audited public JSON contract. The dashboard can be reviewed against that contract before a cloud warehouse exists. Changing the warehouse must not change a metric's meaning. Cloud deployment and cloud data migration have separate acceptance checks.
