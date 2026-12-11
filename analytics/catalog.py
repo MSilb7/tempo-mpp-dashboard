@@ -243,6 +243,8 @@ def fetch_public_catalog():
 
 @contextmanager
 def _locked(home):
+    from analytics.pipeline_owner import check_owner
+    check_owner(home)
     home = Path(home)
     home.mkdir(parents=True, exist_ok=True)
     with (home / '.lock').open('a+b') as lock:
@@ -257,6 +259,8 @@ def _locked(home):
 
 
 def _atomic(path, value):
+    from analytics.pipeline_owner import check_owner
+    check_owner(Path(path).parent)
     path = Path(path)
     fd, temporary = tempfile.mkstemp(prefix='.' + path.name, dir=path.parent)
     try:

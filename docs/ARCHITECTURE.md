@@ -1,5 +1,7 @@
 # System diagrams
 
+Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and legacy migration remain outstanding.
+
 This is the shared pipeline map. These diagrams describe the implemented local pipeline and separate public static release unless explicitly marked proposed. [Start here](START_HERE.md) provides runnable commands; [technical design](TECHNICAL_DESIGN.md) owns detailed contracts.
 
 Use the [data dictionary and logical ERD](DATA_DICTIONARY.md) to understand record grains and storage ownership, and the [generated schema and SQLMesh lineage](DATA_SCHEMA.md) for exact columns, constraints and SQL dependencies. The [maintenance contract](PIPELINE_MAINTENANCE.md) requires same-PR updates and CI freshness checks. [Current state](STATUS.md) and [deployment evidence](PUBLIC_DEPLOYMENT.md) distinguish implemented code from verified runtime state.

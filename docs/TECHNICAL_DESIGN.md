@@ -1,5 +1,9 @@
 # Technical design
 
+## Local pipeline owner and recovery
+
+`analytics.pipeline` holds an inherited OS lock across guarded Node acquisition, SQLMesh import and last-good publication. Bound entry points check the owner capability; recovery keeps the independent budget/coordinator outside bundles, checks operation generation and budget before relocation, and preserves catalog timestamps and warehouse bindings. [Contract and diagram](LOCAL_PIPELINE.md). No distributed lease or remote fencing is implemented.
+
 ## Stacked-chart interaction
 
 The shared client-server mix chart creates one focusable hit area per date and a DOM tooltip with exact BigInt sorting. Render-scoped abort signals clean up outside-click/viewport listeners on filter redraw. This presentation-only change uses the same folded series and color mapping; no model, export or acquisition change.

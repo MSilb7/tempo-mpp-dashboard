@@ -42,6 +42,8 @@ def _path(path):
 
 
 def _allowed(name):
+    if name == ".pipeline.json":
+        return True
     parts = name.split('/')
     if name in ('warehouse.duckdb', 'latest.json'):
         return True
@@ -256,7 +258,7 @@ def verify(bundle, expected_digest=None, *, max_bytes=MAX_BYTES, max_files=MAX_F
         # The inventory rejects symlink ancestors before any bundle data is read.
         if _file_digest(path) != entry['sha256']:
             raise ValueError('Recovery file digest mismatch')
-        if name not in ('warehouse.duckdb','latest.json') and entry['sha256'] != Path(name).stem:
+        if name not in ('warehouse.duckdb','latest.json','.pipeline.json') and entry['sha256'] != Path(name).stem:
             raise ValueError('Immutable artifact name/digest mismatch')
         names.add(name)
     if type(record['totalBytes']) is not int or record['totalBytes'] != total:
@@ -274,6 +276,9 @@ def backup(home, bundle, *, max_bytes=MAX_BYTES, max_files=MAX_FILES):
     home, bundle = _path(home), _path(bundle)
     if bundle.is_relative_to(home) or home.is_relative_to(bundle):
         raise ValueError('Backup and warehouse paths must be disjoint')
+    if (home/'.pipeline.json').exists():
+        from analytics.pipeline_owner import check_owner
+        check_owner(home)
     _local(home)  # Fail before locked() can create/bind an accidental source.
     with locked(home) as home, _destination(bundle) as (stage, _):
         _local(home)

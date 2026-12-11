@@ -1,5 +1,7 @@
 # Cloud pipeline rollout and learning walkthrough
 
+Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and legacy migration remain outstanding.
+
 User direction, 2026-12-09: review the sample dashboard and build the full data-engineering pipeline in parallel, explaining MotherDuck and SQLMesh through the work. Keep the accepted BI design and existing accounting contracts. This is an incremental rollout, not a claim that cloud analytics is already operating.
 
 ## Two parallel tracks
