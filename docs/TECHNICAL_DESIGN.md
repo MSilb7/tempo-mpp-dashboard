@@ -1,5 +1,9 @@
 # Technical design
 
+## Dashboard address drilldowns
+
+The shared graph renders existing public recipient aggregates at service, token and date grain. The explicit loopback app/tool server holds audited chain facts in memory and returns payer aggregates for one validated row selection. The downloadable public graph and deployment allowlist remain unchanged.
+
 ## Address drilldown preview
 
 The synthetic design preview keeps public recipient and private payer inputs in separate HTML files with presentation assets shared. Production app-filtered recipient rankings and private payer projection require separate serving work.

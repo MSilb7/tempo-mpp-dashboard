@@ -1,5 +1,9 @@
 # Research basis
 
+## Dashboard address drilldowns
+
+Acceptance covers exact transaction unions, scope, HTTP origin/access boundaries, unchanged public payload, public tool recipient tables, split provenance/comparison sections and the largest-payer-share subtitle.
+
 ## Address drilldown preview acceptance
 
 Invented-data Chromium checks at 1280px and 390px exercise ranking by USD and payments, app/tool grouping, keyboard and touch disclosures, comparison unavailable states and Gini. The public preview loads no private fixture or external source. This covers the local interaction design, with production behavior unverified.

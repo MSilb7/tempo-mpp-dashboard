@@ -47,6 +47,8 @@ Checkpoints and catalog snapshots have their own storage lifecycles. The local r
 
 ## Acquisition, modeling and serving boundary
 
+The explicit [private app/tool view](CLIENT_SERVER_ANALYTICS.md#run-the-private-apptool-view) reads the same audited chain population and resolves the same memo groups in memory. Its loopback-only payer query returns per-address aggregates for one row and selection. The public bundle continues to serve recipient aggregates and payer concentration summaries.
+
 ```mermaid
 flowchart TD
     REST[Anonymous Tempo REST] --> DISC[Bounded candidate discovery]

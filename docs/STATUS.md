@@ -1,5 +1,9 @@
 # Current state
 
+## Dashboard address drilldowns
+
+The address drilldown implementation is in review. Public tool rows reuse existing recipient aggregates; payer rankings require the explicit localhost app/tool mode. No public JSON schema or data refresh is required.
+
 ## Address drilldown preview
 
 The approved [address drilldown interaction preview](CLIENT_SERVER_ANALYTICS.md#approved-address-drilldown-preview) covers public recipients, private payers, separate evidence/comparison panels and Largest payer share. Production dashboard and publication are unchanged.

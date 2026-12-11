@@ -1,5 +1,9 @@
 # Product brief
 
+## Dashboard address drilldowns
+
+Tool rows expose public settlement recipients. App and tool rows in the explicit private view expose payer rankings. Keep attribution and comparison details separate; show Largest payer share in the table and Gini in concentration details.
+
 ## Address drilldown preview
 
 The accepted drilldown places public settlement recipients under tools and keeps address-level payer rankings in the private app/tool mapping view. Comparison tables lead with Largest payer share and keep Gini in details.
