@@ -278,6 +278,45 @@ Declared constraints (including engine-implied primary-key nullability):
 | NOT NULL | `NOT NULL` |
 | PRIMARY KEY | `PRIMARY KEY(singleton)` |
 
+### `raw.public_client_map`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `client_fingerprint` | `VARCHAR` | no | 1 | — |
+| `client_key` | `VARCHAR` | no | — | — |
+| `client_name` | `VARCHAR` | no | — | — |
+| `client_status` | `VARCHAR` | no | — | — |
+| `client_source` | `VARCHAR` | yes | — | — |
+| `client_registry_digest` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(client_fingerprint)` |
+
+### `raw.public_client_state`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `singleton` | `INTEGER` | no | 1 | — |
+| `registry_json` | `VARCHAR` | no | — | — |
+| `registry_digest` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(singleton)` |
+
 ### `raw.public_service_map`
 
 | Column | Type | Nullable | Primary key position | Default |
@@ -445,34 +484,42 @@ flowchart LR
   n1["raw.funding_allocations"]
   n2["raw.payment_assertions"]
   n3["raw.payment_context"]
-  n4["raw.public_service_map"]
-  n5["raw.public_valuations"]
-  n6["raw.service_labels"]
-  n7["raw.transfers"]
-  n8["tempo.allocated_spend"]
-  n9["tempo.daily_metrics"]
-  n10["tempo.daily_spend"]
-  n11["tempo.enriched_transfers"]
-  n12["tempo.payment_facts"]
-  n13["tempo.public_daily_tool_metrics"]
-  n14["tempo.public_payment_facts"]
-  n15["tempo.rolling_7d"]
-  n1 --> n8
-  n12 --> n8
-  n11 --> n9
-  n12 --> n10
-  n6 --> n11
-  n7 --> n11
-  n2 --> n12
-  n3 --> n12
-  n7 --> n12
-  n14 --> n13
+  n4["raw.public_client_map"]
+  n5["raw.public_client_state"]
+  n6["raw.public_service_map"]
+  n7["raw.public_valuations"]
+  n8["raw.service_labels"]
+  n9["raw.transfers"]
+  n10["tempo.allocated_spend"]
+  n11["tempo.daily_metrics"]
+  n12["tempo.daily_spend"]
+  n13["tempo.enriched_transfers"]
+  n14["tempo.payment_facts"]
+  n15["tempo.public_daily_client_metrics"]
+  n16["tempo.public_daily_client_server_metrics"]
+  n17["tempo.public_daily_tool_metrics"]
+  n18["tempo.public_payment_facts"]
+  n19["tempo.rolling_7d"]
+  n1 --> n10
+  n14 --> n10
+  n13 --> n11
+  n14 --> n12
+  n8 --> n13
+  n9 --> n13
+  n2 --> n14
   n3 --> n14
-  n4 --> n14
-  n5 --> n14
-  n7 --> n14
-  n0 --> n15
-  n11 --> n15
+  n9 --> n14
+  n18 --> n15
+  n18 --> n16
+  n18 --> n17
+  n3 --> n18
+  n4 --> n18
+  n5 --> n18
+  n6 --> n18
+  n7 --> n18
+  n9 --> n18
+  n0 --> n19
+  n13 --> n19
 ```
 
 ## SQLMesh model outputs
@@ -600,6 +647,54 @@ Dependencies: `raw.payment_assertions`, `raw.payment_context`, `raw.transfers`.
 | `tool_confidence` | `VARCHAR` | yes | — | — |
 | `tool_source` | `VARCHAR` | yes | — | — |
 
+### `tempo.public_daily_client_metrics`
+
+Source: [analytics/models/public_daily_client_metrics.sql](../analytics/models/public_daily_client_metrics.sql). Kind: `FULL`. Declared grain: `(event_date, token, client_key)`.
+
+Dependencies: `tempo.public_payment_facts`.
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `event_date` | `DATE` | yes | — | — |
+| `token` | `VARCHAR` | yes | — | — |
+| `client_key` | `VARCHAR` | yes | — | — |
+| `client_name` | `VARCHAR` | yes | — | — |
+| `client_status` | `VARCHAR` | yes | — | — |
+| `client_source` | `VARCHAR` | yes | — | — |
+| `client_registry_digest` | `VARCHAR` | yes | — | — |
+| `movements` | `BIGINT` | yes | — | — |
+| `transactions` | `BIGINT` | yes | — | — |
+| `payers` | `BIGINT` | yes | — | — |
+| `resolved_services` | `BIGINT` | yes | — | — |
+| `amount_atomic` | `DECIMAL(38,0)` | yes | — | — |
+| `usd_micro` | `DECIMAL(38,0)` | yes | — | — |
+| `unvalued` | `BIGINT` | yes | — | — |
+| `evidence_basis` | `VARCHAR` | yes | — | — |
+| `confidence` | `VARCHAR` | yes | — | — |
+| `historical_validity` | `VARCHAR` | yes | — | — |
+
+### `tempo.public_daily_client_server_metrics`
+
+Source: [analytics/models/public_daily_client_server_metrics.sql](../analytics/models/public_daily_client_server_metrics.sql). Kind: `FULL`. Declared grain: `(event_date, token, client_key, service_key)`.
+
+Dependencies: `tempo.public_payment_facts`.
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `event_date` | `DATE` | yes | — | — |
+| `token` | `VARCHAR` | yes | — | — |
+| `client_key` | `VARCHAR` | yes | — | — |
+| `service_key` | `VARCHAR` | yes | — | — |
+| `movements` | `BIGINT` | yes | — | — |
+| `transactions` | `BIGINT` | yes | — | — |
+| `payers` | `BIGINT` | yes | — | — |
+| `amount_atomic` | `DECIMAL(38,0)` | yes | — | — |
+| `usd_micro` | `DECIMAL(38,0)` | yes | — | — |
+| `unvalued` | `BIGINT` | yes | — | — |
+| `client_fingerprints` | `BIGINT` | yes | — | — |
+| `evidence_basis` | `VARCHAR` | yes | — | — |
+| `confidence` | `VARCHAR` | yes | — | — |
+
 ### `tempo.public_daily_tool_metrics`
 
 Source: [analytics/models/public_daily_tool_metrics.sql](../analytics/models/public_daily_tool_metrics.sql). Kind: `FULL`. Declared grain: `(event_date, token, service_key)`.
@@ -630,7 +725,7 @@ Dependencies: `tempo.public_payment_facts`.
 
 Source: [analytics/models/public_payment_facts.sql](../analytics/models/public_payment_facts.sql). Kind: `FULL`. Declared grain: `transfer_id`.
 
-Dependencies: `raw.payment_context`, `raw.public_service_map`, `raw.public_valuations`, `raw.transfers`.
+Dependencies: `raw.payment_context`, `raw.public_client_map`, `raw.public_client_state`, `raw.public_service_map`, `raw.public_valuations`, `raw.transfers`.
 
 | Column | Type | Nullable | Primary key position | Default |
 | --- | --- | --- | --- | --- |
@@ -643,6 +738,12 @@ Dependencies: `raw.payment_context`, `raw.public_service_map`, `raw.public_valua
 | `transaction_id` | `VARCHAR` | no | — | — |
 | `event_timestamp` | `BIGINT` | no | — | — |
 | `synthetic` | `BOOLEAN` | no | — | — |
+| `client_fingerprint` | `VARCHAR` | yes | — | — |
+| `client_key` | `VARCHAR` | yes | — | — |
+| `client_name` | `VARCHAR` | yes | — | — |
+| `client_status` | `VARCHAR` | yes | — | — |
+| `client_source` | `VARCHAR` | yes | — | — |
+| `client_registry_digest` | `VARCHAR` | no | — | — |
 | `service_key` | `VARCHAR` | yes | — | — |
 | `service_name` | `VARCHAR` | yes | — | — |
 | `attribution_status` | `VARCHAR` | yes | — | — |

@@ -101,3 +101,22 @@ The shared `chart-format.mjs` module is the seventh allowlisted serving file in 
 ## Catalog-v2 attribution release — 2026-12-10
 
 Merged serving revision `069bcf4203dabfa5f94e37c81d7eee71635a393e` is deployed as `f90efc1e2b18402481d902863de3a55c`. Public JSON digest: `1b5117b6f7fe381b7dceb0eb520855a8d56086b01a79b4517ddc5f67b95730ed`. This reviewed attribution refresh preserves the original selected receipt population, acquisition coverage and nominal valuation; only service resolution uses the approved v2 catalog. No private labels/job joins are added. [Acceptance and rollback](EVIDENCE.md#public-tool-attribution-hosted-acceptance--2026-12-10) record CI, exporter/SQLMesh reconciliation, exact asset readback and desktop/mobile verification. The public schema remains v4; method `public-catalog-memo-v2` indicates published realm/hostname matching, still model-inferred and historically unverified.
+
+## App/tool aggregate contract v5
+
+V5 is opt-in via `--include-public-destinations --include-client-server`. It extends
+v4 with strict aggregate-only client/server graph fields: public app labels and
+source URLs, registry digest, exact published-window app/tool/edge metrics, daily
+series, concentration summaries and comparison readiness. Payer/transaction sets
+and raw fingerprints are not public fields. Live export must carry the client
+registry pinned in the immutable audited SQLMesh publication. Changed labels
+require explicit restatement; the exporter does not load a newer live registry.
+
+`deploy/graph-contract.mjs` is an independent nested allowlist and conservation
+check, including graph tool totals against v4 service breakdowns. Live comparisons
+are disabled; only synthetic complete scenarios may carry ready comparisons.
+`client-server.mjs` is the eighth serving asset and must be included in byte/header
+verification and rollback bundles. Existing v1–v4 rollback remains supported.
+Do not copy the browser synthetic graph fixture into a real release. Follow the
+same reviewed-head, no-private-fields, staged guard, hosted verification and
+rollback process. This extension does not broaden acquisition or spending.

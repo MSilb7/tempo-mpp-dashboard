@@ -48,3 +48,18 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
 .exact-value{font-size:11px;font-weight:400;margin:4px 0;color:var(--muted)}.exact-value summary{cursor:pointer}.exact-value span{display:block;white-space:normal;overflow-wrap:anywhere;padding:4px 0}
 #service-rows>tr[data-service]{cursor:pointer}#service-rows>tr[data-service]:hover{background:#f3f6fb}.service-detail-row>td{padding:16px!important;background:#f7f9fd;text-align:left!important;white-space:normal}.service-detail{width:min(100%,calc(100vw - 90px));min-width:0}.service-detail h3{font-size:15px;margin:0 0 6px}.service-detail h4{font-size:13px;margin:16px 0 8px}.service-detail .panel-heading{margin-top:14px}.service-detail p{white-space:normal}.service-detail .detail-totals{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.destination-concentration{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.destination-concentration>div{display:grid;gap:6px;padding:10px;background:white;border:1px solid var(--line);border-radius:4px}.destination-concentration span{font-size:11px;color:var(--muted)}.destination-concentration strong{font-size:13px}.destination-table{margin-top:12px}.destination-table td:nth-child(2),.destination-table th:nth-child(2){text-align:left;white-space:pre-line;overflow-wrap:anywhere;min-width:150px;max-width:180px;font-family:monospace}.service-detail .chart{max-width:100%}.service-detail .compact{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:800px){.destination-concentration{grid-template-columns:1fr}.service-detail .panel-heading{display:block}.service-detail .compact{display:flex;flex-wrap:wrap}.service-detail-row>td{padding:10px!important}.service-detail{width:calc(100vw - 90px)}}
+
+/* App/tool analytics use existing compact BI primitives. */
+.graph-section th,.graph-section td { white-space:nowrap; text-align:right; }
+.graph-section th:first-child,.graph-section td:first-child {text-align:left;}
+.graph-section .service-detail {white-space:normal;}
+.graph-section svg,#payment-flow svg {width:100%;min-height:180px;max-height:650px;}
+.graph-controls {display:flex;gap:12px;margin:12px 0;flex-wrap:wrap;}
+.graph-controls input,.graph-controls select,#payment-flow select {padding:8px;border:1px solid var(--line,#d7e0ed);border-radius:6px;background:white;}
+.graph-legend {display:flex;flex-wrap:wrap;gap:12px;font-size:12px;}
+.graph-legend span {padding-left:5px;}
+#payment-flow {overflow:auto;} #payment-flow svg {min-width:700px;}
+.graph-section details {margin-top:12px;}
+
+.graph-controls input {width:auto;flex:1;min-width:180px;}
+.graph-controls select {width:auto;max-width:260px;}

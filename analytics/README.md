@@ -90,3 +90,19 @@ Movement role/tool assertions, funding policies, FIFO and corrections now use th
 ## Public tool metrics
 
 See [the tool-attribution SOP](../docs/TOOL_ATTRIBUTION.md) for approved catalog application, historical restatement, exact nominal USD and distinct-count queries. Use `python -m analytics.public_metrics --home .local/<warehouse> --catalog-home .local/<catalog>` only on an isolated snapshot warehouse.
+
+### App/tool analytics and client registry
+
+The public movement fact preserves optional memo client fingerprints and a pinned
+public interpretation. `tempo.public_daily_client_metrics` and
+`tempo.public_daily_client_server_metrics` join the existing tool mart. Daily
+counts are exact at their grain; never add them to obtain window distincts.
+
+Review changes to `data/client-registry.json` as public hostname inferences, then
+run the existing `analytics.public_metrics --home ... --catalog-home ...` command
+to explicitly pin the registry and restate models. Existing ingest/export keeps
+the published pin. The optional public export flags
+`--include-public-destinations --include-client-server` produce v5 aggregate app,
+tool and connection cells. Live export requires an audited pinned registry; no
+private job, funding assertion or identity set is copied. See
+[the contract and limitations](../docs/CLIENT_SERVER_ANALYTICS.md).

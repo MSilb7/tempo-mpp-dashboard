@@ -228,3 +228,22 @@ The [read-only acquisition recovery assessment](RECOVERY.md#read-only-acquisitio
 ## Local acquisition ownership and budget guard
 
 The opt-in [campaign authority dataflow](CAMPAIGN_AUTHORITY.md) places a separate fsynced budget record and exclusive owner check before each RPC, then guards campaign artifact writes. Keep this authority outside campaign backup/restore lifecycles. Its local generation is not a distributed fencing token; the diagram does not imply protection of SQLMesh, catalog or remote publication. Both-store rollback and cloud scheduling remain blocked production gates.
+
+## App/tool analytics extension
+
+```mermaid
+flowchart LR
+  Registry[Reviewed public client registry] --> Pin[raw.public_client_state]
+  Receipts[Canonical tagged movements] --> Facts[tempo.public_payment_facts]
+  Pin --> Facts
+  Catalog[Approved public service catalog] --> Facts
+  Facts --> Clients[Daily app metrics]
+  Facts --> Tools[Daily tool metrics]
+  Facts --> Edges[Daily app-tool metrics]
+  Facts --> Publication[Audited immutable publication and pinned registry]
+  Publication --> Export[v5 exact-window aggregate export]
+  Export --> Guard[Independent schema and conservation guard]
+  Guard --> UI[Apps / tools / connections / flow]
+```
+
+This is the implemented local/static path; deployment acceptance is recorded in STATUS/EVIDENCE. Aggregate export consumes canonical chain evidence and the pinned registry, reconstructs window unions before publication, and reconciles with service totals. It never publishes payer sets or sums daily distincts. See [app/tool contract](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits).

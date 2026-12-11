@@ -1,6 +1,10 @@
 # Current state
 
-Client/server analytics direction captured in [the ontology and delivery spec](CLIENT_SERVER_ANALYTICS.md), with [a concrete design preview](design/client-server-overview.html). Verified one pair per tagged movement, not per transaction; current sample cardinality is descriptive only. Synthetic multi-client/multi-server twelve-payment receipt passes the real decoder. Next: visual alignment, reviewed client dictionary, exact edge/window marts and synthetic concentration/comparison acceptance; no new production UI or client labeling is deployed.
+## Client/server implementation — December 10, 2026
+
+Approved layout is implemented on the working branch with business-facing headings, app/tool/connection filters, exact-window aggregates, concentration, top-ten flow and coverage-gated comparisons. Validation/review/CI and release are in progress; the existing public deployment remains unchanged. See [implementation and limits](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits).
+
+Client/server analytics direction captured in [the ontology and delivery spec](CLIENT_SERVER_ANALYTICS.md), with [a concrete design preview](design/client-server-overview.html). Verified one pair per tagged movement, not per transaction; current sample cardinality is descriptive only. Synthetic multi-client/multi-server twelve-payment receipt passes the real decoder. The layout is now approved and implementation is described above; the prior deployment remains unchanged until release acceptance.
 
 Public tool attribution is **merged and deployed**. [PR #39](https://github.com/MSilb7/tempo-mpp-dashboard/pull/39) merged as `069bcf4` after all final-head CI gates passed. Catalog v2 matches public declared realms and HTTPS service hostnames; pinned SQLMesh facts/daily marts support historical restatement with exact amounts and independent audits. The [SOP](TOOL_ATTRIBUTION.md) defines evidence-to-model links. The existing 3,000-transaction sample preserves $108.129617, with 395 transactions / $25.731748 now attributed and 2,605 / $82.397869 unknown. These are memo inferences, not verified tool calls or complete coverage.
 

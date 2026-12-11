@@ -1,5 +1,13 @@
 # Research basis
 
+## App/tool analytics implementation acceptance — 2026-12-10
+
+The approved client/server design is implemented with business-facing app/tool headings and technical subtitles. Synthetic receipts exercise multiple clients, servers and tokens inside one transaction, retry/overlap conservation, pinned registry restatement and source-to-model audits. The v5 export contains exact-window app/tool/edge aggregates and daily series; custom-range distincts/concentration are explicitly unavailable. Comparisons are enabled only for the invented complete scenario; live coverage never becomes complete through this change.
+
+Independent review found and fixed raw-client-fingerprint audit omission, incomplete edge provenance auditing, exporter registry drift, graph/server reconciliation, USD redistribution, filtered expanded charts, unequal Sankey scales and prior-only connection expansion. Meaningful regressions cover these findings. The browser suite covers app and connection filters, zero/missing comparisons, unknown/shared identities, flow conservation, desktop/mobile layout and existing reported/inferred funding boundaries. Local validation passes 148 Python tests and 107 Node checks; the offline system eval passes. Exact final-head CI, including container eval, remains the merge gate and will be recorded in the PR.
+
+Local staged real-data work uses an isolated recovery restore and cached public catalog, with no source acquisition. The initial receipt replay lacked the separately retained acquisition manifest; it was not eligible for release. The rebuilt canonical-campaign candidate matches every prior token/window aggregate, valuation, catalog and acquisition-coverage field exactly. Its v5 data digest is `e033797d35374d8dfacf7b0b8178edf51d2a91666c0d704acfbd118be1604922`; it remains staged until final-head CI and release verification. All live artifacts remain ignored. No paid call, private job join, credential persistence or new resource.
+
 ## Client/server ontology and proposed analytics — 2026-12-10
 
 The [client/server specification](CLIENT_SERVER_ANALYTICS.md) records per-movement identity, transaction cardinality, payer/sender separation, concentration denominators and coverage-aware comparisons. Primary references are the [Tempo charge draft](https://paymentauth.org/draft-tempo-charge-00.html), [MPP SDK encoder](https://github.com/wevm/mppx/blob/main/src/tempo/Attribution.ts) and [TIP-0001](https://github.com/tempoxyz/tempo/blob/main/tips/tip-0001.md). The ten-entry recommendation concerns splits, not a transaction-wide server limit. Current public-sample cardinalities are observations, not protocol invariants. No private job join or paid call was used.

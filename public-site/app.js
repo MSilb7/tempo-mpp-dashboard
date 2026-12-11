@@ -1,3 +1,4 @@
+import {renderGraph,selectedApp,graphCell} from './client-server.mjs';
 import {compactNumber,axisTicks,periodLabel,sameYear,exactNumber,exactAmount,dateLabel,timestampLabel,shareLabel,summaryUsd} from './chart-format.mjs';
 const $ = id => document.getElementById(id);
 const amount = exactAmount;
@@ -78,7 +79,7 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
 }
 
 const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
-const hasServices = data => Boolean(data.serviceAttribution) && [2,3,4].includes(data.schemaVersion);
+const hasServices = data => Boolean(data.serviceAttribution) && [2,3,4,5].includes(data.schemaVersion);
 const serviceStatus = {resolved:'Resolved service',shared_gateway:'Shared gateway',unknown:'Unknown'};
 const emptyCounts = exact => ({amountAtomic:'0',movements:0,transactions:exact?0:null,payerAddresses:exact?0:null,recipientAddresses:exact?0:null,valuedMovements:0,unvaluedMovements:0});
 function sumServices(rows) {
@@ -164,6 +165,7 @@ function selected(data) {
     cell={...metrics(cell),series:Object.fromEntries(Object.entries(cell.series).map(([cadence,rows])=>[cadence,
       rows?.map(row=>({period:row.period,...metrics(row)})).filter(row=>row.movements>0) ?? null]))};
   }
+  cell=selectedApp(data,{from,to,token,client:$('client').value,service:$('service').value}) || cell;
   return {cell,coverageCell,exact:Boolean(exact) && !data.tokens.find(t=>t.id===token).legacyUnavailable,invalid};
 }
 let expandedService=null,destinationPage=0,destinationSort='amountAtomic',destinationSignature='',detailMetric='amountAtomic';
@@ -325,7 +327,7 @@ function render(data) {
   renderAcquisition(data,invalid);
   const noObservations=Boolean(data.coverage.acquisition) && cell.movements===0;
   for(const id of ['chart-metric','sort-by']) {
-    for(const option of $(id).options) option.disabled=!exact && ['transactions','payerAddresses'].includes(option.value);
+    for(const option of $(id).options) option.disabled=(!exact || (cell.series[$('cadence').value]||[]).some(r=>r[option.value]===null)) && ['transactions','payerAddresses'].includes(option.value);
     if($(id).selectedOptions[0].disabled) $(id).value='amountAtomic';
   }
   $('amount').textContent=invalid?'—':noObservations?'No observations':summaryAmount(cell,token);
@@ -348,10 +350,13 @@ function render(data) {
   $('status').textContent=invalid?(!$('from').value||!$('to').value?'Choose both a start and end date.':'The start date is after the end date.'):
     cell.movements?'':noObservations?'No verified payment observations in this selection; missing observations do not establish zero activity.':'No observed payments in this selection; this does not establish zero chain activity.';
   $('selection-label').textContent=`${token.id==='all'?'All tokens':token.symbol || 'Unreviewed token'} · ${$('from').value?dateLabel($('from').value):'Start date'} – ${$('to').value?dateLabel($('to').value):'End date'} (inclusive UTC)`;
+  const clientLabel=$('client').value!=='all'?$('client').selectedOptions[0]?.textContent:null;
   const serviceLabel=hasServices(data)?$('service').selectedOptions[0].textContent:null;
+  if(clientLabel) $('selection-label').textContent+=` · ${clientLabel}`;
   if(serviceLabel) $('selection-label').textContent+=` · ${serviceLabel}`;
   $('filter-summary').textContent=`· ${token.id==='all'?'All tokens':token.symbol || token.id} · ${dateLabel($('from').value)} – ${dateLabel($('to').value)}${serviceLabel?' · '+serviceLabel:''}`;
   $('date-note').textContent=invalid?'':exact?'Exact precomputed window. Presets end at the last observed date, not today.':'Custom range: observed volume and movements. Transaction and payer distinct counts require an exact precomputed window; daily distincts are never summed. Recipient counts remain available inside destination-enabled service details.';
+  if(clientLabel)$('date-note').textContent+=' App-filtered recipient distincts and multi-day chart bucket distincts are unavailable; daily chart counts remain exact for published windows.';
   const span=(periodTime($('to').value)-periodTime($('from').value))/86400000+1;
   for(const [cadence,limit] of [['minute',31],['hour',366]]) {
     const choice=$('cadence').querySelector(`[value=${cadence}]`);
@@ -359,13 +364,16 @@ function render(data) {
     choice.hidden=choice.disabled;
   }
   if($('cadence').selectedOptions[0].disabled) $('cadence').value='day';
-  $('cadence-note').textContent=[3,4].includes(data.schemaVersion)?'UTC buckets. Minute: under 31 days; hour: under 366 days. Options require retained event timestamps.':'Intraday grouping unavailable in this legacy snapshot; retained event timestamps are required.';
+  $('cadence-note').textContent=[3,4,5].includes(data.schemaVersion)?'UTC buckets. Minute: under 31 days; hour: under 366 days. Options require retained event timestamps.':'Intraday grouping unavailable in this legacy snapshot; retained event timestamps are required.';
   const days=cell.series.day.length;
   $('comparison-note').textContent=data.coverage.acquisition?'Growth comparison unavailable: uneven or incomplete acquisition coverage; observed totals are a selected subset.':days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
+  const comparison=graphCell(data,{from:$('from').value,to:$('to').value,token:token.id})?.comparisons[$('comparison-horizon').value];
+  if(comparison?.ready)$('comparison-note').textContent=`App/tool table growth: ${dateLabel(comparison.currentFrom)} – ${dateLabel(comparison.currentThrough)} versus ${dateLabel(comparison.previousFrom)} – ${dateLabel(comparison.previousThrough)} (synthetic complete scenario).`;
   $('chart-subtitle').textContent=`${$('chart-metric').value==='amountAtomic'?volumeName:metricNames[$('chart-metric').value]} · ${days} observed ${days===1?'day':'days'} in selection${token.id==='all' && unknown && $('chart-metric').value==='amountAtomic'?' · Partial USD valuation; unvalued buckets omitted':''}`;
   const rows=cell.series[$('cadence').value];
   renderServices(data,coverageCell,token,exact,invalid);
   drawServiceChart();
+  renderGraph($('client-server-analysis'),data,{from:$('from').value,to:$('to').value,token:token.id,service:$('service').value,client:$('client').value});
   if(valuationUnavailable(cell,token) && $('chart-metric').value==='amountAtomic') {$('activity-chart').textContent='USD volume unavailable for this selection. Choose a count metric or a token with reviewed valuation.';} else chart(rows,token);
   const sort=$('sort-by').value;
   const sorted=[...rows].sort((a,b)=>sort==='period'?a.period.localeCompare(b.period):
@@ -390,7 +398,7 @@ async function start() {
   const response=await fetch('/public-data.json',{cache:'no-store'});
   if(!response.ok) throw new Error('Aggregate snapshot unavailable.');
   const data=await response.json();
-  const supported=(data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2') || (data.schemaVersion===3 && data.release==='public-usage-aggregates-v3') || (data.schemaVersion===4 && data.release==='public-destination-aggregates-v4');
+  const supported=(data.schemaVersion===5 && data.release==='public-client-server-v5') || (data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2') || (data.schemaVersion===3 && data.release==='public-usage-aggregates-v3') || (data.schemaVersion===4 && data.release==='public-destination-aggregates-v4');
   if(!supported || typeof data.synthetic!=='boolean') throw new Error('Unsupported public snapshot.');
   withLegacyAll(data);
   if(hasServices(data)) {
@@ -400,9 +408,11 @@ async function start() {
     option('service','all','All services');
     for(const service of a.services) option('service',service.id,`${service.label} · ${serviceStatus[service.status]}`);
   }
+  option('client','all','All apps');
+  if(data.clientServer){const destinations=document.createElement('details');destinations.className='panel';const summary=document.createElement('summary');summary.textContent='Settlement destination research · before app/tool filters';destinations.append(summary);$('service-panel').before(destinations);destinations.append($('service-panel'));destinations.addEventListener('toggle',()=>{if(destinations.open)drawServiceChart();});$('comparison-controls').hidden=false;$('client-filter').hidden=false;for(const c of data.clientServer.clients)option('client',c.id,c.label);}
   $('mode').textContent=data.synthetic?'Synthetic aggregate test':'Real data · frozen snapshot';
   const c=data.coverage;
-  if(c.acquisition && (![2,3,4].includes(data.schemaVersion) || c.acquisition.schemaVersion!==1 || c.acquisition.method!=='bounded-memo-campaign-v1' || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
+  if(c.acquisition && (![2,3,4,5].includes(data.schemaVersion) || c.acquisition.schemaVersion!==1 || c.acquisition.method!=='bounded-memo-campaign-v1' || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
   $('coverage-summary').textContent=`${friendly(c.start)}${c.end===c.start?'':' – '+friendly(c.end)} · Selected MPP sample · Incomplete coverage · Not live`;
   $('coverage').textContent=`Observed dates: ${dateLabel(c.start)} through ${dateLabel(c.end)}. Acquired ${c.acquiredFrom?timestampLabel(c.acquiredFrom):'at an unknown time'} through ${c.acquiredThrough?timestampLabel(c.acquiredThrough):'an unknown time'}. Export time is not acquisition freshness.`;
   for(const t of data.tokens) option('token',t.id,t.id==='all'?'All tokens':`${t.symbol || 'Unreviewed token'} · ${t.id}`);
@@ -422,7 +432,7 @@ async function start() {
     const exact=data.windows.find(w=>w.start===$('from').value && w.end===$('to').value);
     $('window').value=exact?exact.id:'custom';render(data);
   });
-  for(const id of ['token','cadence','chart-metric','sort-by','service','service-sort']) $(id).addEventListener('change',()=>render(data));
+  for(const id of ['token','cadence','chart-metric','sort-by','service','service-sort','comparison-horizon','client']) $(id).addEventListener('change',()=>render(data));
   $('period-prev').addEventListener('click',()=>{tablePage--;render(data);});
   $('period-next').addEventListener('click',()=>{tablePage++;render(data);});
   $('all-observed').addEventListener('click',()=>{$('window').value=all.id;$('from').value=all.start;$('to').value=all.end;render(data);});

@@ -33,13 +33,24 @@ for (const spec of universe) {
     if (extra.movement === 'burn') log.topics[2] = hash(0);
     logs.push(log);
   }
+  for (const extra of spec.extraTagged ?? []) {
+    const start=logs.length;
+    for (const [index,isMemo] of [[start,false],[start+1,true]]) {
+      const log=f.log(index,isMemo,BigInt(extra.amount));
+      Object.assign(log,{transactionHash:hash(spec.id),blockNumber:number,blockHash});
+      if(spec.token) log.address=spec.token;
+      if(extra.token) log.address=extra.token;
+      if(isMemo) log.topics[3]=extra.rawMemo;
+      logs.push(log);
+    }
+  }
   if (spec.failed) logs.length = 0;
   receipts.set(hash(spec.id), { transactionHash: hash(spec.id), blockNumber: number, blockHash,
     status: spec.failed ? '0x0' : '0x1', logs,
     ...(spec.txSender ? { from: spec.txSender, to: spec.token ?? token, type: spec.txType ?? '0x2' } : {}) });
 }
 const final = [...blocks.values()].sort((a,b) => Number(BigInt(a.number)-BigInt(b.number))).at(-1);
-const result = await ingest({ chainId: '4217', transactionHashes: options.ids.map(hash), tokens: [...new Set(universe.map(s => s.token ?? token))] }, async (method, params) => {
+const result = await ingest({ chainId: '4217', transactionHashes: options.ids.map(hash), tokens: [...new Set(universe.flatMap(s => [s.token ?? token,...(s.extraTagged??[]).map(e=>e.token??s.token??token)]))] }, async (method, params) => {
   if (method === 'eth_chainId') return '0x1079';
   if (method === 'eth_getTransactionReceipt') return receipts.get(params[0]);
   if (method === 'eth_getBlockByNumber') return params[0] === 'finalized' ? final : blocks.get(params[0]);
