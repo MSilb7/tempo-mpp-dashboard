@@ -1,5 +1,13 @@
 # Product brief
 
+## Dashboard address drilldowns
+
+Tool rows expose public settlement recipients. App and tool rows in the explicit private view expose payer rankings. Keep attribution and comparison details separate; show Largest payer share in the table and Gini in concentration details.
+
+## Address drilldown preview
+
+The accepted drilldown places public settlement recipients under tools and keeps address-level payer rankings in the private app/tool mapping view. Comparison tables lead with Largest payer share and keep Gini in details.
+
 ## Daily refresh objective
 
 Target bounded daily refresh of the prior UTC day, with separate reconciliation/backlog allowances, honest freshness/completeness and last-good serving on failure. [Production plan](PRODUCTION_REFRESH.md) distinguishes proposed defaults from enabled behavior; no paid use or new deployment is implied.

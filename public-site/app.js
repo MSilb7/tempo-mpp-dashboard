@@ -1,6 +1,7 @@
 import {renderGraph,selectedApp,graphCell} from './client-server.mjs';
 import {compactNumber,axisTicks,periodLabel,sameYear,exactNumber,exactAmount,dateLabel,timestampLabel,shareLabel,summaryUsd,positionTooltip,leavesTooltipHover} from './chart-format.mjs';
 const $ = id => document.getElementById(id);
+const privatePayers=document.body.hasAttribute('data-private-payers');
 const amount = exactAmount;
 const isUsd = token => (token.id==='all' && !token.legacySingle) || token.usdPeg==='1';
 const displayToken = token => isUsd(token)?{...token,symbol:'USD'}:token;
@@ -400,7 +401,7 @@ function render(data) {
   const rows=cell.series[$('cadence').value];
   renderServices(data,coverageCell,token,exact,invalid);
   drawServiceChart();
-  renderGraph($('client-server-analysis'),data,{from:$('from').value,to:$('to').value,token:token.id,service:$('service').value,client:$('client').value});
+  renderGraph($('client-server-analysis'),data,{from:$('from').value,to:$('to').value,token:token.id,service:$('service').value,client:$('client').value},{token,services:coverageCell.serviceBreakdown,privatePayers});
   if(valuationUnavailable(cell,token) && $('chart-metric').value==='amountAtomic') {$('activity-chart').textContent='USD volume unavailable for this selection. Choose a count metric or a token with reviewed valuation.';} else chart(rows,token);
   const sort=$('sort-by').value;
   const sorted=[...rows].sort((a,b)=>sort==='period'?a.period.localeCompare(b.period):
@@ -437,7 +438,7 @@ async function start() {
   }
   option('client','all','All apps');
   if(data.clientServer){const destinations=document.createElement('details');destinations.className='panel';const summary=document.createElement('summary');summary.textContent='Settlement destination research · before app/tool filters';destinations.append(summary);$('service-panel').before(destinations);destinations.append($('service-panel'));destinations.addEventListener('toggle',()=>{if(destinations.open)drawServiceChart();});$('comparison-controls').hidden=false;$('client-filter').hidden=false;for(const c of data.clientServer.clients)option('client',c.id,c.label);}
-  $('mode').textContent=data.synthetic?'Synthetic aggregate test':'Real data · frozen snapshot';
+  $('mode').textContent=privatePayers?'Private local view':data.synthetic?'Synthetic aggregate test':'Real data · frozen snapshot';
   const c=data.coverage;
   if(c.acquisition && (![2,3,4,5].includes(data.schemaVersion) || !((c.acquisition.schemaVersion===1 && c.acquisition.method==='bounded-memo-campaign-v1') || (c.acquisition.schemaVersion===2 && c.acquisition.method==='bounded-memo-composition-v1')) || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
   $('coverage-summary').textContent=`${friendly(c.start)}${c.end===c.start?'':' – '+friendly(c.end)} · Selected MPP sample · Incomplete coverage · Not live`;
@@ -469,6 +470,7 @@ async function start() {
   if(data.schemaVersion>=4) downloadFields.push('settlement destination aggregates');
   if(data.clientServer) downloadFields.push('app and tool breakdowns');
   $('download-fields').textContent=`JSON fields include ${new Intl.ListFormat('en').format(downloadFields)}. The file covers the full published sample regardless of dashboard filters.`;
+  if(privatePayers)$('download-fields').textContent+=' The download excludes the private payer rankings shown in this local view.';
   $('footer').textContent=`Public aggregate export generated ${timestampLabel(data.generatedAt)}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
   document.querySelectorAll('a[href="#methodology"]').forEach(a=>a.addEventListener('click',()=>{$('methodology').open=true;}));
   const mobile=matchMedia('(max-width:800px)');

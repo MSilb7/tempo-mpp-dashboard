@@ -84,6 +84,11 @@ def load_public_projection(home, allow_live=False):
 
 
 def public_aggregates(data, catalog=None, as_of=None, include_destinations=False, include_graph=False):
+    result, _, _ = _aggregate_snapshot(data, catalog, as_of, include_destinations, include_graph)
+    return result
+
+
+def _aggregate_snapshot(data, catalog, as_of, include_destinations, include_graph):
     if data.get('schemaVersion') != 1 or type(data.get('synthetic')) is not bool:
         raise ValueError('Unsupported source projection')
     if include_graph and not data['synthetic'] and 'clientRegistry' not in data:
@@ -239,7 +244,7 @@ def public_aggregates(data, catalog=None, as_of=None, include_destinations=False
         result.update(schemaVersion=5,release='public-client-server-v5')
     if len(json.dumps(result).encode()) > MAX_EXPORT_BYTES:
         raise ValueError('Public export byte budget exceeded')
-    return result
+    return result, rows, token_map
 
 
 def build_site(home, output, allow_live=False, catalog_home=None, include_destinations=False, include_graph=False):

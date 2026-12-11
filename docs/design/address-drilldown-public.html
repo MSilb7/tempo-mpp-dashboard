@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public settlement destinations · MPP Dashboard preview</title><link rel="stylesheet" href="address-drilldown.css"></head>
+<body><main>
+<header><h1>Public settlement destinations</h1><p class="note">Dashboard preview with invented addresses and metrics.</p></header>
+<section class="panel" aria-label="Address drilldowns and comparison">
+<div class="controls"><select id="scope" aria-label="Group by" hidden><option value="tool">Tools &amp; services</option></select>
+<label>Comparison coverage <select id="comparison"><option value="complete">Complete example</option><option value="incomplete">Incomplete example</option></select></label></div>
+<p class="note">Apr 8–14 vs Apr 1–7, 2026. % means relative change from the previous period. pp means percentage points. Largest payer share uses the row’s valued USD.</p>
+<div id="results"></div>
+</section>
+<script id="preview-data" type="application/json">{"mode":"public","entities":[{"kind":"tool","label":"Unknown service","cents":12000,"payments":80,"previousCents":10000,"previousPayments":70,"largest":0.6,"previousLargest":0.5,"gini":0.1,"evidence":"The declared server in these payment memos did not match the reviewed catalog.","addresses":[{"address":"0x000000000000000000000000000000000000a001","cents":7200,"payments":28,"transactions":26},{"address":"0x000000000000000000000000000000000000a002","cents":3600,"payments":40,"transactions":39},{"address":"0x000000000000000000000000000000000000a003","cents":1200,"payments":12,"transactions":12}]},{"kind":"tool","label":"Example image tool","cents":8000,"payments":40,"previousCents":6400,"previousPayments":32,"largest":1,"previousLargest":0.75,"gini":null,"evidence":"The declared server matched the example catalog entry for this tool. A reviewed source link would appear here when available.","addresses":[{"address":"0x000000000000000000000000000000000000a004","cents":8000,"payments":40,"transactions":39}]}]}</script>
+<script src="address-drilldown.js"></script>
+</main></body></html>

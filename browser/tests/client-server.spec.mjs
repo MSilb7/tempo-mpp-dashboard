@@ -13,26 +13,49 @@ test('business headings, exact app/tool metrics, expansion, unknowns and compari
  await expect(apps.getByRole('heading',{name:'Apps & clients',exact:true})).toBeVisible();await expect(tools).toContainText('server field');
  await expect(apps).toContainText('not necessarily a frontend');
  for(const [section,label,extra] of [[apps,'App / client',[]],[tools,'Tool / service',['Named apps / fingerprints']],[edges,'Connection',[]]]){
-  const headers=[label,'USD equivalent','USD share','Payments','Payment share','Transactions','Payer addresses',...extra];
+  const headers=[label,'USD equivalent','USD share','Payments','Payment share','Transactions','Payer addresses','Largest payer share',...extra];
   await expect(section.getByRole('columnheader')).toHaveText(headers);
   const first=section.locator('tbody tr').first();
   await expect(first.locator('td')).toHaveCount(headers.length);
-  await expect(first.locator('[data-metric] small')).toHaveCount(3);
+  await expect(first.locator('[data-metric] small')).toHaveCount(4);
   await expect(first.locator('[data-metric=usdAtomic] small')).toHaveText(/^[+-]?\d+(\.\d+)?%$|^New$/);
   await expect(first.locator('[data-share=usdAtomic] small')).toHaveText(/^[+-]?\d+\.\d+ pp$/);
  }
 
  await apps.getByRole('button',{name:'▸ Example App 1',exact:true}).click();await expect(apps).toContainText('Payer-address concentration');await expect(apps).toContainText('Exact USD:');
- await expect(apps.locator('td:has(> .service-detail)')).toHaveAttribute('colspan','7');
+ await expect(apps.locator('td:has(> .service-detail)')).toHaveAttribute('colspan','8');
  await apps.getByRole('searchbox').fill('Unknown');await apps.getByRole('searchbox').press('Enter');await expect(apps).toContainText('Unknown app');
  await page.locator('#comparison-horizon').selectOption('90');
- await expect(apps.locator('tbody tr').first().locator('[data-metric] small')).toHaveText(Array(3).fill('Change unavailable'));
+ await expect(apps.locator('tbody tr').first().locator('[data-metric] small')).toHaveText(Array(4).fill('Change unavailable'));
  await page.locator('#comparison-horizon').selectOption('28');await expect(page.locator('#client-server-analysis')).toContainText('Jan 1, 2026');
  const flow=page.locator('#payment-flow');const values=await flow.locator('[data-flow-value]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-flow-value')));expect(values.reduce((n,v)=>n+BigInt(v),0n)).toBe(BigInt(fixture().windows[0].cells[0].amountAtomic));
  await flow.getByRole('combobox',{name:'Flow metric'}).selectOption('movements');await expect(flow).toContainText('141 payments');
  await page.getByRole('button',{name:'Funding',exact:true}).click();await expect(page.locator('#funding-panel')).toContainText('Reported and inferred funding are excluded');await page.getByRole('button',{name:'Overview',exact:true}).click();
  await page.screenshot({path:info.outputPath('app-tool-overview.png'),fullPage:true});
 });
+test('public tool rows show recipients, split evidence, and concentration without fetching payer addresses',async({page,previewURL})=>{
+ const privateRequests=[];
+ page.on('request',request=>{if(request.url().includes('/api/private/'))privateRequests.push(request.url());});
+ await open(page,previewURL);
+ const tools=page.locator('[data-graph=servers]');
+ await tools.getByRole('button',{name:'▸ Example Tool 1',exact:true}).click();
+ const details=tools.locator('.service-detail');
+ await details.getByText('Settlement destinations',{exact:true}).click();
+ const recipients=details.getByRole('table',{name:'Example Tool 1 settlement destinations'});
+ await expect(recipients).toContainText('0x'+'a'.repeat(40));
+ await expect(details.getByText('How this tool is identified',{exact:true})).toBeVisible();
+ await details.getByText('Comparison periods and exact values',{exact:true}).click();
+ await expect(details.getByText(/Previous comparison period:/)).toBeVisible();
+ await details.getByText('Payer-address concentration details',{exact:true}).click();
+ await expect(details.getByText(/Gini:/).first()).toBeVisible();
+ await expect(tools.locator('[data-metric=largestPayerShare] > span').first()).toHaveText('100.0%');
+ await expect(tools.locator('[data-metric=largestPayerShare] > small').first()).toHaveText('0.0 pp');
+ await page.locator('#client').selectOption('client:app-1');
+ await tools.locator('.service-detail').getByText('Settlement destinations',{exact:true}).click();
+ await expect(tools.getByText('The app filter does not narrow these recipient rankings.')).toBeVisible();
+ expect(privateRequests).toEqual([]);
+});
+
 test('partial coverage, custom dates, service filter and mobile remain honest',async({page,previewURL},info)=>{
  const d=fixture();for(const w of d.clientServer.windows)for(const c of w.cells)for(const cmp of Object.values(c.comparisons)){cmp.ready=false;cmp.current=cmp.previous=null;}
  await open(page,previewURL,d);await expect(page.locator('#client-server-analysis')).toContainText('Unavailable: complete comparable periods');
@@ -59,8 +82,8 @@ test('prior-only connections expand safely with complete zero current activity',
  const edges=page.locator('[data-graph=edges]');await edges.getByRole('searchbox').fill('Example App 2 →');await edges.getByRole('searchbox').press('Enter');
  await expect(edges).toContainText('-100%');await edges.locator('tbody button').first().click();
  await expect(edges).toContainText('Share of app USD: Unavailable');
- await edges.getByText('Identity evidence and comparison values',{exact:true}).click();
- await expect(edges).toContainText('Comparison current 0 USD / 0 payments / 0 transactions');
+ await edges.getByText('Comparison periods and exact values',{exact:true}).click();
+ await expect(edges).toContainText('Selected comparison period: 0 USD · 0 payments · 0 transactions');
 });
 
 test('stacked bar tooltip ranks the whole date, matches colors, and supports focus and tap',async({page,previewURL},info)=>{

@@ -79,3 +79,6 @@ Opt-in public serving v4 adds recipient-level aggregates for concentration and m
 ## App/tool identities and graph
 
 `client_fingerprint` is a movement-level optional chain memo claim, not a user or verified frontend. `client_key` groups reviewed aliases or explicit unknown/missing; `client_registry_digest` pins interpretation. `service_key` is independently resolved from the server memo. App/tool edge grain is one pair per movement. Daily distincts and window distincts are separate computations. V5 graph USD, payments, transactions, payer addresses and concentration retain source coverage and inference distinctions; see [contract](CLIENT_SERVER_ANALYTICS.md).
+
+
+The explicit [private app/tool view](CLIENT_SERVER_ANALYTICS.md#run-the-private-apptool-view) serves payer aggregates at chain/address grain for one selected app or tool, token set and UTC date range. Exact USD is an atomic string, valued/unvalued movements remain distinct, and distinct transactions are computed as identity unions in memory. The loopback response is separate from the public graph file and contains no underlying transaction identities.

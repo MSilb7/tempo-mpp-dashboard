@@ -1,5 +1,13 @@
 # Current state
 
+## Dashboard address drilldowns
+
+The address drilldown implementation is in review. Public tool rows reuse existing recipient aggregates; payer rankings require the explicit localhost app/tool mode. No public JSON schema or data refresh is required.
+
+## Address drilldown preview
+
+The approved [address drilldown interaction preview](CLIENT_SERVER_ANALYTICS.md#approved-address-drilldown-preview) covers public recipients, private payers, separate evidence/comparison panels and Largest payer share. Production dashboard and publication are unchanged.
+
 ## Offline daily planner
 
 `analytics.daily_plan` now produces deterministic UTC daily plans with separate fresh/reconciliation/backlog caps, oldest-first bounded backlog and a stable run ID plus content digest. Four synthetic tests cover UTC/year/leap boundaries, retry identity and invalid limits. It never dispatches or grants budget authority. Persistent run receipts, runtime enforcement and cloud activation remain outstanding; MotherDuck account setup is pending.
