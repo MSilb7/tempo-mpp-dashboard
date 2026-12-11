@@ -1,8 +1,10 @@
 """Offline UTC work planner. Plans neither dispatch requests nor grant budget authority."""
 import argparse
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
+import sqlite3
 from pathlib import Path
 
 LANES = ('fresh', 'reconcile', 'backlog')
@@ -47,16 +49,37 @@ def plan(as_of, scope_sha256, budgets, pending_days=(), reconciliation_days=2, b
     return result
 
 
+def register_local(database, planned_run):
+    """Bind a planner-generated run to its original content across retries."""
+    manifest = json.dumps(planned_run, sort_keys=True, separators=(',', ':'))
+    with closing(sqlite3.connect(database)) as connection, connection:
+        connection.execute(
+            'CREATE TABLE IF NOT EXISTS daily_plans (run_id TEXT PRIMARY KEY, manifest TEXT NOT NULL)'
+        )
+        connection.execute(
+            'INSERT INTO daily_plans VALUES (?, ?) ON CONFLICT(run_id) DO NOTHING',
+            (planned_run['runId'], manifest),
+        )
+        stored, = connection.execute(
+            'SELECT manifest FROM daily_plans WHERE run_id = ?', (planned_run['runId'],)
+        ).fetchone()
+        if stored != manifest:
+            raise ValueError('Daily run already registered with different content')
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--as-of',required=True,help='Timezone-aware ISO timestamp')
     parser.add_argument('--scope-sha256',required=True)
     parser.add_argument('--budgets',type=Path,required=True,help='Reviewed lane caps JSON; not credentials')
     parser.add_argument('--pending-day',action='append',default=[])
+    parser.add_argument('--register-local', type=Path, help='Persist the plan in a local SQLite registry')
     args=parser.parse_args()
     try:
         result=plan(datetime.fromisoformat(args.as_of.replace('Z','+00:00')),args.scope_sha256,json.loads(args.budgets.read_text()),args.pending_day)
-    except (ValueError,OSError) as exc:
+        if args.register_local is not None:
+            register_local(args.register_local, result)
+    except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result,indent=2,sort_keys=True))
 

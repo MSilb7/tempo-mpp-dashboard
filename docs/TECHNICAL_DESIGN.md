@@ -240,3 +240,5 @@ The audited publication includes a minimized `acquisition` object copied through
 ## Public usage export v3 — 2026-12-10
 
 The public exporter extends immutable audited chain evidence into bounded minute/hour series and exact all-token aggregate cells. It uses original UTC timestamps, identity-set unions and integer scaling; no timestamp is fabricated from a date. Valuation metadata comes from the reviewed chain/address registry with an explicit stablecoin-peg or credit-face-value basis. Public v3 remains a distinct allowlisted serving schema, never a private preview projection. Versions 1/2 remain readable for rollback. See [public release contract](PUBLIC_DEPLOYMENT.md) and [dashboard design](DASHBOARD_DESIGN.md).
+
+The optional local daily plan registry binds one canonical manifest to each run ID in a SQLite transaction. Request accounting and cloud writer fencing remain separate.
