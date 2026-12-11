@@ -1,5 +1,11 @@
 # Research basis
 
+## Client/server ontology and proposed analytics — 2026-12-10
+
+The [client/server specification](CLIENT_SERVER_ANALYTICS.md) records per-movement identity, transaction cardinality, payer/sender separation, concentration denominators and coverage-aware comparisons. Primary references are the [Tempo charge draft](https://paymentauth.org/draft-tempo-charge-00.html), [MPP SDK encoder](https://github.com/wevm/mppx/blob/main/src/tempo/Attribution.ts) and [TIP-0001](https://github.com/tempoxyz/tempo/blob/main/tips/tip-0001.md). The ten-entry recommendation concerns splits, not a transaction-wide server limit. Current public-sample cardinalities are observations, not protocol invariants. No private job join or paid call was used.
+
+The synthetic cardinality regression preserves twelve tagged movements, two client fingerprints and three server fingerprints in one receipt with a shared recipient; a separate untagged transfer inherits no attribution. All 83 Node tests pass. This validates decoder behavior only, not live server acceptance. The [invented-data layout preview](design/client-server-overview.html) was opened and visually inspected in the owned local browser. Its controls and diagram are illustrative; client registry, marts, comparisons and production UI remain planned, and the deployed site is unchanged.
+
 ## Search-cost and coverage specification — 2026-12-10
 
 Official Exa/Parallel pricing pages and free Mercator endpoint discovery/quotes support the dated cost table in [ADDRESS_LABELING.md](ADDRESS_LABELING.md). Quoted Exa auto with five results was $0.007 and Parallel fast $0.010, multiplier 1; no create_job call followed. Direct API reference rates differ from connector account billing, which remains unverified. The spec requires GitHub and basic web methods independently, and explicitly prevents a blocked method, fork-only label or repeated copied source from becoming a completed high-confidence result. This is documentation validation, not implemented workflow acceptance.

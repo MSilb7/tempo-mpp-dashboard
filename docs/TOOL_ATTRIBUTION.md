@@ -55,3 +55,7 @@ flowchart LR
 ```
 
 Current catalog identities interpreting older memos remain explicitly **historically unverified**. These links are useful public inferences, not high-confidence wallet ownership labels. Private job associations, user prompts and reported funding classifications never enter this resolver. See [generated physical schema](DATA_SCHEMA.md) for columns and SQLMesh dependencies.
+
+## Client/server extension
+
+[CLIENT_SERVER_ANALYTICS.md](CLIENT_SERVER_ANALYTICS.md) is the human-readable ontology and next delivery specification. A memo supplies one optional client and one server fingerprint per movement, not a unique pair per transaction. It owns client-label provenance, payer/sender distinctions, edge aggregation, concentration and growth comparisons. The existing server-only implementation remains the current release.

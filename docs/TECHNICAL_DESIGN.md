@@ -1,5 +1,9 @@
 # Technical design
 
+## Planned client/server graph — 2026-12-10
+
+[CLIENT_SERVER_ANALYTICS.md](CLIENT_SERVER_ANALYTICS.md) defines movement-level cardinality, separate payer/sender/sponsor identities, versioned client/server labels, exact edge/window unions, concentration and comparison readiness. The existing decoder supports multiple pairs within one transaction; a new synthetic regression exercises twelve tagged movements plus an untagged sibling. Client registry/marts/export/Sankey remain planned; current physical schema is unchanged.
+
 Public tool attribution implementation and measurement contract: [TOOL_ATTRIBUTION.md](TOOL_ATTRIBUTION.md). Preserve memo inference, shared gateways, unknowns, exact nominal USD and nonadditive transaction counts.
 
 ## Label-research specification
