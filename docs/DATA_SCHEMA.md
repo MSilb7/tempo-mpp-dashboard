@@ -259,6 +259,63 @@ Declared constraints (including engine-implied primary-key nullability):
 | NOT NULL | `NOT NULL` |
 | PRIMARY KEY | `PRIMARY KEY(transfer_id)` |
 
+### `raw.public_catalog_state`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `singleton` | `INTEGER` | no | 1 | — |
+| `catalog_json` | `VARCHAR` | no | — | — |
+| `registry_digest` | `VARCHAR` | no | — | — |
+| `registry_json` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(singleton)` |
+
+### `raw.public_service_map`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `service_id` | `VARCHAR` | no | 1 | — |
+| `service_key` | `VARCHAR` | no | — | — |
+| `service_name` | `VARCHAR` | no | — | — |
+| `attribution_status` | `VARCHAR` | no | — | — |
+| `catalog_digest` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(service_id)` |
+
+### `raw.public_valuations`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `token` | `VARCHAR` | no | 1 | — |
+| `decimals` | `INTEGER` | no | — | — |
+| `usd_basis` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(token)` |
+
 ### `raw.receipt_evidence`
 
 | Column | Type | Nullable | Primary key position | Default |
@@ -388,25 +445,34 @@ flowchart LR
   n1["raw.funding_allocations"]
   n2["raw.payment_assertions"]
   n3["raw.payment_context"]
-  n4["raw.service_labels"]
-  n5["raw.transfers"]
-  n6["tempo.allocated_spend"]
-  n7["tempo.daily_metrics"]
-  n8["tempo.daily_spend"]
-  n9["tempo.enriched_transfers"]
-  n10["tempo.payment_facts"]
-  n11["tempo.rolling_7d"]
-  n1 --> n6
-  n10 --> n6
-  n9 --> n7
-  n10 --> n8
-  n4 --> n9
-  n5 --> n9
-  n2 --> n10
-  n3 --> n10
-  n5 --> n10
-  n0 --> n11
-  n9 --> n11
+  n4["raw.public_service_map"]
+  n5["raw.public_valuations"]
+  n6["raw.service_labels"]
+  n7["raw.transfers"]
+  n8["tempo.allocated_spend"]
+  n9["tempo.daily_metrics"]
+  n10["tempo.daily_spend"]
+  n11["tempo.enriched_transfers"]
+  n12["tempo.payment_facts"]
+  n13["tempo.public_daily_tool_metrics"]
+  n14["tempo.public_payment_facts"]
+  n15["tempo.rolling_7d"]
+  n1 --> n8
+  n12 --> n8
+  n11 --> n9
+  n12 --> n10
+  n6 --> n11
+  n7 --> n11
+  n2 --> n12
+  n3 --> n12
+  n7 --> n12
+  n14 --> n13
+  n3 --> n14
+  n4 --> n14
+  n5 --> n14
+  n7 --> n14
+  n0 --> n15
+  n11 --> n15
 ```
 
 ## SQLMesh model outputs
@@ -533,6 +599,59 @@ Dependencies: `raw.payment_assertions`, `raw.payment_context`, `raw.transfers`.
 | `tool_evidence_level` | `VARCHAR` | yes | — | — |
 | `tool_confidence` | `VARCHAR` | yes | — | — |
 | `tool_source` | `VARCHAR` | yes | — | — |
+
+### `tempo.public_daily_tool_metrics`
+
+Source: [analytics/models/public_daily_tool_metrics.sql](../analytics/models/public_daily_tool_metrics.sql). Kind: `FULL`. Declared grain: `(event_date, token, service_key)`.
+
+Dependencies: `tempo.public_payment_facts`.
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `event_date` | `DATE` | yes | — | — |
+| `token` | `VARCHAR` | yes | — | — |
+| `service_key` | `VARCHAR` | yes | — | — |
+| `service_name` | `VARCHAR` | yes | — | — |
+| `attribution_status` | `VARCHAR` | yes | — | — |
+| `catalog_digest` | `VARCHAR` | yes | — | — |
+| `evidence_basis` | `VARCHAR` | yes | — | — |
+| `confidence` | `VARCHAR` | yes | — | — |
+| `historical_validity` | `VARCHAR` | yes | — | — |
+| `usd_basis` | `VARCHAR` | yes | — | — |
+| `movements` | `BIGINT` | yes | — | — |
+| `amount_atomic` | `DECIMAL(38,0)` | yes | — | — |
+| `transactions` | `BIGINT` | yes | — | — |
+| `payers` | `BIGINT` | yes | — | — |
+| `recipients` | `BIGINT` | yes | — | — |
+| `usd_micro` | `DECIMAL(38,0)` | yes | — | — |
+| `unvalued` | `BIGINT` | yes | — | — |
+
+### `tempo.public_payment_facts`
+
+Source: [analytics/models/public_payment_facts.sql](../analytics/models/public_payment_facts.sql). Kind: `FULL`. Declared grain: `transfer_id`.
+
+Dependencies: `raw.payment_context`, `raw.public_service_map`, `raw.public_valuations`, `raw.transfers`.
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `transfer_id` | `VARCHAR` | no | — | — |
+| `event_date` | `DATE` | no | — | — |
+| `token` | `VARCHAR` | no | — | — |
+| `amount_atomic` | `DECIMAL(38,0)` | no | — | — |
+| `payer` | `VARCHAR` | no | — | — |
+| `recipient` | `VARCHAR` | no | — | — |
+| `transaction_id` | `VARCHAR` | no | — | — |
+| `event_timestamp` | `BIGINT` | no | — | — |
+| `synthetic` | `BOOLEAN` | no | — | — |
+| `service_key` | `VARCHAR` | yes | — | — |
+| `service_name` | `VARCHAR` | yes | — | — |
+| `attribution_status` | `VARCHAR` | yes | — | — |
+| `catalog_digest` | `VARCHAR` | no | — | — |
+| `evidence_basis` | `VARCHAR` | yes | — | — |
+| `confidence` | `VARCHAR` | yes | — | — |
+| `historical_validity` | `VARCHAR` | yes | — | — |
+| `usd_basis` | `VARCHAR` | no | — | — |
+| `usd_micro` | `DECIMAL(38,0)` | yes | — | — |
 
 ### `tempo.rolling_7d`
 

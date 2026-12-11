@@ -47,7 +47,7 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   if (attributed) {
     const a = data.serviceAttribution;
     keys(a, ['schemaVersion','method','evidence','confidence','historicalValidity','catalog','services']);
-    require(a.schemaVersion===1 && a.method==='public-catalog-memo-v1' && a.evidence==='model-inferred' &&
+    require(a.schemaVersion===1 && ['public-catalog-memo-v1','public-catalog-memo-v2'].includes(a.method) && a.evidence==='model-inferred' &&
       a.confidence==='unverified-memo' && a.historicalValidity==='unverified');
     keys(a.catalog, ['source','observedAt','snapshotSha256','maxAgeDays']);
     require(a.catalog.source==='https://mpp.dev/api/services' && time(a.catalog.observedAt) &&

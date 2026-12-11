@@ -1,5 +1,9 @@
 # Research basis
 
+## Search-cost and coverage specification — 2026-12-10
+
+Official Exa/Parallel pricing pages and free Mercator endpoint discovery/quotes support the dated cost table in [ADDRESS_LABELING.md](ADDRESS_LABELING.md). Quoted Exa auto with five results was $0.007 and Parallel fast $0.010, multiplier 1; no create_job call followed. Direct API reference rates differ from connector account billing, which remains unverified. The spec requires GitHub and basic web methods independently, and explicitly prevents a blocked method, fork-only label or repeated copied source from becoming a completed high-confidence result. This is documentation validation, not implemented workflow acceptance.
+
 ## Service destination hosted acceptance — 2026-12-10
 
 [PR #37](https://github.com/MSilb7/tempo-mpp-dashboard/pull/37) passed `dashboard-browser`, `offline-validation` and `container-smoke`, including the offline container eval, on `a18ce9387f19a91b302b362f1af3e36429263de8` ([CI run](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/48656550020)). The merged `c6b3da43dee087bc69be914307f8d6726281d558` tree is identical. Independent review fixes and all 43 synthetic browser checks passed before merge. No open blocking GitHub review threads remained.
@@ -507,3 +511,13 @@ The regenerated synthetic fixture and rendered customer-charge check preserve 9.
 Final local review validation passes 65 Python tests, 26 Node tests and all 20 standalone offline eval checks. The missing-index regression passed after failing before the fix. Synthetic browser checks verify unchanged amounts/counts, separate reported/inferred groups and visible history/membership provenance. Public-file privacy scanning, JSON, syntax and whitespace checks pass.
 
 Review and remote acceptance: [PR #8](https://github.com/MSilb7/tempo-mpp-dashboard/pull/8). Its final-head offline-validation and container-smoke checks record remote validation, including the network-disabled container suite and system eval.
+
+## Public tool attribution acceptance — 2026-12-10
+
+Catalog v2 retains declared realm and source-declared HTTPS hostname identity independently; legacy v1 raw snapshots preserve normalization/digests. Synthetic acceptance covers duplicate bases, cross-service collisions, stale/unapproved catalogs, invalid URLs and no guessed aliases. SQLMesh acceptance covers historical unknown-to-service restatement, corrections to shared gateway, overlapping/rerun conservation, new fingerprint ingestion, immutable catalog/registry provenance, and rejection of fabricated fact labels/USD or corrupted/duplicate daily rows. Higher-decimal valued registries fail explicitly rather than silently diverging from website valuation.
+
+Local validation: 143 Python tests passed before the final review corrections; the focused model tests were rerun after those corrections. Node suite passed 82 tests; rendered synthetic acceptance passed 43 tests. Offline full-pipeline eval passed. Final-head CI remains the merge gate, including the container eval. Independent review found and fixed missing fact-level audits, publication provenance, valuation precision handling, daily provenance/duplicate auditing and a floating-point SQL documentation example.
+
+Read-only replay of 122 previously saved receipt snapshots in a separate ignored warehouse preserves 3,000 distinct transactions, 3,000 eligible non-self movements and 108,129,617 micro-USD. Catalog v2 resolves 395 movements (previously 187), 25,731,748 micro-USD; unknown retains 2,605 movements and 82,397,869 micro-USD. Every service's public-export count and amount agrees with the SQLMesh facts. Reapplying the identical catalog produces the same immutable publication digest. No new acquisition or complete-chain claim. The separate saved Parallel public-memo control resolves 10 transactions totaling 1,000,000 micro-USD without a private job join. Live evidence and detailed reconciliation remain ignored; these aggregate checks do not publish wallet associations.
+
+No paid requests, private job API access, live source refresh or resource provisioning. Public deployment is still pending merge and release verification; local catalog approval does not itself change the hosted dashboard.

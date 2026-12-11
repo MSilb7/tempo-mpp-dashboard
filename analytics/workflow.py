@@ -117,6 +117,12 @@ def publish(home):
             from analytics.attribution_audit import audit_attribution, attribution_publication
             audit_attribution(db, rows)
             payload['spend'] = attribution_publication(db, rows)
+            from analytics.public_metrics import audit as audit_public_metrics
+            audit_public_metrics(db)
+            from analytics.public_metrics import publication as public_metrics_publication
+            public_tools = public_metrics_publication(db, rows)
+            if public_tools is not None:
+                payload['public_tools'] = public_tools
             from analytics.funding_workflow import audit_and_publish
             payload['wallet_funding'] = audit_and_publish(home, db, rows)
     content = json.dumps(payload, default=encoded, sort_keys=True, indent=2) + "\n"

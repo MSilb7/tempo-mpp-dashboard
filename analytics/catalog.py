@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import fcntl
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ import re
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from Crypto.Hash import keccak
@@ -72,7 +74,35 @@ def _name(value):
     return value
 
 
-def _entry(row):
+def _hostname_identity(url):
+    """Interpret only a source-declared HTTPS service URL, never guessed aliases."""
+    if url is None:
+        return None
+    if (not isinstance(url, str) or not 1 <= len(url) <= 2048 or not url.startswith('https://')
+            or any(c.isspace() or not c.isascii() or ord(c) < 33 for c in url)
+            or any(c in url for c in ('?', '#', '\\', '<', '>', '"', '`'))):
+        raise ValueError('Invalid public service URL')
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+        if (parts.scheme != 'https' or not host or parts.username is not None or parts.password is not None
+                or parts.port is not None or parts.query or parts.fragment
+                or not re.fullmatch(r'[A-Za-z0-9.-]+', parts.netloc) or len(host) > 253
+                or '.' not in host or any(not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', label)
+                                         for label in host.split('.'))):
+            raise ValueError('Invalid public service URL')
+        try:
+            ipaddress.ip_address(host)
+        except ValueError:
+            pass
+        else:
+            raise ValueError('Invalid public service URL')
+    except ValueError:
+        raise ValueError('Invalid public service URL') from None
+    return dict(basis='serviceUrl.hostname', value=host, fingerprint=fingerprint(host))
+
+
+def _entry(row, schema_version):
     if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not ID.fullmatch(row['id']):
         raise ValueError('Invalid public service ID')
     name = _name(row.get('name'))
@@ -82,40 +112,51 @@ def _entry(row):
     status = row.get('status', 'unknown')
     if not isinstance(status, str) or not re.fullmatch(r'[a-z][a-z_-]{0,39}', status):
         raise ValueError('Invalid public service status')
-    return dict(id=row['id'], name=name, realm=realm,
-                fingerprint=fingerprint(realm) if realm else None, status=status)
+    entry = dict(id=row['id'], name=name, realm=realm,
+                 fingerprint=fingerprint(realm) if realm else None, status=status)
+    if schema_version == 2:
+        url = row.get('serviceUrl')
+        entry.update(serviceUrl=url, hostnameIdentity=_hostname_identity(url))
+    return entry
 
 
-def normalize_catalog(payload, observed_at, *, source_sha256=None):
+def normalize_catalog(payload, observed_at, *, source_sha256=None, schema_version=2):
+    if type(schema_version) is not int or schema_version not in (1, 2):
+        raise ValueError('Unsupported normalized catalog schema')
     if not isinstance(payload, dict) or type(payload.get('version')) is not int or payload.get('version') != 1:
         raise ValueError('Unsupported public catalog schema')
     services = payload.get('services')
     if not isinstance(services, list) or not 1 <= len(services) <= MAX_SERVICES:
         raise ValueError('Catalog must contain 1–5000 services')
-    entries = sorted((_entry(row) for row in services), key=lambda row: row['id'])
+    entries = sorted((_entry(row, schema_version) for row in services), key=lambda row: row['id'])
     if len({row['id'] for row in entries}) != len(entries):
         raise ValueError('Duplicate public service ID')
     digest = source_sha256 or sha(canonical(payload))
     if not isinstance(digest, str) or not HEX64.fullmatch(digest):
         raise ValueError('Invalid public source digest')
-    return dict(schemaVersion=1, source=SOURCE, observedAt=timestamp(observed_at).isoformat(),
+    return dict(schemaVersion=schema_version, source=SOURCE, observedAt=timestamp(observed_at).isoformat(),
                 sourceSha256=digest, entries=entries,
-                unmappedServices=[dict(id=e['id'], reason='missing_realm') for e in entries if e['realm'] is None])
+                unmappedServices=[dict(id=e['id'], reason='missing_realm') for e in entries
+                                  if e['realm'] is None and not e.get('hostnameIdentity')])
 
 
 def validate_catalog(snapshot, *, as_of=None, check_freshness=True):
     if not isinstance(snapshot, dict) or set(snapshot) not in (BASE_FIELDS, BASE_FIELDS | {'snapshotSha256', 'maxAgeDays'}):
         raise ValueError('Unsupported catalog snapshot fields')
-    if type(snapshot['schemaVersion']) is not int or snapshot['schemaVersion'] != 1 or snapshot['source'] != SOURCE:
+    if type(snapshot['schemaVersion']) is not int or snapshot['schemaVersion'] not in (1, 2) or snapshot['source'] != SOURCE:
         raise ValueError('Unsupported catalog source/schema')
     if not isinstance(snapshot['sourceSha256'], str) or not HEX64.fullmatch(snapshot['sourceSha256']):
         raise ValueError('Invalid catalog source digest')
     entries = snapshot['entries']
     if not isinstance(entries, list) or not 1 <= len(entries) <= MAX_SERVICES:
         raise ValueError('Invalid catalog entries')
-    if any(not isinstance(e, dict) or set(e) != {'id','name','realm','fingerprint','status'} for e in entries):
+    entry_fields = {'id','name','realm','fingerprint','status'}
+    if snapshot['schemaVersion'] == 2:
+        entry_fields |= {'serviceUrl', 'hostnameIdentity'}
+    if any(not isinstance(e, dict) or set(e) != entry_fields for e in entries):
         raise ValueError('Invalid normalized service fields')
-    normalized = normalize_catalog(dict(version=1, services=entries), snapshot['observedAt'], source_sha256=snapshot['sourceSha256'])
+    normalized = normalize_catalog(dict(version=1, services=entries), snapshot['observedAt'],
+                                   source_sha256=snapshot['sourceSha256'], schema_version=snapshot['schemaVersion'])
     base = {key: snapshot[key] for key in BASE_FIELDS}
     if base != normalized:
         raise ValueError('Catalog snapshot does not match its normalization')
@@ -129,11 +170,18 @@ def validate_catalog(snapshot, *, as_of=None, check_freshness=True):
 
 
 def _groups(snapshot):
-    groups = defaultdict(list)
+    groups = defaultdict(dict)
     for row in snapshot['entries']:
-        if row['fingerprint']:
-            groups[row['fingerprint']].append(row)
-    return groups
+        identities = [(row['fingerprint'], row['realm'])]
+        if row.get('hostnameIdentity'):
+            identity = row['hostnameIdentity']
+            identities.append((identity['fingerprint'], identity['value']))
+        for key, value in identities:
+            if key:
+                # The same service may declare both bases with an identical hash.
+                match = groups[key].setdefault(row['id'], dict(row, identityValues=set()))
+                match['identityValues'].add(value)
+    return {key: list(rows.values()) for key, rows in groups.items()}
 
 
 def resolve(snapshot, server_fingerprint):
@@ -145,9 +193,9 @@ def resolve(snapshot, server_fingerprint):
     if not matches or not any(row['status'] == 'active' for row in matches):
         return unknown
     if len(matches) > 1:
-        realms = {row['realm'] for row in matches}
+        realms = set().union(*(row['identityValues'] for row in matches))
         if len(realms) == 1:
-            realm = matches[0]['realm']
+            realm = next(iter(realms))
             return dict(key='gateway:' + realm, label='Shared gateway: ' + realm, status='shared_gateway')
         return dict(key='gateway:ambiguous', label='Shared gateway: ambiguous realm fingerprint', status='shared_gateway')
     return dict(key='service:' + matches[0]['id'], label=matches[0]['name'], status='resolved')
@@ -156,7 +204,8 @@ def resolve(snapshot, server_fingerprint):
 def compare_catalogs(previous, current):
     old = {e['id']: e for e in previous['entries']} if previous else {}
     new = {e['id']: e for e in current['entries']}
-    changed = [dict(id=key, fields=sorted(field for field in new[key] if new[key][field] != old[key][field]))
+    changed = [dict(id=key, fields=sorted(field for field in new[key].keys() | old[key].keys()
+                                         if field not in new[key] or field not in old[key] or new[key][field] != old[key][field]))
                for key in sorted(old.keys() & new.keys()) if old[key] != new[key]]
     previous_groups = _groups(previous) if previous else {}
     transitions = []
@@ -276,7 +325,8 @@ def _read_snapshot(home, identifier, *, as_of=None, check_freshness=True):
     raw = (home / 'raw' / (snapshot['sourceSha256'] + '.json')).read_bytes()
     if len(raw) > MAX_BYTES or sha(raw) != snapshot['sourceSha256']:
         raise ValueError('Catalog source artifact digest mismatch')
-    expected = normalize_catalog(_json(raw), snapshot['observedAt'], source_sha256=sha(raw))
+    expected = normalize_catalog(_json(raw), snapshot['observedAt'], source_sha256=sha(raw),
+                                 schema_version=snapshot['schemaVersion'])
     if snapshot != expected:
         raise ValueError('Catalog snapshot does not match saved public source')
     return snapshot | dict(snapshotSha256=identifier, maxAgeDays=MAX_AGE_DAYS)
