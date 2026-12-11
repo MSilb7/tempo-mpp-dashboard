@@ -252,3 +252,5 @@ The public exporter extends immutable audited chain evidence into bounded minute
 The optional local daily plan registry binds one canonical manifest to each run ID in a SQLite transaction. Request accounting and cloud writer fencing remain separate.
 
 Daily registration uses the existing local writer lock and independent campaign continuity check. The coordinator keeps registration separate from budget reservation and dispatch.
+
+The private Usage history index atomically deduplicates verified receipt and movement evidence across manifests, records each source separately, and rejects conflicting overlap. Public projections remain separate.
