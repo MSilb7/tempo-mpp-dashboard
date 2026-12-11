@@ -23,7 +23,7 @@ const data={schemaVersion:1,release:'public-chain-aggregates-v1',synthetic:true,
     {id:'day:2026-01-08',start:'2026-01-08',end:'2026-01-08',label:'Day: 2026-01-08 through 2026-01-08',cells:[cell('token-1',second,[second],[{...second,period:'2026-01-05'}],[{...second,period:'2026-01-01'}]),cell('token-2',zero,[],[],[])]}
   ]};
 async function openPublic(page,previewURL,source=data) {
-  for(const [path,file,type] of [['/chart-format.mjs','public-site/chart-format.mjs','text/javascript'],['/','public-site/index.html','text/html'],['/app.js','public-site/app.js','text/javascript'],['/style.css','overview.css','text/css']]) {
+  for(const [path,file,type] of [['/client-server.mjs','public-site/client-server.mjs','text/javascript'],['/chart-format.mjs','public-site/chart-format.mjs','text/javascript'],['/','public-site/index.html','text/html'],['/app.js','public-site/app.js','text/javascript'],['/style.css','overview.css','text/css']]) {
     await page.route(previewURL+path,route=>route.fulfill({contentType:type,body:readFileSync(new URL('../../'+file,import.meta.url),'utf8')}));
   }
   await page.route(previewURL+'/public-data.json',route=>route.fulfill({json:source}));
@@ -188,7 +188,7 @@ test('public service attribution preserves coverage, shared gateways, unknowns a
   await expect(page.locator('#service-coverage [data-status=resolved]')).toContainText('7 SYN · 60.9% of volume');
   await expect(page.locator('#service-coverage [data-status=shared_gateway]')).toContainText('1 movement · 25.0%');
   await expect(page.locator('#service-coverage [data-status=unknown]')).toContainText('1 SYN · 8.7% of volume');
-  await expect(page.locator('#service-panel')).toContainText('before the service filter');
+  await expect(page.locator('#service-panel')).toContainText('before app and tool filters');
   await expect(page.locator('#service-panel')).toContainText('Catalog-matched memo; unauthenticated');
   await expect(page.locator('#service-panel')).toContainText('Historical validity is unverified');
   await expect(page.locator('#catalog-freshness')).toContainText('Within 7-day freshness limit');

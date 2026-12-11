@@ -12,7 +12,7 @@ from analytics.dashboard import atomic
 from analytics.tokens import approved_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ('chart-format.mjs', 'index.html', 'app.js', '404.html', 'robots.txt', '_headers')
+ASSETS = ('client-server.mjs', 'chart-format.mjs', 'index.html', 'app.js', '404.html', 'robots.txt', '_headers')
 INTRADAY_DAYS = {'minute': 31, 'hour': 366}
 MAX_SERIES_ROWS = 150_000
 MAX_EXPORT_BYTES = 20 * 1024 * 1024
@@ -67,18 +67,29 @@ def load_public_projection(home, allow_live=False):
             payer=chain+t['payer'], recipient=chain+t['recipient'], token=chain+t['token'],
             date=datetime.fromtimestamp(int(t['timestamp']), timezone.utc).date().isoformat(),
             timestamp=datetime.fromtimestamp(int(t['timestamp']), timezone.utc).isoformat(),
-            amount=atomic(t['amountAtomic']), serverFingerprint=t['attribution']['serverFingerprint']))
+            amount=atomic(t['amountAtomic']), clientFingerprint=t['attribution'].get('clientFingerprint'), serverFingerprint=t['attribution']['serverFingerprint']))
     coverage = dict(acquiredFrom=payload['provenance']['acquired_from'],
                     acquiredThrough=payload['provenance']['acquired_through'])
     if 'acquisition' in payload:
         from analytics.acquisition import validate_public_acquisition
         coverage['acquisition'] = validate_public_acquisition(payload['acquisition'])
-    return dict(schemaVersion=1, synthetic=payload['synthetic'], payments=payments, coverage=coverage)
+    result = dict(schemaVersion=1, synthetic=payload['synthetic'], payments=payments, coverage=coverage)
+    public = payload.get('public_tools')
+    if public and 'client_registry' in public:
+        from analytics.catalog import sha,canonical
+        if sha(canonical(public['client_registry'])) != public['client_registry_digest']:
+            raise ValueError('Pinned client registry digest mismatch')
+        result['clientRegistry'] = public['client_registry']
+    return result
 
 
-def public_aggregates(data, catalog=None, as_of=None, include_destinations=False):
+def public_aggregates(data, catalog=None, as_of=None, include_destinations=False, include_graph=False):
     if data.get('schemaVersion') != 1 or type(data.get('synthetic')) is not bool:
         raise ValueError('Unsupported source projection')
+    if include_graph and not data['synthetic'] and 'clientRegistry' not in data:
+        raise ValueError('Live graph requires an audited pinned client registry; restate the warehouse first')
+    if include_graph and (not include_destinations or catalog is None):
+        raise ValueError('App/tool graph requires reviewed catalog and destination contract')
     if include_destinations and catalog is None:
         raise ValueError('Public destinations require a reviewed catalog')
     rows = [dict(p) for p in data['payments']]
@@ -222,19 +233,23 @@ def public_aggregates(data, catalog=None, as_of=None, include_destinations=False
         result['coverage']['acquisition'] = acquisition
     if attribution is not None:
         result['serviceAttribution'] = attribution
+    if include_graph:
+        from analytics.client_server import graph_export
+        result['clientServer'] = graph_export(rows,published,token_map,usd_decimals,data['coverage'],data['synthetic'],registry=data.get('clientRegistry'))
+        result.update(schemaVersion=5,release='public-client-server-v5')
     if len(json.dumps(result).encode()) > MAX_EXPORT_BYTES:
         raise ValueError('Public export byte budget exceeded')
     return result
 
 
-def build_site(home, output, allow_live=False, catalog_home=None, include_destinations=False):
+def build_site(home, output, allow_live=False, catalog_home=None, include_destinations=False, include_graph=False):
     # load_public_projection checks the immutable audited artifact. No RPC,
     # credentials, source refresh or model rebuild occurs during public export.
     if catalog_home is None:
-        data = public_aggregates(load_public_projection(home, allow_live=allow_live), include_destinations=include_destinations)
+        data = public_aggregates(load_public_projection(home, allow_live=allow_live), include_destinations=include_destinations, include_graph=include_graph)
     else:
         from analytics.catalog import load_catalog
-        data = public_aggregates(load_public_projection(home, allow_live), catalog=load_catalog(catalog_home), include_destinations=include_destinations)
+        data = public_aggregates(load_public_projection(home, allow_live), catalog=load_catalog(catalog_home), include_destinations=include_destinations, include_graph=include_graph)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     try:
@@ -255,9 +270,10 @@ if __name__ == '__main__':
     parser.add_argument('--allow-live-public-aggregates', action='store_true')
     parser.add_argument('--catalog-home', type=Path, help='Approved versioned public catalog; enables public service aggregates')
     parser.add_argument('--include-public-destinations', action='store_true', help='Explicitly publish chain recipient addresses and aggregate metrics')
+    parser.add_argument('--include-client-server', action='store_true', help='Publish reviewed app/tool aggregate graph')
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to((ROOT / '.local').resolve()):
         parser.error('Generated public releases must stay under ignored .local/')
-    result = build_site(args.home, args.output, args.allow_live_public_aggregates, args.catalog_home, args.include_public_destinations)
+    result = build_site(args.home, args.output, args.allow_live_public_aggregates, args.catalog_home, args.include_public_destinations, args.include_client_server)
     print(json.dumps(dict(release=result['release'], synthetic=result['synthetic'],
                          tokens=len(result['tokens']), windows=len(result['windows']))))

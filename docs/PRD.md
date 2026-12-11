@@ -1,5 +1,13 @@
 # Product brief
 
+## Approved app/tool analysis
+
+The user approved the concrete preview and requested implementation. Business-facing titles lead, with technical client/server mappings in subtitles. The [contract](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits) records supported exact windows and deliberately unavailable combinations.
+
+## Client/server analysis direction — 2026-12-10
+
+User requests a lifecycle-oriented overview: headline totals, clients, servers, client/server pairs, then a Sankey. Each section includes payment/transaction/USD/payer metrics, comparison horizons and concentration. [Ontology and delivery spec](CLIENT_SERVER_ANALYTICS.md) distinguishes movement-level memo claims from users, recipients and transaction actors; the client layer is implemented on the release branch, pending CI and deployment. [Concrete preview](design/client-server-overview.html) uses invented data.
+
 Public tool attribution implementation and measurement contract: [TOOL_ATTRIBUTION.md](TOOL_ATTRIBUTION.md). Preserve memo inference, shared gateways, unknowns, exact nominal USD and nonadditive transaction counts.
 
 ## Address-label research requirements

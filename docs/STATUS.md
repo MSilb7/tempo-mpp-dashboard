@@ -1,5 +1,11 @@
 # Current state
 
+## Client/server implementation — December 10, 2026
+
+Approved layout is implemented on the working branch with business-facing headings, app/tool/connection filters, exact-window aggregates, concentration, top-ten flow and coverage-gated comparisons. Validation/review/CI and release are in progress; the existing public deployment remains unchanged. See [implementation and limits](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits).
+
+Client/server analytics direction captured in [the ontology and delivery spec](CLIENT_SERVER_ANALYTICS.md), with [a concrete design preview](design/client-server-overview.html). Verified one pair per tagged movement, not per transaction; current sample cardinality is descriptive only. Synthetic multi-client/multi-server twelve-payment receipt passes the real decoder. The layout is now approved and implementation is described above; the prior deployment remains unchanged until release acceptance.
+
 Public tool attribution is **merged and deployed**. [PR #39](https://github.com/MSilb7/tempo-mpp-dashboard/pull/39) merged as `069bcf4` after all final-head CI gates passed. Catalog v2 matches public declared realms and HTTPS service hostnames; pinned SQLMesh facts/daily marts support historical restatement with exact amounts and independent audits. The [SOP](TOOL_ATTRIBUTION.md) defines evidence-to-model links. The existing 3,000-transaction sample preserves $108.129617, with 395 transactions / $25.731748 now attributed and 2,605 / $82.397869 unknown. These are memo inferences, not verified tool calls or complete coverage.
 
 [Hosted acceptance](EVIDENCE.md#public-tool-attribution-hosted-acceptance--2026-12-10) verifies deployment `f90efc1e2b18402481d902863de3a55c` on [the dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/). Remaining work: USD-first unknown recipient research, a durable executable research ledger, and unresolved pipeline recovery/public receipt work (C-REC1/C-PUB1). A source-code gateway-use lead is recorded locally for further primary-source/temporal validation; it has not been promoted into a service label. Traces and later fund routing remain unexamined.

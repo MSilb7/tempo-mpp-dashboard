@@ -1,8 +1,10 @@
+import {validateGraph} from './graph-contract.mjs';
 // Connector-friendly direct-upload implementation. No credentials are persisted
 // or returned; API authentication stays with the caller's connected account.
 export async function deployStatic(request, fetcher, accountId, script, bundle) {
   if (!/^[a-z0-9-]+$/.test(script)) throw new Error('Invalid site name');
   const expected = ['/index.html', '/app.js', '/style.css', '/404.html', '/robots.txt', '/public-data.json'];
+  if(Object.hasOwn(bundle.files,'/client-server.mjs')) expected.push('/client-server.mjs');
   // The seventh static module is optional only for legacy release rollback.
   if(Object.hasOwn(bundle.files,'/chart-format.mjs')) expected.push('/chart-format.mjs');
   if (JSON.stringify(Object.keys(bundle.files).sort()) !== JSON.stringify(expected.sort())) throw new Error('Unexpected asset paths');
@@ -31,12 +33,13 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   const publicBytes = Uint8Array.from(atob(bundle.files['/public-data.json'].base64), c => c.charCodeAt(0));
   require(publicBytes.byteLength<=20*1024*1024);
   const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(publicBytes));
-  const destinations = data.schemaVersion===4 && data.release==='public-destination-aggregates-v4';
+  const graph = data.schemaVersion===5 && data.release==='public-client-server-v5';
+  const destinations = graph || data.schemaVersion===4 && data.release==='public-destination-aggregates-v4';
   modern = destinations || data.schemaVersion === 3 && data.release === 'public-usage-aggregates-v3';
   if(destinations) require(Object.hasOwn(data,'serviceAttribution'));
   if(modern) metrics.push('valuedMovements','unvaluedMovements');
   const attributed = (data.schemaVersion === 2 && data.release === 'public-service-aggregates-v2') || (modern && Object.hasOwn(data,'serviceAttribution'));
-  keys(data, ['schemaVersion','release','synthetic','generatedAt','coverage','tokens','windows', ...(attributed?['serviceAttribution']:[]), ...(modern?['valuation']:[])]);
+  keys(data, ['schemaVersion','release','synthetic','generatedAt','coverage','tokens','windows', ...(attributed?['serviceAttribution']:[]), ...(modern?['valuation']:[]),...(graph?['clientServer']:[])]);
   require((modern || attributed || data.release === 'public-chain-aggregates-v1' && data.schemaVersion === 1) &&
     typeof data.synthetic === 'boolean' && time(data.generatedAt));
   if(modern) {
@@ -278,6 +281,7 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
     }
   }
   const manifest = Object.fromEntries(Object.entries(bundle.files).map(([path, file]) => [path, {hash:file.hash, size:file.size}]));
+  if(graph) validateGraph(data);
   const session = await request({method:'POST', path:`/accounts/${accountId}/workers/scripts/${script}/assets-upload-session`, body:{manifest}});
   const upload = session.result;
   let completion = upload.buckets.length ? null : upload.jwt;

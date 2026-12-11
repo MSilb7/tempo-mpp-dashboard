@@ -70,6 +70,8 @@ class SchemaReferenceTests(unittest.TestCase):
             target = root / 'analytics'
             shutil.copytree(ROOT / 'analytics', target,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'tests'))
+            (root / 'data').mkdir()
+            shutil.copyfile(ROOT / 'data/client-registry.json', root / 'data/client-registry.json')
             schema = target / 'schema.py'
             schema.write_text(schema.read_text().replace(
                 'CREATE SCHEMA raw;',

@@ -1,5 +1,13 @@
 # Business intelligence dashboard design
 
+## Approved app/tool overview
+
+User approved the [concrete preview](design/client-server-overview.html) December 10, 2026. Implementation uses business headings with technical subtitles, shared app/tool filters, expandable exact values, daily mix charts and app→tool flow. Keep the [documented limitations](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits) visible; no additional wireframe approval is required.
+
+## Client/server overview extension — user direction 2026-12-10
+
+Preserve the compact BI style; cascade totals/trend → Clients → Servers → Client × server connections → payment-flow Sankey. Use [the specification](CLIENT_SERVER_ANALYTICS.md) for measures and interactions and [the concrete invented-data preview](design/client-server-overview.html) as the approved visual reference. Top ten plus Other applies to multi-series charts, while Unknown/shared remain explicit; tables keep the complete population. Growth defaults to seven completed days versus seven prior days, with 28/90/365-day options and coverage gates. The extension is implemented on the release branch; hosted acceptance is recorded separately.
+
 User-confirmed direction, 2026-12-08. Build an interactive business analysis dashboard for Mercator adoption and agentic payments, using BI tools, DefiLlama and Artemis as design references. These are references for analytical information hierarchy and interaction, not a requirement to copy their branding or a claim of feature parity. The initial public static page was a data-publication/validation prototype. Its BI migration reuses the accepted compact overview while preserving the narrower public aggregate contract.
 
 [PRD](PRD.md) owns product scope, [objectives](OBJECTIVES.md) owns outcomes, and [adoption contract](ADOPTION_CONTRACT.md) and [metrics](METRICS.md) own definitions. This document owns presentation and interaction acceptance. It does not mark missing models or data as implemented.

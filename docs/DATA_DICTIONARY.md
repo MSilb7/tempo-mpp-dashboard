@@ -75,3 +75,7 @@ Adding a JSON field requires validator/fixture acceptance and review of its publ
 Public serving v3 adds precomputed cross-token USD-equivalent cells and minute/hour buckets. The [public release contract](PUBLIC_DEPLOYMENT.md#public-usage-contract-v3--2026-12-10) owns field meaning, valuation assumptions and unavailable states. These are JSON artifacts; no raw SQL table or SQLMesh grain changes.
 
 Opt-in public serving v4 adds recipient-level aggregates for concentration and mapping priority. [Recipient contract](PUBLIC_DEPLOYMENT.md#public-recipient-contract-v4--2026-12-10) owns identity exposure, partition checks and nonadditive counts; it does not introduce a SQL grain or prove service ownership.
+
+## App/tool identities and graph
+
+`client_fingerprint` is a movement-level optional chain memo claim, not a user or verified frontend. `client_key` groups reviewed aliases or explicit unknown/missing; `client_registry_digest` pins interpretation. `service_key` is independently resolved from the server memo. App/tool edge grain is one pair per movement. Daily distincts and window distincts are separate computations. V5 graph USD, payments, transactions, payer addresses and concentration retain source coverage and inference distinctions; see [contract](CLIENT_SERVER_ANALYTICS.md).

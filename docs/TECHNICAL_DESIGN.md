@@ -1,5 +1,13 @@
 # Technical design
 
+## App/tool data path
+
+Pinned client registry → movement facts → SQLMesh client/tool/edge marts → audited v5 aggregate graph → static BI. See [the implemented contract](CLIENT_SERVER_ANALYTICS.md#implemented-contract-and-deliberate-limits); the [generated schema](DATA_SCHEMA.md) is authoritative for physical columns.
+
+## Planned client/server graph — 2026-12-10
+
+[CLIENT_SERVER_ANALYTICS.md](CLIENT_SERVER_ANALYTICS.md) defines movement-level cardinality, separate payer/sender/sponsor identities, versioned client/server labels, exact edge/window unions, concentration and comparison readiness. The existing decoder supports multiple pairs within one transaction; a new synthetic regression exercises twelve tagged movements plus an untagged sibling. Client registry, marts, export and Sankey are now implemented as described above; physical schema is generated from the current models.
+
 Public tool attribution implementation and measurement contract: [TOOL_ATTRIBUTION.md](TOOL_ATTRIBUTION.md). Preserve memo inference, shared gateways, unknowns, exact nominal USD and nonadditive transaction counts.
 
 ## Label-research specification
