@@ -1,5 +1,9 @@
 # Current state
 
+## Offline daily planner
+
+`analytics.daily_plan` now produces deterministic UTC daily plans with separate fresh/reconciliation/backlog caps, oldest-first bounded backlog and a stable run ID plus content digest. Four synthetic tests cover UTC/year/leap boundaries, retry identity and invalid limits. It never dispatches or grants budget authority. Persistent run receipts, runtime enforcement and cloud activation remain outstanding; MotherDuck account setup is pending.
+
 ## Daily production readiness
 
 Daily refresh is the recommended next phase; no schedule or cloud backend has been activated. [Production plan](PRODUCTION_REFRESH.md) records cost references, the eight-campaign/31-day limit, approximately 4 MiB five-day public export, remote recovery/state gaps and ordered acceptance. Next: provider-neutral daily run planning and durable usage telemetry with synthetic tests.
