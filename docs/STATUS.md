@@ -2,7 +2,7 @@
 
 ## Compact chart inspection
 
-Compact total-first chart tooltips are under synthetic acceptance. Basic activity bars gain readable period/value inspection. Existing public aggregate bytes and funding evidence distinctions remain unchanged.
+Compact total-first chart tooltips pass synthetic acceptance (49 browser and 88 offline tests); final-head CI and deployment are tracked in PR #45. Basic activity bars gain readable period/value inspection. Existing public aggregate bytes and funding evidence distinctions remain unchanged.
 
 ## Local pipeline recovery — December 10, 2026
 

@@ -20,12 +20,13 @@ function svgNode(tag, attrs={}, text='') {
   el.textContent = text; return el;
 }
 const chartEvents=new WeakMap();
+const activeChartEvents=new Set();
 let chartTooltipId=0;
 function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric').value, chartTitle='Observed activity') {
   rows=rows || [];
   if(token.id==='all' && metric==='amountAtomic') rows=rows.filter(row=>!valuationUnavailable(row,token));
-  chartEvents.get(target)?.abort();
-  const events=new AbortController();chartEvents.set(target,events);
+  const previous=chartEvents.get(target);previous?.abort();activeChartEvents.delete(previous);
+  const events=new AbortController();chartEvents.set(target,events);activeChartEvents.add(events);
   target.replaceChildren();
   if (!rows.length) { const p=document.createElement('p');p.className='chart-empty';p.textContent='No observed payments in this selection.';target.append(p);return; }
   const value=r=>BigInt(r[metric]);
@@ -345,6 +346,7 @@ function renderAcquisition(data,invalid) {
 let tablePage=0,tableSignature='';
 const pageSize=100;
 function render(data) {
+  for(const events of activeChartEvents)events.abort();activeChartEvents.clear();
   const token=data.tokens.find(t=>t.id===$('token').value);
   const {cell,coverageCell,exact,invalid}=selected(data);
   renderAcquisition(data,invalid);
