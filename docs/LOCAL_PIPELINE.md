@@ -83,3 +83,10 @@ python -m analytics.pipeline --coordinator .local/continuity/existing import-lat
 ```
 
 After migration, replay without network, capture, restore into fresh paths, replay again and compare publication bytes and request counters before acquisition. Old source paths remain fenced. If lifetime receipt allowance is exhausted, new dates require a separately scoped campaign with explicit new caps; do not change the original scope or combine separate campaign warehouses without a reviewed multi-campaign aggregation contract. Keep requested/queried/verified/pending coverage by day and campaign. Separate campaigns are not a coverage union or proof of completeness.
+
+
+## Current local operations — December 10, 2026
+
+In the `campaign-budget-authority` checkout, the surviving authorities are `.local/continuity/nov18-20` and `.local/continuity/nov21-22`. Read each `pipeline.json` to locate its active restored campaign and warehouse; do not resume the old pre-migration paths or backups. Both receipt caps are exhausted (3,000 and 400 respectively); a normal `run` is a no-acquisition audited rerun. Live acceptance and pre-migration/restore bundles are ignored under `.local/campaign-migration/`. The separate boundary planner used 44/100 permitted anonymous requests and refuses automatic reruns.
+
+November 21–22 is a separately scoped partial sample, not a continuation resetting the older budget. Both campaigns have been restored and replayed with exact publication/counter preservation. The website still serves its previously approved November 18–20 snapshot. Before combining these warehouses for a refreshed dashboard, implement an audited multi-campaign projection retaining scope, disjoint/overlap deduplication, per-day coverage, catalog provenance and exact distinct unions. Do not concatenate daily distinct counts or present uneven sampled volume as adoption growth. No cloud resources or scheduler were provisioned.

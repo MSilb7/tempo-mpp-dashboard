@@ -57,3 +57,15 @@ class MigrationTests(unittest.TestCase):
         with self.assertRaises((ValueError,FileNotFoundError)):
             with owner(self.co):pass
         with self.assertRaises(ValueError):self.migrate()
+    def test_wrong_warehouse_manifest_refuses_before_binding(self):
+        from analytics.backend import connect
+        with connect(self.w) as db:db.execute("UPDATE raw.acquisition_current SET manifest_id='unrelated'")
+        with self.assertRaisesRegex(ValueError,'Warehouse must match'):self.migrate()
+        self.assertFalse(self.co.exists());self.assertNotIn('authorityId',read(self.c/'checkpoint.json'))
+    def test_ledger_ahead_of_checkpoint_never_refunds(self):
+        ledger=self.c/'requests.jsonl';lines=ledger.read_text().splitlines();last=json.loads(lines[-1])
+        with ledger.open('a') as f:f.write(json.dumps(dict(seq=last['seq']+1,runId=last['runId'],method='eth_chainId'))+'\n')
+        self.shas[1]=hashlib.sha256(ledger.read_bytes()).hexdigest()
+        with self.assertRaises(subprocess.CalledProcessError):self.migrate()
+        self.assertFalse((self.co/'budget').exists());self.assertNotIn('authorityId',read(self.c/'checkpoint.json'))
+        self.assertTrue((self.c/'.writer-lock').exists())
