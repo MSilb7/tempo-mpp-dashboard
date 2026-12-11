@@ -614,3 +614,5 @@ Deployment `f90efc1e2b18402481d902863de3a55c` serves aggregate digest `1b5117b6f
 Release assets and detailed live reconciliation remain ignored under `.local/tool-attribution/`; rollback is the previous `.local/public-releases/destinations-candidate` bundle in the campaign-budget-authority worktree. No paid calls, private job lookup, credential persistence or provisioning. A bounded follow-up completed GitHub and basic web searches for the top two remaining unknown recipients: rank 1 remains unresolved; rank 2 has a gateway-use source-code lead requiring primary operator and historical validation. No new address label was applied.
 
 A synthetic registry regression reopens the database, accepts identical retries, rejects changed caps, and confirms the original record remains usable.
+
+A synthetic coordinated campaign test charges a batch, registers and reopens a daily plan without mutating the budget, and rejects caps above remaining headroom.

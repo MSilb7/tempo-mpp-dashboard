@@ -5,6 +5,7 @@ bundles. This does not establish distributed or machine-backup freshness.
 """
 import argparse
 from contextlib import contextmanager
+from datetime import datetime
 import fcntl
 import hashlib
 import json
@@ -12,6 +13,7 @@ import os
 import re
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 import uuid
@@ -146,6 +148,27 @@ class Owner:
                               pass_fds=(self.fd,),capture_output=True,text=True,check=True,timeout=600)
         self.check()
         return result.stdout
+
+    def register_daily(self, as_of, budgets, pending_days=()):
+        """Record an offline plan against the current campaign's lifetime headroom."""
+        from analytics.daily_plan import plan, register_local
+
+        if self.operation != 'work':
+            raise ValueError('Daily plan registration requires a work owner')
+        authority = _inspect(self)
+        planned = plan(as_of, authority['campaignId'], budgets, pending_days)
+        remaining = {
+            counter: limit - authority['counters'][counter]
+            for counter, limit in authority['caps'].items()
+        }
+        if any(cap > remaining[counter] for counter, cap in planned['totalCaps'].items()):
+            raise ValueError('Daily plan caps exceed current lifetime headroom')
+        self.check()
+        register_local(self.root/'daily-runs.sqlite', {
+            **planned, 'authorityId': authority['authorityId'],
+        })
+        self.check()
+        return {**planned, 'remainingLifetimeCaps': remaining}
 
     def run(self):
         """One explicit live batch. No synthetic network fallback, auto retry or deploy."""
@@ -322,6 +345,10 @@ def main():
     commands=parser.add_subparsers(dest='command',required=True)
     init=commands.add_parser('init');init.add_argument('--config',type=Path,required=True);init.add_argument('--campaign',type=Path,required=True);init.add_argument('--warehouse',type=Path,required=True);init.add_argument('--catalog',type=Path)
     mig=commands.add_parser('migrate');mig.add_argument('--campaign',type=Path,required=True);mig.add_argument('--warehouse',type=Path,required=True);mig.add_argument('--catalog',type=Path);mig.add_argument('--checkpoint-sha',required=True);mig.add_argument('--ledger-sha',required=True)
+    daily = commands.add_parser('register-daily')
+    daily.add_argument('--as-of', required=True)
+    daily.add_argument('--budgets', type=Path, required=True)
+    daily.add_argument('--pending-day', action='append', default=[])
     commands.add_parser('run');commands.add_parser('import-latest')
     cap=commands.add_parser('capture');cap.add_argument('--bundle',type=Path,required=True)
     res=commands.add_parser('restore');res.add_argument('--bundle',type=Path,required=True);res.add_argument('--destination',type=Path,required=True);res.add_argument('--manifest-sha',required=True)
@@ -336,11 +363,13 @@ def main():
         else:
             with owner(args.coordinator,operation='restore' if args.command=='restore' else 'work') as session:
                 if args.command=='run':result=session.run()
+                elif args.command == 'register-daily':
+                    result = session.register_daily(datetime.fromisoformat(args.as_of), read(args.budgets), args.pending_day)
                 elif args.command=='import-latest':result=session.import_latest()
                 elif args.command=='capture':result=capture(session,args.bundle)
                 else:result=restore(session,args.bundle,args.destination,args.manifest_sha)
         print(json.dumps(dict(result=result)))
-    except (ValueError,OSError,subprocess.SubprocessError,KeyError):
+    except (ValueError,OSError,subprocess.SubprocessError,sqlite3.Error,KeyError):
         parser.exit(1,'Pipeline stopped; retain private stores and inspect continuity. No automatic budget reset.\n')
 
 if __name__=='__main__':main()

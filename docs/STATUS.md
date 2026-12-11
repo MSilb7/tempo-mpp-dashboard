@@ -230,3 +230,5 @@ A local [wallet funding report](WALLET_FUNDING.md) analyzes verified all-movemen
 Wallet-funding checkpoint `cd04aea` is integrated locally, excluding its seeded-experiment parent. See [handoff](WALLET_FUNDING_HANDOFF.md). Combined-main validation and SQLMesh attribution integration follow in this worktree.
 
 Local daily plan registration persists retry identity in SQLite. Remote execution and scheduling remain disabled.
+
+The local coordinator supports offline daily registration against verified campaign budget headroom. Scheduled dispatch remains disabled.
