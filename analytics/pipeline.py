@@ -15,6 +15,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import uuid
 
@@ -173,10 +174,56 @@ class Owner:
     def run(self):
         """One explicit live batch. No synthetic network fallback, auto retry or deploy."""
         if self.spec['synthetic']: raise ValueError('Synthetic pipelines require an injected fixture')
+        for segment in read(self.root/'config.json')['segments']:
+            duration = datetime.fromisoformat(segment['endUtc']) - datetime.fromisoformat(segment['startUtc'])
+            if duration.total_seconds() != 86400:
+                raise ValueError('Sub-day campaigns require run-hour and dual metering')
         if (Path(self.spec['stores']['campaign'])/'checkpoint.json').exists(): _inspect(self)
         if (Path(self.spec['stores']['warehouse'])/'warehouse.duckdb').exists(): self.import_latest()
         script="import {readFile} from 'node:fs/promises';import {runGuardedCampaign} from './lib/campaign-authority.mjs';import {createMemoRpc} from './lib/memo-discover.mjs';const c=JSON.parse(await readFile(process.argv[1]));await runGuardedCampaign(c,process.argv[2],process.argv[3],createMemoRpc(c.endpoint),{newBatch:true});"
         self.node(script,self.root/'config.json',self.spec['stores']['campaign'],self.spec['stores']['budget'])
+        return self.import_latest()
+
+    def run_hour(self, as_of, budgets):
+        """Run one pinned whole-hour campaign with durable dual metering."""
+        from analytics.hourly_budget import register_hour
+        from analytics.hourly_plan import plan_hour
+
+        if self.operation != 'work' or self.spec['synthetic']:
+            raise ValueError('An hourly live run requires a live work owner')
+        self.check()
+        stores = self.spec['stores']
+        config = read(self.root/'config.json')
+        if config['endpoint'].rstrip('/') != 'https://rpc.tempo.xyz':
+            raise ValueError('Hourly live runs require the anonymous Tempo endpoint')
+        authority = read(Path(stores['budget'])/'authority.json')
+        planned = plan_hour(as_of, authority['campaignId'], budgets)
+        segments = config['segments']
+        if (len(segments) != 1
+                or datetime.fromisoformat(segments[0]['startUtc']) != datetime.fromisoformat(planned['startUtc'])
+                or datetime.fromisoformat(segments[0]['endUtc']) != datetime.fromisoformat(planned['endUtcExclusive'])):
+            raise ValueError('Hourly plan must match the pinned campaign interval')
+        ledger = self.root/'hourly-budget.sqlite'
+        if (Path(stores['campaign'])/'checkpoint.json').exists() and not ledger.is_file():
+            raise ValueError('Missing hourly ledger for an existing campaign; recovery required')
+        register_hour(ledger, {**planned, 'authorityId': authority['authorityId']})
+        script = """
+import {readFile} from 'node:fs/promises';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {runGuardedCampaign} from './lib/campaign-authority.mjs';
+import {createMemoRpc} from './lib/memo-discover.mjs';
+const [config,home,authority,python,ledger,runId] = process.argv.slice(1);
+const c = JSON.parse(await readFile(config));
+const reserveHourly = method => promisify(execFile)(python, [
+  '-m','analytics.hourly_budget',ledger,runId,'fresh',method
+]);
+await runGuardedCampaign(c,home,authority,createMemoRpc(c.endpoint),{
+  newBatch:true,reserveHourly
+});
+"""
+        self.node(script, self.root/'config.json', stores['campaign'], stores['budget'],
+                  sys.executable, ledger, planned['runId'])
         return self.import_latest()
 
     def import_latest(self):
@@ -349,6 +396,9 @@ def main():
     daily.add_argument('--as-of', required=True)
     daily.add_argument('--budgets', type=Path, required=True)
     daily.add_argument('--pending-day', action='append', default=[])
+    hourly = commands.add_parser('run-hour')
+    hourly.add_argument('--as-of', required=True)
+    hourly.add_argument('--budgets', type=Path, required=True)
     commands.add_parser('run');commands.add_parser('import-latest')
     cap=commands.add_parser('capture');cap.add_argument('--bundle',type=Path,required=True)
     res=commands.add_parser('restore');res.add_argument('--bundle',type=Path,required=True);res.add_argument('--destination',type=Path,required=True);res.add_argument('--manifest-sha',required=True)
@@ -363,6 +413,8 @@ def main():
         else:
             with owner(args.coordinator,operation='restore' if args.command=='restore' else 'work') as session:
                 if args.command=='run':result=session.run()
+                elif args.command == 'run-hour':
+                    result = session.run_hour(datetime.fromisoformat(args.as_of), read(args.budgets))
                 elif args.command == 'register-daily':
                     result = session.register_daily(datetime.fromisoformat(args.as_of), read(args.budgets), args.pending_day)
                 elif args.command=='import-latest':result=session.import_latest()

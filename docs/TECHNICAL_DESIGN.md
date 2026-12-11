@@ -254,3 +254,11 @@ The optional local daily plan registry binds one canonical manifest to each run 
 Daily registration uses the existing local writer lock and independent campaign continuity check. The coordinator keeps registration separate from budget reservation and dispatch.
 
 The private Usage history index atomically deduplicates verified receipt and movement evidence across manifests, records each source separately, and rejects conflicting overlap. Public projections remain separate.
+
+The hourly planner separates UTC hour identity from finality and dispatch permission.
+
+Hourly boundary lookup returns a pinned finalized end boundary and requires a coordinator-backed reservation hook for live use.
+
+Hourly reservations use a transaction to compare and increment RPC, log, and receipt counters before returning dispatch permission.
+
+One aligned UTC hour can use the existing guarded manifest format. Coverage counts indicate the selected block windows only. The hourly and campaign lifetimes are charged before each dispatch.

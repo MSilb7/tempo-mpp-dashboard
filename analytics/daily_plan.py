@@ -11,20 +11,24 @@ LANES = ('fresh', 'reconcile', 'backlog')
 COUNTERS = ('rpc', 'logs', 'receipts')
 
 
-def plan(as_of, scope_sha256, budgets, pending_days=(), reconciliation_days=2, backlog_days=1):
+def validate_inputs(as_of, scope_sha256, budgets):
     if not isinstance(as_of, datetime) or as_of.tzinfo is None or as_of.utcoffset() is None:
         raise ValueError('An explicit timezone is required')
     if not isinstance(scope_sha256, str) or len(scope_sha256) != 64 or any(c not in '0123456789abcdef' for c in scope_sha256):
         raise ValueError('Pin the reviewed source scope SHA-256')
-    if type(reconciliation_days) is not int or not 0 <= reconciliation_days <= 7:
-        raise ValueError('Reconciliation must be bounded to 0–7 days')
-    if type(backlog_days) is not int or not 0 <= backlog_days <= 7:
-        raise ValueError('Backlog must be bounded to 0–7 days')
     if not isinstance(budgets, dict) or set(budgets) != set(LANES):
         raise ValueError('Explicit budgets required for every lane')
     for cap in budgets.values():
         if not isinstance(cap, dict) or set(cap) != set(COUNTERS) or any(type(v) is not int or v < 0 for v in cap.values()):
             raise ValueError('Budgets must contain nonnegative integer rpc/logs/receipts caps')
+
+
+def plan(as_of, scope_sha256, budgets, pending_days=(), reconciliation_days=2, backlog_days=1):
+    validate_inputs(as_of, scope_sha256, budgets)
+    if type(reconciliation_days) is not int or not 0 <= reconciliation_days <= 7:
+        raise ValueError('Reconciliation must be bounded to 0–7 days')
+    if type(backlog_days) is not int or not 0 <= backlog_days <= 7:
+        raise ValueError('Backlog must be bounded to 0–7 days')
     target = as_of.astimezone(timezone.utc).date() - timedelta(days=1)
     pending = set()
     for day in pending_days:
