@@ -6,7 +6,7 @@ Stacked charts redraw SVG coordinates to observed container width and bounded vi
 
 ## Public data download
 
-The public coverage row links directly to the existing static `/public-data.json` asset after the snapshot loads. Methodology describes the files using the loaded snapshot metadata and optional data sections. The snapshot and export contract are unchanged.
+The public dashboard footer links directly to the existing static `/public-data.json` asset after the snapshot loads. Methodology describes the file using the loaded snapshot metadata and optional data sections. The snapshot and export contract are unchanged.
 
 ## Legacy campaign migration
 

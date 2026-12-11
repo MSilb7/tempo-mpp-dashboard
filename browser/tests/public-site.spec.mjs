@@ -39,7 +39,8 @@ async function openPublic(page,previewURL,source=data) {
 
 test('public snapshot links to the existing JSON and describes its coverage and fields',async({page,previewURL})=>{
   await openPublic(page,previewURL);
-  const downloadLink=page.getByRole('link',{name:'Download data (JSON)'});
+  const downloadLink=page.locator('#dashboard > footer:last-child').getByRole('link',{name:'Download data (JSON)'});
+  await expect(page.locator('#methodology + footer')).toContainText('Download data (JSON)');
   const downloadPromise=page.waitForEvent('download');
   await downloadLink.click();
   const download=await downloadPromise;
