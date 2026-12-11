@@ -1,5 +1,9 @@
 # Technical design
 
+## Address drilldown preview
+
+The synthetic design preview keeps public recipient and private payer inputs in separate HTML files with presentation assets shared. Production app-filtered recipient rankings and private payer projection require separate serving work.
+
 ## Production refresh design
 
 [Daily production refresh](PRODUCTION_REFRESH.md) owns the proposed scheduler-to-publication contract, incremental history/export scaling, durable fencing/state and rollout acceptance. Existing local coordination is not cloud-safe ownership; remote activation remains gated.

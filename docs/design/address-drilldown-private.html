@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private payer mapping · MPP Dashboard preview</title><link rel="stylesheet" href="address-drilldown.css"></head>
+<body><main>
+<header><h1>Private payer mapping</h1><p class="note">Dashboard preview with invented addresses and metrics.</p></header>
+<section class="panel" aria-label="Address drilldowns and comparison">
+<div class="controls"><label>Group by <select id="scope"><option value="tool">Tools &amp; services</option><option value="app">Apps &amp; clients</option></select></label>
+<label>Comparison coverage <select id="comparison"><option value="complete">Complete example</option><option value="incomplete">Incomplete example</option></select></label></div>
+<p class="note">Apr 8–14 vs Apr 1–7, 2026. % means relative change from the previous period. pp means percentage points. Largest payer share uses the row’s valued USD.</p>
+<div id="results"></div>
+</section>
+<script id="preview-data" type="application/json">{"mode":"private","entities":[{"kind":"tool","label":"Unknown service","cents":12000,"payments":80,"previousCents":10000,"previousPayments":70,"largest":0.6,"previousLargest":0.5,"gini":0.1,"evidence":"The declared server in these payment memos did not match the reviewed catalog.","addresses":[{"address":"0x000000000000000000000000000000000000b001","cents":7200,"payments":43,"transactions":42},{"address":"0x000000000000000000000000000000000000b002","cents":4800,"payments":37,"transactions":37}]},{"kind":"tool","label":"Example image tool","cents":8000,"payments":40,"previousCents":6400,"previousPayments":32,"largest":1,"previousLargest":0.75,"gini":null,"evidence":"The declared server matched the example catalog entry for this tool. A reviewed source link would appear here when available.","addresses":[{"address":"0x000000000000000000000000000000000000b003","cents":8000,"payments":40,"transactions":39}]},{"kind":"app","label":"Unknown app","cents":6000,"payments":32,"previousCents":5000,"previousPayments":28,"largest":0.65,"previousLargest":0.55,"gini":0.15,"evidence":"The declared client in these payment memos did not match a reviewed app entry.","addresses":[{"address":"0x000000000000000000000000000000000000b004","cents":3900,"payments":22,"transactions":21},{"address":"0x000000000000000000000000000000000000b005","cents":2100,"payments":10,"transactions":10}]},{"kind":"app","label":"Example app","cents":14000,"payments":88,"previousCents":11400,"previousPayments":74,"largest":0.5357142857142857,"previousLargest":0.5,"gini":0.03571428571428571,"evidence":"The declared client matched the example app registry entry. A reviewed source link would appear here when available.","addresses":[{"address":"0x000000000000000000000000000000000000b006","cents":7500,"payments":51,"transactions":50},{"address":"0x000000000000000000000000000000000000b007","cents":6500,"payments":37,"transactions":36}]}]}</script>
+<script src="address-drilldown.js"></script>
+</main></body></html>

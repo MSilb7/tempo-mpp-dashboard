@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  --canvas: #f2f5fa;
+  --surface: #fff;
+  --text: #182840;
+  --muted: #52647c;
+  --line: #d9e2ef;
+  --blue: #214b9e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1080px; margin: auto; padding: 20px; }
+h1 { font-size: 25px; margin: 0; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+p { margin: 7px 0 13px; }
+small, .note { color: var(--muted); font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+select { font: inherit; padding: 5px 8px; color: inherit; background: var(--surface); border: 1px solid #a9bad3; border-radius: 5px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 16px; margin: 16px 0; }
+.scroll { overflow: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); background: #f7f9fc; font-weight: 600; }
+th:first-child, td:first-child { text-align: left; }
+td small { display: block; }
+details { border-top: 1px solid var(--line); padding: 10px 0; }
+.row-toggle { font: inherit; color: var(--blue); background: var(--surface); border: 1px solid #a9bad3; border-radius: 5px; padding: 4px 7px; cursor: pointer; }
+.row-detail { white-space: normal; }
+.row-detail > details:first-child { border-top: 0; }
+summary { font-weight: 600; cursor: pointer; }
+code { font-size: 13px; }
+a { color: var(--blue); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 540px) {
+  main, .panel { padding: 12px; }
+  th, td { padding: 8px; }
+  .row-detail > details { max-width: calc(100vw - 70px); }
+  .row-detail code { display: inline-block; min-width: 13ch; white-space: normal; overflow-wrap: anywhere; }
+}

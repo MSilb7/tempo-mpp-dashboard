@@ -115,3 +115,12 @@ Existing exact window counts remain exact, including cross-token unions. Custom 
 Comparison horizons are 7/28/90/365 days. Only the explicitly invented complete synthetic scenario enables comparisons in this version; real complete-footprint evidence is not yet implemented, so real growth is always unavailable. Unknown and missing app buckets are separate. Client concentration uses distinct nonzero declared fingerprints, including unresolved ones, and discloses omitted missing identity weight. Payer concentration is address-based. Sankey uses USD or payment movements, with one common geometric scale and independently conserved collapsed links.
 
 Existing destination research remains available below the graph with its explicit scope before app/tool filters. Funding publication remains excluded; reported/inferred funding acceptance in the private synthetic dashboard is unchanged.
+
+## Approved address drilldown preview
+
+December 11, 2026. [Public settlement destinations](design/address-drilldown-public.html) and [private payer mapping](design/address-drilldown-private.html) are separate local, invented-data previews. The operator’s task is to open Unknown, rank the settlement destinations by USD or payments, and identify the first address to investigate. Open a known row to check its attribution basis. In the private preview, choose Apps & clients or Tools & services to perform the same investigation over payer addresses.
+
+- Public tools can use existing service-level recipient aggregates. Preserve that scope with active app filters. Display chain/address, exact amounts, valued USD share, payments and distinct transactions when supported.
+- Private app and tool breakdowns can group approved chain receipts by payer before aggregating. Keep payer rows and raw identity sets out of the public asset bundle, registry, and serving contract. Exact transaction counts are identity unions.
+- Show Largest payer share in comparison tables using the row’s valued USD. Use a pp subtitle only for comparable windows and keep Gini in concentration details. Split attribution basis from dates and exact values. Known records can show reviewed source links when present.
+- Acceptance checks row caret and sort via keyboard and touch, ranking swaps when metric changes, an unavailable comparison state that retains observed metrics, and no private address in the public page or its loaded assets. Production wiring and registry publication are separate follow-ups.

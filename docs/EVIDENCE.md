@@ -1,5 +1,9 @@
 # Research basis
 
+## Address drilldown preview acceptance
+
+Invented-data Chromium checks at 1280px and 390px exercise ranking by USD and payments, app/tool grouping, keyboard and touch disclosures, comparison unavailable states and Gini. The public preview loads no private fixture or external source. This covers the local interaction design, with production behavior unverified.
+
 ## Production readiness assessment
 
 December 11 review found composition bounded to eight source manifests and 31 requested days, with the current five-day public JSON approximately 4 MiB uncompressed. Remote MotherDuck/state and remote writer/recovery remain unverified. [Production plan](PRODUCTION_REFRESH.md) links current official pricing and separates measured local evidence from cloud estimates. No provisioning, paid calls or schedule activation.
