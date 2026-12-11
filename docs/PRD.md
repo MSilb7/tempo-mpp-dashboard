@@ -1,5 +1,9 @@
 # Product brief
 
+## Legacy campaign migration
+
+Existing campaign migration must preserve consumed allowance and use pinned current evidence. Expand exhausted campaigns only through separately bounded new-day scopes, with explicit campaign/day coverage.
+
 ## Compact chart inspection
 
 Chart inspection must answer “what is in this bucket?” with a compact total-first tooltip; basic bars show readable period and metric, grouped bars add ranked components. Preserve chart visibility and accessible precision.

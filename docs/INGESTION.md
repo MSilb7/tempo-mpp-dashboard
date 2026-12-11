@@ -1,5 +1,7 @@
 # Durable ingestion and recovery
 
+**Migration update:** explicit reviewed local memo-campaign migration is now provided by [the pipeline runbook](LOCAL_PIPELINE.md#reviewed-legacy-campaign-migration). Earlier statements below about migration being unimplemented describe the original slice. Consumed allowance remains immutable; SQLite/cloud migration is still unsupported.
+
 The coordinator in `analytics/ingestion.py` connects bounded Node discovery/receipt acquisition to the existing idempotent SQLMesh loader. Use the pinned Python environment from [Start here](START_HERE.md). It requires Node 22+, Python 3.13 and local POSIX storage/locking. No wallet or paid endpoint integration is used.
 
 ## Start a bounded job

@@ -1,5 +1,9 @@
 # Current state
 
+## Legacy campaign migration
+
+Reviewed legacy memo-campaign migration is in synthetic acceptance. The November 18–20 campaign has exhausted its 3,000-receipt allowance; additional dates require separate bounded acquisition. Cloud coordination and multi-campaign serving aggregation remain outstanding.
+
 ## Compact chart inspection
 
 Compact total-first chart tooltips pass synthetic acceptance (49 browser and 88 offline tests); final-head CI and deployment are tracked in PR #45. Basic activity bars gain readable period/value inspection. Existing public aggregate bytes and funding evidence distinctions remain unchanged.

@@ -1,5 +1,9 @@
 # Research basis
 
+## Legacy campaign migration
+
+Synthetic migration checks cover unchanged ledger/caps/counters, replay byte equality, capture/restore/continuation, stale inputs, competing legacy writers and partial-migration refusal. All tests use invented data; live execution results will be recorded separately.
+
 ## Compact chart inspection
 
 Compact tooltip acceptance covers ranked groups, totals, exact-value expansion, basic-bar inspection, keyboard/tap dismissal and desktop/mobile bounds using synthetic data. Validation results and release state are recorded in the associated PR.
