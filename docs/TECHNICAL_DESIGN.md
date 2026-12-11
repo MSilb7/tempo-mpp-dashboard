@@ -4,6 +4,10 @@
 
 Stacked charts redraw SVG coordinates to observed container width and bounded viewport height; ResizeObserver is disconnected on render cleanup. Pointer coordinates feed the shared tooltip positioner, with keyboard fallback and edge flipping. Axes inherit muted 11px site typography.
 
+## Public data download
+
+The public coverage row links directly to the existing static `/public-data.json` asset after the snapshot loads. Methodology describes the files using the loaded snapshot metadata and optional data sections. The snapshot and export contract are unchanged.
+
 ## Legacy campaign migration
 
 Legacy migration takes warehouse/catalog and campaign directory locks, pins checkpoint/ledger digests, checks the warehouse manifest, validates counters, and binds the original authority identity before permitting the new supervisor. Partial migration fails closed. See LOCAL_PIPELINE.md.
