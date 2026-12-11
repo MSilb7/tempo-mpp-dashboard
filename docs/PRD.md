@@ -1,5 +1,9 @@
 # Product brief
 
+## Population shares and flow inspection
+
+App, tool and connection tables show USD and payment shares of the filtered observed population, including unknowns. Smaller signed percentage-point changes use the configured comparison horizon only when coverage supports comparison. Sankey app, connection and tool inspection identifies the scope by name and shows both USD and payments.
+
 ## Cursor inspection and chart sizing
 
 Chart inspection follows the mouse cursor, while keyboard inspection retains a stable mark anchor. Chart typography matches the BI interface, and each plot/axes/legend fits within one viewport.

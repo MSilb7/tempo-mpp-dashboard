@@ -119,3 +119,44 @@ for(const viewport of [{width:1920,height:720},{width:390,height:844}])test(`cha
  const basic=page.locator('#activity-chart'),first=basic.locator('[data-period]').first();await first.scrollIntoViewIfNeeded();
  const b=await first.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+Math.max(.1,b.height*.8));await expect(basic.getByRole('tooltip')).toBeVisible();
 });
+
+test('share denominators include hidden rows and respond to filters; changes require complete coverage',async({page,previewURL})=>{
+ await open(page,previewURL);const d=fixture(),c=d.clientServer.windows[0].cells[0];
+ for(const kind of ['clients','servers','edges']){
+ const section=page.locator(`[data-graph=${kind}]`),row=section.locator('tbody tr').first();
+ const label=await row.locator('button').innerText(),before=await row.locator('[data-share]').allTextContents();
+ const sum=c[kind].reduce((n,r)=>n+BigInt(r.usdAtomic),0n),max=[...c[kind]].sort((a,b)=>BigInt(a.usdAtomic)>BigInt(b.usdAtomic)?-1:1)[0];
+ const expected=(Number(BigInt(max.usdAtomic)*10000n/sum)/100).toFixed(1)+'%';
+ await expect(row.locator('[data-share=usdAtomic] > span')).toHaveText(expected);
+ await section.getByRole('searchbox').fill(label.slice(2));await section.getByRole('searchbox').press('Enter');
+ expect(await section.locator('tbody tr').first().locator('[data-share]').allTextContents()).toEqual(before);
+ await section.getByRole('searchbox').fill('');await section.getByRole('searchbox').press('Enter');
+ }
+ await page.locator('#client').selectOption('client:app-1');
+ await expect(page.locator('[data-graph=clients] [data-share=movements] > span')).toHaveText('100.0%');
+ await page.locator('#comparison-horizon').selectOption('90');await expect(page.locator('[data-graph=clients] [data-share=movements] small')).toHaveText('Change unavailable');
+});
+for(const width of [1280,390])test(`Sankey node and connection inspect both metrics at ${width}px`,async({page,previewURL},info)=>{
+ await page.setViewportSize({width,height:844});await open(page,previewURL);
+ const flow=page.locator('#payment-flow'),tip=flow.getByRole('tooltip');
+ await expect(flow).toContainText('Link width: USD equivalent');
+ const link=flow.locator('path[data-flow-value]').first();await link.focus();await expect(tip).toBeVisible();await expect(tip.locator('strong')).toContainText(' → ');await expect(tip).toContainText('USD equivalent:');await expect(tip).toContainText('Payments:');
+ await link.press('Escape');await expect(tip).toBeHidden();
+ const nodes=flow.locator('g[role=button]');await nodes.first().focus();await expect(tip).toContainText('App total · all shown outgoing connections');await nodes.last().focus();await expect(tip).toContainText('Tool total · all shown incoming connections');
+ await nodes.last().press('Enter');await tip.getByText('Exact values',{exact:true}).click();await expect(tip.locator('details')).toHaveAttribute('open','');
+ const b=await tip.boundingBox();expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(width);expect(b.y+b.height).toBeLessThanOrEqual(844);
+ await nodes.last().press('Escape');await flow.getByRole('combobox').selectOption('movements');await expect(flow.getByRole('tooltip')).toBeHidden();await expect(flow).toContainText('Link width: payment count');
+ await flow.locator('svg').scrollIntoViewIfNeeded();const point=await flow.locator('path[data-flow-value]').first().evaluate(n=>{const p=n.getPointAtLength(n.getTotalLength()/2).matrixTransform(n.getScreenCTM());return {x:p.x,y:p.y};});await page.mouse.move(point.x,point.y);await expect(flow.getByRole('tooltip')).toContainText('USD equivalent:');await expect(flow.getByRole('tooltip')).toContainText('Payments:');
+ await page.screenshot({path:info.outputPath('sankey-inspection.png')});
+});
+
+test('Sankey node values reconcile and unvalued comparison populations suppress USD share changes',async({page,previewURL})=>{
+ const d=fixture(),c=d.clientServer.windows[0].cells[0];
+ for(const w of d.clientServer.windows)for(const cell of w.cells)for(const cmp of Object.values(cell.comparisons))if(cmp.ready)for(const kind of ['clients','servers','edges'])cmp.previous[kind][0].unvalued=1;
+ await open(page,previewURL,d);
+ await expect(page.locator('[data-graph=clients] [data-share=usdAtomic] small').first()).toHaveText('Change unavailable');
+ await expect(page.locator('[data-graph=clients] [data-share=movements] small').first()).toContainText('pp');
+ const flow=page.locator('#payment-flow'),app=d.clientServer.clients.find(x=>x.label==='Example App 0'),r=c.clients.find(x=>x.key[0]===app.id);
+ await flow.getByRole('button',{name:'Example App 0 · App total · all shown outgoing connections · inspect flow',exact:true}).focus();
+ const tip=flow.getByRole('tooltip');await expect(tip.locator('.tooltip-total')).toHaveText(`USD equivalent: ${summaryUsd(r.usdAtomic,d.clientServer.usdDecimals)}`);await expect(tip).toContainText(`Payments: ${r.movements}`);
+});

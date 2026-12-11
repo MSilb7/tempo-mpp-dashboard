@@ -1,5 +1,9 @@
 # Technical design
 
+## Population shares and flow inspection
+
+Shares use exact integer ratios before display rounding. Search, sorting and pagination never change denominators; token/date/app/tool filters do. Comparison denominators are recomputed independently for current/prior windows; zero denominators and incomplete coverage remain unavailable, and USD share changes require fully valued populations. Sankey folding preserves USD, payment and unvalued counts under the same selected-metric top-ten mapping, so node and edge tooltips conserve both metrics.
+
 ## Cursor inspection and chart sizing
 
 Stacked charts redraw SVG coordinates to observed container width and bounded viewport height; ResizeObserver is disconnected on render cleanup. Pointer coordinates feed the shared tooltip positioner, with keyboard fallback and edge flipping. Axes inherit muted 11px site typography.
@@ -14,7 +18,7 @@ Legacy migration takes warehouse/catalog and campaign directory locks, pins chec
 
 ## Compact chart inspection
 
-Shared positionTooltip places inspection cards beside/outside plots when space permits. Basic chart listeners are aborted on redraw; stacked and basic cards use expandable exact values and compact totals. No metric or publication schema changes.
+Shared positionTooltip anchors inspection at the cursor with viewport-edge flipping and a keyboard mark fallback. Basic chart listeners are aborted on redraw; stacked and basic cards use expandable exact values and compact totals. No metric or publication schema changes.
 
 ## Local pipeline owner and recovery
 
