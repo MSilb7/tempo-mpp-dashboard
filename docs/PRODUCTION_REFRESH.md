@@ -52,3 +52,10 @@ Promote only an audited, minimized, immutable release. Enforce nondecreasing cov
 ## Learning references
 
 [Rollout walkthrough](PIPELINE_ROLLOUT.md), [local ownership/recovery](LOCAL_PIPELINE.md), [backend decision](BACKEND_DECISION.md), [runner/benchmark contract](RUNNER.md), [system diagrams](ARCHITECTURE.md), and [publication runbook](PUBLIC_DEPLOYMENT.md). This plan extends those sources; it does not claim cloud provisioning, scheduling or remote recovery is complete.
+
+
+## Implemented planning interface
+
+`python -m analytics.daily_plan --as-of 2026-12-11T04:17:00Z --scope-sha256 REVIEWED_64_HEX_DIGEST --budgets PATH_TO_REVIEWED_CAPS_JSON --pending-day 2026-12-01` performs no network or database access. The caps file must contain `fresh`, `reconcile` and `backlog`, each with nonnegative integer `rpc`, `logs` and `receipts` caps. There are no implicit request allowances. Returned caps apply to the entire lane, not each day.
+
+The same UTC target day/scope produces the same run ID. Changed caps or pending selections change the content digest, not the ID: a future durable run registry must reject differing content for an existing run and must not recreate consumed allowances. The planner itself is not that registry, a scheduler, a finality proof or an execution permit (`executionAllowed: false`). Pending dates are supplied from trusted coverage state, never inferred from missing chart bars. Next implementation: persist run receipts and connect plans to the existing independent budget authority, with crash/retry tests before activation.

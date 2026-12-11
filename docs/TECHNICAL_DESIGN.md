@@ -4,6 +4,10 @@
 
 The synthetic design preview keeps public recipient and private payer inputs in separate HTML files with presentation assets shared. Production app-filtered recipient rankings and private payer projection require separate serving work.
 
+## Offline daily planner
+
+`analytics.daily_plan` now produces deterministic UTC daily plans with separate fresh/reconciliation/backlog caps, oldest-first bounded backlog and a stable run ID plus content digest. Four synthetic tests cover UTC/year/leap boundaries, retry identity and invalid limits. It never dispatches or grants budget authority. Persistent run receipts, runtime enforcement and cloud activation remain outstanding; MotherDuck account setup is pending.
+
 ## Production refresh design
 
 [Daily production refresh](PRODUCTION_REFRESH.md) owns the proposed scheduler-to-publication contract, incremental history/export scaling, durable fencing/state and rollout acceptance. Existing local coordination is not cloud-safe ownership; remote activation remains gated.
