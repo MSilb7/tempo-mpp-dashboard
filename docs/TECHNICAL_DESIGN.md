@@ -1,5 +1,9 @@
 # Technical design
 
+## Table change subtitles
+
+App, tool and connection tables use one metric-cell renderer for the primary value and change subtitle. USD equivalent, payments and transactions show relative change. Shares show percentage-point change. The configured horizon and coverage gates govern both.
+
 ## Chart hover dismissal
 
 Activity bars, stacked bars and flow marks dismiss pointer-triggered inspection when it leaves both the active mark and tooltip. Desktop clicks stay transient. Keyboard and touch keep their explicit inspection behavior.

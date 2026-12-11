@@ -1,5 +1,9 @@
 # Current state
 
+## Table change subtitles
+
+App, tool and connection tables show changes beneath their metrics. The visualization contract specifies relative, absolute and percentage-point notation for future tables.
+
 ## Chart hover dismissal
 
 The hover-dismissal change covers activity, stacked and flow charts. Browser checks exercise movement into blank plot space and preserve keyboard and touch inspection. No model or public data change.

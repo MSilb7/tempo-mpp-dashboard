@@ -1,5 +1,9 @@
 # Research basis
 
+## Table change subtitles
+
+Rendered acceptance checks the metric subtitles, percentage versus percentage-point notation, column counts, and unavailable states on synthetic comparisons.
+
 ## Chart hover dismissal
 
 Rendered regression coverage checks that moving within the plot after hovering or clicking a bar dismisses pointer inspection. Existing coverage retains keyboard, touch and exact-value checks.

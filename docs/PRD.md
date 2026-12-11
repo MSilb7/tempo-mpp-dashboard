@@ -1,5 +1,9 @@
 # Product brief
 
+## Table change subtitles
+
+Table comparisons appear as smaller subtitles under their metrics. Use % for relative change, the metric unit for an absolute change, and pp for a percentage-point change.
+
 ## Chart hover dismissal
 
 Hover inspection closes when the pointer moves off a chart mark into blank chart space. Keyboard focus and touch keep exact values accessible.
