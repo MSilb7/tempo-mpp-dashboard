@@ -122,3 +122,12 @@ verification and rollback bundles. Existing v1–v4 rollback remains supported.
 Do not copy the browser synthetic graph fixture into a real release. Follow the
 same reviewed-head, no-private-fields, staged guard, hosted verification and
 rollback process. This extension does not broaden acquisition or spending.
+
+
+## Five-day composition release — 2026-12-11
+
+[PR #52](https://github.com/MSilb7/tempo-mpp-dashboard/pull/52) merged as `dcda5a584e7f6a479e4b5cbd3050e67a6466d61a` after all final-head CI gates, including browser and network-disabled container eval. Deployed at the existing [Cloudflare site](https://tempo-mpp-observatory.msilb7.workers.dev/) as `9f61cedb8f0645e5a316dae2bb9b6e73`; aggregate SHA-256 `ecb5e23b246c3a5f8cd5ae9e92a6973d606155b79d27bd74dbf5f975ae180750`. Both concurrent hover-dismissal and table-layout improvements are retained.
+
+Authorized data refresh: November 18–22, 3,400 payments/transactions, 10 distinct payer addresses, 32 recipients and $119.210133 nominal USD equivalent. Coverage remains partial: 41/85 campaign windows and 3,400/17,472 discovered receipts verified; 14,072 known receipts pending. Coverage v2 preserves both source manifests and original acquisition/catalog timestamps. Original three-day daily metrics and attribution are unchanged; overlap/replay tests preserve canonical totals. Named tools cover 483/3,400 payments; 2,917 remain unknown. These are memo-inferred identities, not verified tool calls.
+
+Readback matched all eight assets and security headers, and all four private paths returned 404. Desktop/mobile rendering, the two new date filters, coverage details and unavailable public funding were verified without console errors. No acquisition, paid calls or private job data. Detailed receipts, exported data and rollback bundle are ignored under `.local/multi-campaign-release/`; `rollback-current-bundle.json` preserves the pre-refresh PR #53 UI with the prior three-day data.
