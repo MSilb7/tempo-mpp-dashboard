@@ -1,5 +1,9 @@
 # Research basis
 
+## Cursor inspection and chart sizing
+
+Synthetic acceptance covers pointer-relative offsets, viewport bounds, readable axis sizes at 1920px and 390px, resize cleanup and existing total/precision/funding checks. All 51 browser and 88 offline tests pass. No acquisition or paid calls.
+
 ## Public data download acceptance
 
 50 browser and 88 Node tests passed locally. Desktop and mobile loopback checks downloaded the staged public snapshot byte-for-byte and showed the coverage, fields and export timestamp. The independent deployment guard passed on the unchanged snapshot. [PR #47](https://github.com/MSilb7/tempo-mpp-dashboard/pull/47) tracks the merged and deployed revision.

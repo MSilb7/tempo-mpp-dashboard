@@ -1,8 +1,12 @@
 # Visualization contract
 
+## Cursor inspection and chart sizing
+
+Pointer-triggered tooltips originate near the pointer (offset and flip/clamp at viewport edges), not the plot’s top. Keyboard inspection uses the selected mark. Chart axes inherit site typography at approximately 11 CSS pixels rather than enlarging with SVG width. At supported desktop/mobile sizes, plot, axes and bounded legend must fit in one viewport below navigation; detailed tables remain outside this chart budget. Use responsive coordinates and viewport-relative height limits.
+
 ## Compact chart inspection
 
-Compact inspection tooltips show the selected period and bucket total first, then single-line ranked groups with matching swatches. Exact values use an expandable detail, not a permanent second line per group. Prefer placement outside the plot, cap collapsed width/height, and retain keyboard/tap dismissal. Single-series bars use the same date/value inspection without a group list. Dense line charts retain exact values in the paginated table.
+Compact inspection tooltips show the selected period and bucket total first, then single-line ranked groups with matching swatches. Exact values use an expandable detail, not a permanent second line per group. Anchor pointer inspection at the cursor with edge-aware placement, cap collapsed width/height, and retain keyboard/tap dismissal. Single-series bars use the same date/value inspection without a group list. Dense line charts retain exact values in the paginated table.
 
 User-confirmed December 10, 2026. Every information display is a visualization for this project. Applies to public, synthetic and private views: charts, tables, KPI cards, counters, percentages, badges, summaries, filters, legends, tooltips, detail panels, empty/error/loading states and human-readable reports. New components inherit this contract without a separate request. This is presentation policy; it never changes audited facts, valuation, evidence levels or coverage. [Dashboard design](DASHBOARD_DESIGN.md) owns the accepted BI layout.
 

@@ -1,5 +1,9 @@
 # Product brief
 
+## Cursor inspection and chart sizing
+
+Chart inspection follows the mouse cursor, while keyboard inspection retains a stable mark anchor. Chart typography matches the BI interface, and each plot/axes/legend fits within one viewport.
+
 ## Public data download
 
 Readers can download the same public aggregate JSON used by the dashboard. Data & methodology describes observed coverage, acquisition and export dates, and the contents of the file.

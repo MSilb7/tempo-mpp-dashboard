@@ -1,5 +1,9 @@
 # Technical design
 
+## Cursor inspection and chart sizing
+
+Stacked charts redraw SVG coordinates to observed container width and bounded viewport height; ResizeObserver is disconnected on render cleanup. Pointer coordinates feed the shared tooltip positioner, with keyboard fallback and edge flipping. Axes inherit muted 11px site typography.
+
 ## Public data download
 
 The public dashboard footer links directly to the existing static `/public-data.json` asset after the snapshot loads. Methodology describes the file using the loaded snapshot metadata and optional data sections. The snapshot and export contract are unchanged.

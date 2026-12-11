@@ -99,3 +99,23 @@ test('basic activity inspection shows readable date, formatted value and accessi
  await page.locator('#chart-metric').selectOption('movements');await expect(chart.getByRole('tooltip')).toBeHidden();
  await chart.locator('[data-period]').first().focus();await expect(chart.getByRole('tooltip')).toContainText('Movements:');
 });
+
+for(const viewport of [{width:1920,height:720},{width:390,height:844}])test(`chart sizing and cursor inspection at ${viewport.width}px`,async({page,previewURL},info)=>{
+ await page.setViewportSize(viewport);await open(page,previewURL);
+ const apps=page.locator('[data-graph=clients]');await apps.getByText('Apps & clients over time · top 10 + Other',{exact:true}).click();
+ const chart=apps.locator('.stacked-chart').last(),plot=chart.locator('svg'),bar=chart.locator('[data-bar-period]').first();
+ await expect.poll(()=>plot.evaluate(n=>Math.abs(n.viewBox.baseVal.width-n.getBoundingClientRect().width))).toBeLessThan(1);
+ await bar.scrollIntoViewIfNeeded();const box=await bar.boundingBox();const point={x:box.x+box.width/2,y:box.y+box.height*.8};await page.mouse.move(point.x,point.y);
+ const tip=chart.getByRole('tooltip');await expect(tip).toBeVisible();const tb=await tip.boundingBox();
+ expect(Math.min(Math.abs(tb.x-point.x-12),Math.abs(tb.x+tb.width-point.x+12))).toBeLessThan(10);
+ expect(Math.min(Math.abs(tb.y-point.y-12),Math.abs(tb.y+tb.height-point.y+12))).toBeLessThan(10);
+ const ph=(await plot.boundingBox()).height,lh=(await apps.locator('.graph-legend').last().boundingBox()).height;
+ expect(ph+lh).toBeLessThan(viewport.height-120);expect(ph).toBeLessThanOrEqual(viewport.height*.32+1);
+ const labels=await plot.locator('text').evaluateAll(nodes=>nodes.map(n=>({font:getComputedStyle(n).fontFamily,size:n.getBoundingClientRect().height,color:getComputedStyle(n).fill})));
+ expect(labels.every(l=>l.size<=16&&l.size>=9)).toBe(true);
+ await page.screenshot({path:info.outputPath('cursor-chart.png')});
+ await bar.press('Escape');await expect(tip).toBeHidden();
+ await page.setViewportSize({width:1280,height:900});await page.locator('#chart-metric').selectOption('movements');
+ const basic=page.locator('#activity-chart'),first=basic.locator('[data-period]').first();await first.scrollIntoViewIfNeeded();
+ const b=await first.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+Math.max(.1,b.height*.8));await expect(basic.getByRole('tooltip')).toBeVisible();
+});

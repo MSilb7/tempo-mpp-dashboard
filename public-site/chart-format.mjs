@@ -98,16 +98,13 @@ export function summaryUsd(value, decimals=0) {
 }
 
 
-// Shared compact inspection; place beside the plot when space permits.
-export function positionTooltip(tooltip, anchor, plot) {
-  const box=plot.getBoundingClientRect(), point=anchor.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
-  const clamp=(n,max)=>Math.max(8,Math.min(n,max-8));
-  let x=point.right+10, y=point.top;
-  if(box.right+tip.width+16<=innerWidth) x=box.right+8;
-  else if(box.left>=tip.width+16) x=box.left-tip.width-8;
-  else if(box.bottom+tip.height+16<=innerHeight) {x=point.left;y=box.bottom+8;}
-  else if(box.top-tip.height>=8) {x=point.left;y=box.top-tip.height-8;}
-  else x=point.left>innerWidth/2?point.left-tip.width-10:point.right+10;
-  tooltip.style.left=`${clamp(x,innerWidth-tip.width)}px`;
-  tooltip.style.top=`${clamp(y,innerHeight-tip.height)}px`;
+// Pointer inspection originates at the cursor; keyboard inspection uses the bar.
+export function positionTooltip(tooltip, anchor, plot, cursor=null) {
+  const point=anchor.getBoundingClientRect(), tip=tooltip.getBoundingClientRect();
+  const x0=cursor?.x ?? point.left+point.width/2, y0=cursor?.y ?? point.top+point.height/2;
+  let x=x0+12,y=y0+12;
+  if(x+tip.width>innerWidth-8)x=x0-tip.width-12;
+  if(y+tip.height>innerHeight-8)y=y0-tip.height-12;
+  tooltip.style.left=`${Math.max(8,Math.min(x,innerWidth-tip.width-8))}px`;
+  tooltip.style.top=`${Math.max(8,Math.min(y,innerHeight-tip.height-8))}px`;
 }
