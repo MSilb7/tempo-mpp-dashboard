@@ -1,6 +1,8 @@
 from datetime import datetime
 import unittest
-from analytics.daily_plan import plan
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from analytics.daily_plan import plan, register_local
 
 class DailyPlanTests(unittest.TestCase):
     def setUp(self):
@@ -31,3 +33,15 @@ class DailyPlanTests(unittest.TestCase):
         self.assertEqual(p['targetDay'],'2024-02-29')
         self.assertEqual(p['lanes']['backlog']['days'],[])
         self.assertEqual(p['pendingBacklogDays'],0)
+
+    def test_registered_plan_survives_reopen_and_rejects_changed_retry(self):
+        with TemporaryDirectory() as directory:
+            database = Path(directory) / 'daily.sqlite'
+            original = self.make()
+            register_local(database, original)
+            register_local(database, self.make('2026-01-01T23:59:59Z'))
+            self.caps['fresh']['rpc'] += 1
+            with self.assertRaisesRegex(ValueError, 'already registered'):
+                register_local(database, self.make())
+            register_local(database, original)
+            register_local(database, self.make('2026-01-02T04:17:00Z'))
