@@ -1,4 +1,5 @@
 """Offline fixtures only: single writer, killed owner and generation-safe recovery."""
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -75,6 +76,26 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(sum(r['payment_count'] for r in after['daily']),2)
         with owner(self.co,operation='restore') as s:
             with self.assertRaises(ValueError):restore(s,bundle,self.root/'repeat',sha)
+
+    def test_daily_registration_uses_current_lifetime_headroom(self):
+        as_of = datetime.fromisoformat('2026-12-11T04:17:00Z')
+        budgets = {lane: dict(rpc=0, logs=0, receipts=0)
+                   for lane in ('fresh', 'reconcile', 'backlog')}
+        budget_path = self.co/'budget/authority.json'
+        with owner(self.co) as session:
+            self.batch(session)
+            before = budget_path.read_bytes()
+            result = session.register_daily(as_of, budgets)
+            self.assertFalse(result['executionAllowed'])
+            authority = json.loads(before)
+            self.assertEqual(result['scopeSha256'], authority['campaignId'])
+            self.assertLess(result['remainingLifetimeCaps']['receipts'], authority['caps']['receipts'])
+            self.assertEqual(budget_path.read_bytes(), before)
+        with owner(self.co) as session:
+            self.assertEqual(session.register_daily(as_of, budgets), result)
+            budgets['fresh']['rpc'] = authority['caps']['rpc']
+            with self.assertRaisesRegex(ValueError, 'lifetime headroom'):
+                session.register_daily(as_of, budgets)
 
     def test_old_capture_cannot_regain_spent_requests(self):
         with owner(self.co) as s:
