@@ -1,5 +1,9 @@
 # Technical design
 
+## Multi-campaign publication
+
+Offline composition pins up to eight same-chain campaign manifests into a fresh writer-locked warehouse. Membership is immutable and repeatable. Acquisition audits compare the warehouse to the full canonical evidence union before SQLMesh publication. Public coverage schema 2 retains child provenance and distinct receipt unions while window counts remain campaign work units. See LOCAL_PIPELINE.md and the generated DATA_SCHEMA.md.
+
 ## Table change subtitles
 
 App, tool and connection tables use one metric-cell renderer for the primary value and change subtitle. USD equivalent, payments and transactions show relative change. Shares show percentage-point change. The configured horizon and coverage gates govern both.

@@ -97,3 +97,5 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
 #payment-flow path[role=button]:hover {stroke-opacity:.6;}
 
 #payment-flow .stacked-tooltip > strong, #payment-flow .stacked-tooltip > small {display:block;}
+
+.campaign-coverage p {overflow-wrap:anywhere;white-space:normal;font-size:11px;color:var(--muted);}

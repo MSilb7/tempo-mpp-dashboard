@@ -716,3 +716,24 @@ test('USD coverage disclosures do not turn invalid or unobserved ranges into exa
   await page.locator('#from').fill('2026-01-04');await page.locator('#from').dispatchEvent('change');
   await expect(page.locator('#service-coverage .exact-value')).toHaveCount(0);
 });
+
+function composedAcquisitionData(){
+ const d=acquisitionData(),a=structuredClone(d.coverage.acquisition),b=structuredClone(a);b.manifestSha256='c'.repeat(64);
+ const u=d.coverage.acquisition;u.schemaVersion=2;u.method='bounded-memo-composition-v1';u.manifestSha256='d'.repeat(64);u.campaigns=[a,b];
+ for(const row of [...u.requestedDays,u.totals])for(const k of ['windowsRequested','windowsQueried','windowsComplete'])row[k]*=2;
+ return d;
+}
+test('composed coverage deduplicates receipts but retains campaign window work and source evidence',async({page,previewURL})=>{
+ const d=composedAcquisitionData();await page.setViewportSize({width:390,height:844});await openPublic(page,previewURL,d);
+ await expect(page.locator('#acquisition-summary')).toHaveText('6/12 windows complete · 7/8 discovered receipts verified');
+ await page.locator('#acquisition-panel > summary').click();await expect(page.locator('#acquisition-note')).toContainText('2 pinned campaigns combined');
+ await page.getByText('Coverage by source campaign',{exact:true}).click();await expect(page.locator('.campaign-coverage')).toContainText('Campaign 2');await expect(page.locator('.campaign-coverage')).toContainText('7/8 receipts verified');
+ await expect(page.locator('#payment-count')).toHaveText('3');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+test('independent upload guard admits bounded composition and rejects altered child coverage',async()=>{
+ const d=composedAcquisitionData();d.generatedAt=d.serviceAttribution.catalog.observedAt=new Date().toISOString();const files=Object.fromEntries(['/index.html','/app.js','/style.css','/404.html','/robots.txt','/public-data.json'].map(p=>[p,{base64:Buffer.from(p==='/public-data.json'?JSON.stringify(d):'synthetic').toString('base64'),size:1,hash:'a'.repeat(32),type:'text/plain'}]));
+ const stop=async()=>{throw Error('stop-before-network')};
+ await expect(deployStatic(stop,stop,'synthetic','synthetic',{files,headers:''})).rejects.toThrow('stop-before-network');
+ d.coverage.acquisition.campaigns[0].privateJob='private';files['/public-data.json'].base64=Buffer.from(JSON.stringify(d)).toString('base64');
+ await expect(deployStatic(stop,stop,'synthetic','synthetic',{files,headers:''})).rejects.not.toThrow('stop-before-network');
+});

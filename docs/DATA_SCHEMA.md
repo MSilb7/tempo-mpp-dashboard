@@ -8,11 +8,29 @@ Regenerate with `python -m analytics.schema_reference --write`; verify with `pyt
 
 Scope: project-owned raw warehouse tables, ingestion checkpoint tables, and all SQL models in `analytics/models/`. SQLMesh framework/state internals and JSON artifact contracts are excluded. See [the data dictionary](DATA_DICTIONARY.md) for logical relationships and grains, and [pipeline maintenance](PIPELINE_MAINTENANCE.md) for update ownership.
 
-Initializers: [create_store](../analytics/snapshots.py), [create_raw](../analytics/schema.py), [attribution.ensure_schema](../analytics/attribution.py), [funding_workflow.ensure_schema](../analytics/funding_workflow.py), [acquisition.ensure_schema](../analytics/acquisition.py), and [ingestion.database](../analytics/ingestion.py). New schema-owning initializers must be registered in the generator.
+Initializers: [create_store](../analytics/snapshots.py), [create_raw](../analytics/schema.py), [attribution.ensure_schema](../analytics/attribution.py), [funding_workflow.ensure_schema](../analytics/funding_workflow.py), [acquisition.ensure_schema](../analytics/acquisition.py), [composition.ensure_schema](../analytics/composition.py), and [ingestion.database](../analytics/ingestion.py). New schema-owning initializers must be registered in the generator.
 
 ## Raw warehouse tables
 
 Types, nullability, primary keys, defaults and constraints below are physical DuckDB declarations. Logical joins are not necessarily enforced foreign keys.
+
+### `raw.acquisition_composition`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `singleton` | `INTEGER` | no | 1 | — |
+| `record` | `VARCHAR` | no | — | — |
+| `status` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| CHECK | `CHECK((singleton = 1))` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(singleton)` |
 
 ### `raw.acquisition_current`
 

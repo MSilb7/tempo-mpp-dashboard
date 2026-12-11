@@ -59,6 +59,7 @@ def _render_worker(models_dir):
     from sqlmesh.core.model import load_sql_based_model
     from analytics.snapshots import create_store
     from analytics.acquisition import ensure_schema
+    from analytics.composition import ensure_schema as ensure_composition_schema
     from analytics.ingestion import database
 
     lines = ['# Generated data schema and model lineage', '',
@@ -74,7 +75,8 @@ def _render_worker(models_dir):
              'Initializers: [create_store](../analytics/snapshots.py), [create_raw](../analytics/schema.py), '
              '[attribution.ensure_schema](../analytics/attribution.py), '
              '[funding_workflow.ensure_schema](../analytics/funding_workflow.py), '
-             '[acquisition.ensure_schema](../analytics/acquisition.py), and '
+             '[acquisition.ensure_schema](../analytics/acquisition.py), '
+             '[composition.ensure_schema](../analytics/composition.py), and '
              '[ingestion.database](../analytics/ingestion.py). '
              'New schema-owning initializers must be registered in the generator.', '',
              '## Raw warehouse tables', '',
@@ -84,6 +86,7 @@ def _render_worker(models_dir):
     try:
         create_store(db, synthetic=True)
         ensure_schema(db)
+        ensure_composition_schema(db)
         raw_tables = [row[0] for row in db.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema='raw' ORDER BY table_name").fetchall()]
         for name in raw_tables:
