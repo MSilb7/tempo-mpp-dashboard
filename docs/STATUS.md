@@ -1,5 +1,9 @@
 # Current state
 
+## Cursor inspection and chart sizing
+
+Cursor-anchored chart inspection and viewport-bounded plot sizing pass synthetic acceptance (51 browser tests and 88 offline tests). No data/model/coverage changes. Final-head CI and hosted deployment will be tracked in the associated PR.
+
 ## Public data download
 
 The public dashboard release candidate links to its existing aggregate JSON and documents coverage, acquisition dates, export time and fields. [PR #47](https://github.com/MSilb7/tempo-mpp-dashboard/pull/47) tracks exact-head validation and hosted release verification.
