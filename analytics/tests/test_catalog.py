@@ -232,6 +232,105 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog.validate_catalog(original|dict(snapshotSha256='0'*64,maxAgeDays=7),as_of=NOW)
 
+    def test_declared_hostname_is_a_separate_reviewed_identity(self):
+        payload = source(service('one', 'gateway.example.test', serviceUrl='https://one.example.test/api'),
+                         service('two', 'gateway.example.test', serviceUrl='https://two.example.test/'),
+                         service('host-only', None, serviceUrl='https://HOST.example.test'))
+        staged = self.refresh(payload)
+        self.assertFalse((self.home/'approved.json').exists())
+        snapshot = catalog.approve(self.home, staged['candidateId'], as_of=NOW)
+        self.assertEqual(snapshot['schemaVersion'], 2)
+        host = next(e for e in snapshot['entries'] if e['id'] == 'host-only')
+        self.assertEqual(host['serviceUrl'], 'https://HOST.example.test')
+        self.assertEqual(host['hostnameIdentity'], dict(basis='serviceUrl.hostname', value='host.example.test',
+                                                      fingerprint=catalog.fingerprint('host.example.test')))
+        self.assertEqual(snapshot['unmappedServices'], [])
+        self.assertEqual(catalog.resolve(snapshot, catalog.fingerprint('gateway.example.test'))['status'], 'shared_gateway')
+        for key, hostname in [('one', 'one.example.test'), ('two', 'two.example.test'), ('host-only', 'host.example.test')]:
+            self.assertEqual(catalog.resolve(snapshot, catalog.fingerprint(hostname))['key'], 'service:'+key)
+        # No alias may be guessed from an ID, route, hostname suffix or full URL.
+        for candidate in ['one', 'one.gateway.example.test', 'one.example.test/api', 'https://one.example.test/api']:
+            self.assertEqual(catalog.resolve(snapshot, catalog.fingerprint(candidate))['status'], 'unknown')
+        self.assertEqual(staged['diff']['historicalValidity'], 'unverified-current-catalog-interpretation')
+
+    def test_duplicate_bases_merge_by_service_but_cross_service_collisions_do_not(self):
+        snapshot = self.approved(source(service(realm='same.example.test', serviceUrl='https://same.example.test/')))
+        self.assertEqual(catalog.resolve(snapshot, catalog.fingerprint('same.example.test'))['status'], 'resolved')
+        newer = self.approved(source(service(realm='same.example.test', serviceUrl='https://same.example.test/'),
+                                     service('second', 'other.example.test', serviceUrl='https://same.example.test/v2', status='retired')),
+                              NOW + timedelta(hours=1), snapshot['snapshotSha256'])
+        self.assertEqual(catalog.resolve(newer, catalog.fingerprint('same.example.test')),
+                         dict(key='gateway:same.example.test', label='Shared gateway: same.example.test', status='shared_gateway'))
+        self.assertEqual(catalog.resolve(newer, catalog.fingerprint('other.example.test'))['status'], 'unknown')
+        # A hash collision between distinct strings cannot pick either service.
+        with patch('analytics.catalog.fingerprint', return_value='0x'+'ab'*10):
+            collided = catalog.normalize_catalog(source(service(), service('two', 'second.example.test')), NOW)
+        self.assertEqual(catalog.resolve(collided, '0x'+'ab'*10)['key'], 'gateway:ambiguous')
+
+    def test_v1_store_is_read_without_fabricated_hostname_and_upgrades_explicitly(self):
+        payload = source(service(realm='gateway.example.test', serviceUrl='https://tool.example.test/'))
+        raw = body(payload)
+        old = catalog.normalize_catalog(payload, NOW, source_sha256=catalog.sha(raw), schema_version=1)
+        identifier = catalog.sha(catalog.canonical(old))
+        catalog._immutable(self.home/'raw'/(old['sourceSha256']+'.json'), raw)
+        catalog._immutable(self.home/'snapshots'/(identifier+'.json'), catalog.canonical(old))
+        catalog._atomic(self.home/'approved.json', dict(schemaVersion=1, snapshotSha256=identifier))
+        loaded = catalog.load_catalog(self.home, as_of=NOW)
+        self.assertEqual({k:loaded[k] for k in catalog.BASE_FIELDS}, old)
+        self.assertNotIn('serviceUrl', loaded['entries'][0])
+        self.assertEqual(catalog.resolve(loaded, catalog.fingerprint('tool.example.test'))['status'], 'unknown')
+        refresh = self.refresh(payload, NOW + timedelta(hours=1))
+        self.assertTrue(refresh['diff']['requiresReview'])
+        self.assertEqual(refresh['diff']['changed'], [dict(id='example', fields=['hostnameIdentity','serviceUrl'])])
+        self.assertEqual(catalog.load_catalog(self.home, as_of=NOW)['snapshotSha256'], identifier)
+        upgraded = catalog.approve(self.home, refresh['candidateId'], expected_current=identifier, as_of=NOW+timedelta(hours=1))
+        self.assertEqual(catalog.resolve(upgraded, catalog.fingerprint('tool.example.test'))['status'], 'resolved')
+        self.assertEqual((self.home/'snapshots'/(identifier+'.json')).read_bytes(), catalog.canonical(old))
+        # Old snapshots also validate without a newly fabricated observation time.
+        catalog.validate_catalog(old, as_of=NOW)
+
+    def test_hostname_source_changes_are_reviewable_and_old_aliases_disappear(self):
+        old = self.approved(source(service(serviceUrl='https://old.example.test')))
+        newer = self.refresh(source(service(serviceUrl='https://new.example.test')), NOW+timedelta(hours=1))
+        self.assertEqual(newer['diff']['changed'], [dict(id='example', fields=['hostnameIdentity','serviceUrl'])])
+        transitions = {r['fingerprint']:(r['before'], r['after']) for r in newer['diff']['mappingTransitions']}
+        self.assertEqual(transitions[catalog.fingerprint('old.example.test')], ('resolved','unknown'))
+        self.assertEqual(transitions[catalog.fingerprint('new.example.test')], ('unknown','resolved'))
+        self.assertEqual(catalog.load_catalog(self.home, as_of=NOW)['snapshotSha256'], old['snapshotSha256'])
+
+    def test_strict_service_urls_fail_closed_without_sensitive_error_values(self):
+        urls = ['http://host.example.test', 'https://user:SECRET@host.example.test',
+                'https://host.example.test?key=SECRET', 'https://host.example.test?',
+                'https://host.example.test#SECRET', 'https://host.example.test#',
+                'https://host.example.test:443/', 'https://host.example.test:bad/',
+                'https://127.0.0.1/', 'https://[::1]/', 'https://localhost/',
+                'https://.example.test', 'https://host.example.test./', 'https://-host.example.test',
+                'https://host.example.test\\evil', 'https://host.example.test/\n',
+                'https://höst.example.test/', 'https://host.example.test/<script>', 4, '']
+        for url in urls:
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, '^Invalid public service URL$'):
+                catalog.normalize_catalog(source(service(serviceUrl=url)), NOW)
+        # Missing URLs do not create hostname candidates.
+        normalized = catalog.normalize_catalog(source(service(serviceUrl=None)), NOW)
+        self.assertIsNone(normalized['entries'][0]['hostnameIdentity'])
+
+    def test_hostname_provenance_and_fingerprint_tampering_are_rejected(self):
+        snapshot = self.approved(source(service(serviceUrl='https://host.example.test')))
+        for mutate in [lambda row:row['hostnameIdentity'].update(value='invented.example.test'),
+                       lambda row:row['hostnameIdentity'].update(fingerprint='0x'+'00'*10),
+                       lambda row:row['hostnameIdentity'].update(basis='guessed'),
+                       lambda row:row['hostnameIdentity'].update(private='SECRET')]:
+            forged = copy.deepcopy(snapshot); mutate(forged['entries'][0])
+            with self.assertRaises(ValueError): catalog.validate_catalog(forged, as_of=NOW)
+        # Self-consistent rehashing is insufficient without the exact saved source.
+        forged = catalog.normalize_catalog(source(service(serviceUrl='https://invented.example.test')), NOW,
+                                           source_sha256=snapshot['sourceSha256'])
+        key = catalog.sha(catalog.canonical(forged))
+        catalog._immutable(self.home/'snapshots'/(key+'.json'), catalog.canonical(forged))
+        catalog._atomic(self.home/'approved.json', dict(schemaVersion=1, snapshotSha256=key))
+        with self.assertRaisesRegex(ValueError, 'saved public source'):
+            catalog.load_catalog(self.home, as_of=NOW)
+
 
 if __name__ == '__main__':
     unittest.main()

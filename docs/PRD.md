@@ -1,5 +1,11 @@
 # Product brief
 
+Public tool attribution implementation and measurement contract: [TOOL_ATTRIBUTION.md](TOOL_ATTRIBUTION.md). Preserve memo inference, shared gateways, unknowns, exact nominal USD and nonadditive transaction counts.
+
+## Address-label research requirements
+
+Every labeling candidate must receive direct GitHub code search and basic agent web search, in descending USD-value priority. Exa/Parallel confirmation and deeper research are selective escalations. Only supported labels enter the accepted set; ambiguous claims go to user review. [Specification](ADDRESS_LABELING.md) owns coverage, source quality, stopping and cost controls.
+
 ## Unknown-bucket investigation — confirmed 2026-12-10
 
 Users need to understand whether unattributed usage is concentrated among a few recipients or dispersed, then prioritize public-source mapping by USD volume and transaction count. Expand service rows into scoped trends, concentration and ranked chain/address aggregates, with exact numbers in details. Recipient identity is not verified service identity; keep gateways and unknowns explicit. USD summaries use two-decimal dollar formatting and compact large values. [Dashboard interaction contract](DASHBOARD_DESIGN.md#service-and-unknown-recipient-exploration--confirmed-2026-12-10) owns acceptance.

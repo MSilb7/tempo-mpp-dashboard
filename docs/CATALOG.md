@@ -4,13 +4,13 @@ The resolver in `analytics/catalog.py` interprets MPP **server** fingerprints us
 
 ## Attribution contract
 
-- Hash the exact realm string with Keccak-256, taking its first ten bytes. Do not substitute SHA3-256 or normalize case, scheme or trailing slash.
-- One declared identity at an active realm resolves to that catalog service. `resolved` means a catalog match, not authenticated merchant identity or proof of successful delivery.
+- Hash the exact declared realm string with Keccak-256, taking its first ten bytes. Do not substitute SHA3-256 or normalize the realm. Schema v2 also retains the separately declared HTTPS `serviceUrl` and fingerprints its canonical DNS hostname, with explicit `serviceUrl.hostname` basis. Never derive aliases from route names or recipient addresses; duplicate matches for the same service ID count once. Legacy v1 snapshots preserve their original realm-only normalization and digest.
+- One matching declared service identity with active status resolves to that catalog service. `resolved` means a catalog match, not authenticated merchant identity or proof of successful delivery.
 - Multiple declared identities under a fingerprint produce `shared_gateway`. An inactive entry still participates in ambiguity when another entry is active; it must not silently turn a shared gateway into a specific downstream project. If no matching identity is active, the result is `unknown`.
-- Missing realms are retained in the snapshot's `unmappedServices`; malformed identifiers, names, realms, duplicate service IDs or an empty catalog fail validation. Only `active` entries can resolve: beta, maintenance, absent or future statuses remain unknown until policy changes are explicitly reviewed.
+- Entries missing both realm and hostname identities are retained in the snapshot's `unmappedServices`; malformed identifiers, names, realms, duplicate service IDs or an empty catalog fail validation. Only `active` entries can resolve: beta, maintenance, absent or future statuses remain unknown until policy changes are explicitly reviewed.
 - Missing/unmatched memo fingerprints stay `unknown`. Current catalog interpretation does not establish historical identity validity, a Mercator workflow relationship, tool-call count or originating interface. Client fingerprints are not resolved by this service resolver.
 
-Snapshot labels are copied only from normalized public `id`, `name`, `realm` and `status` fields. Provider inputs, endpoint schemas, descriptions, recipients and private assertions are not part of the resolver output. Shared gateway labels show their public realm; unmatched fingerprints are never exposed as invented project names.
+Snapshot labels come from normalized public `id`, `name`, `realm` and `status` fields, with v2 retaining published `serviceUrl` and derived `hostnameIdentity` provenance. Provider inputs, endpoint schemas, descriptions, recipients and private assertions are not part of the resolver output. Shared gateway labels show their common realm/hostname identity; unmatched fingerprints are never exposed as invented project names.
 
 ## Refresh, inspect and approve
 
@@ -70,3 +70,7 @@ The v2 projection contains public service names/statuses and aggregate groups, n
 The existing daily quality automation is the intended runner, not a new cloud service. Preserve its schedule and other safety boundaries. Use a persistent runner-owned checkout with its ignored catalog store; if unavailable or dirty from other work, record a blocked refresh. A local scheduled refresh does not make the hosted static dashboard a live feed. First scheduled execution and any hosted refreshed release require separate verification.
 
 Host configuration verified on 2026-12-09: the existing daily 06:00 New York quality automation was updated and read back ACTIVE, preserving its schedule and target chat. Its narrow catalog step uses a persistent owned ignored store, permits one anonymous refresh, stages changed mappings for review, and performs no chain acquisition or deployment. The first actual scheduled execution is recorded in the [2026-12-09 receipt](quality/2026-12-09-1109.md): one successful bounded refresh, 141 unchanged services, integrity/freshness validation and explicit compare-and-swap approval. The interactive refresh above remains distinct from that scheduler evidence. No payment refresh or hosted release occurred.
+
+## SQLMesh restatement
+
+The [tool attribution SOP](TOOL_ATTRIBUTION.md) owns applying approved catalogs to pinned public payment facts and daily metrics. Applying a changed catalog/registry explicitly restates history and produces an immutable audited publication. Routine ingestion resolves new fingerprints against the pinned catalog. Catalog refresh alone does not update models or the site. Public release requires independent exporter/mart reconciliation, honest coverage and retained model-inferred/historically-unverified labels.

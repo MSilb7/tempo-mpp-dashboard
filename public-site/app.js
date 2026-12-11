@@ -270,7 +270,7 @@ function renderServices(data,cell,token,exact,invalid) {
   const stale=age>attribution.catalog.maxAgeDays*86400000 || age<0;
   $('catalog-freshness').textContent=`Catalog observed ${timestampLabel(attribution.catalog.observedAt)} · ${stale?'Stale or invalid catalog timestamp — refresh required':'Within '+attribution.catalog.maxAgeDays+'-day freshness limit'}`;
   $('catalog-freshness').classList.toggle('stale',stale);
-  $('catalog-version').textContent=`Catalog snapshot ${attribution.catalog.snapshotSha256.slice(0,12)} · public-catalog-memo-v1`;
+  $('catalog-version').textContent=`Catalog snapshot ${attribution.catalog.snapshotSha256.slice(0,12)} · ${attribution.method}`;
   const sort=$('service-sort').value;
   const sorted=[...rows].sort((a,b)=>BigInt(a[sort])===BigInt(b[sort])?byId.get(a.service).label.localeCompare(byId.get(b.service).label):BigInt(a[sort])>BigInt(b[sort])?-1:1);
   $('service-rows').replaceChildren();
@@ -395,7 +395,7 @@ async function start() {
   withLegacyAll(data);
   if(hasServices(data)) {
     const a=data.serviceAttribution;
-    if(a.schemaVersion!==1 || a.method!=='public-catalog-memo-v1' || a.evidence!=='model-inferred' || a.confidence!=='unverified-memo' || a.historicalValidity!=='unverified' || !Array.isArray(a.services)) throw new Error('Unsupported service attribution.');
+    if(a.schemaVersion!==1 || !['public-catalog-memo-v1','public-catalog-memo-v2'].includes(a.method) || a.evidence!=='model-inferred' || a.confidence!=='unverified-memo' || a.historicalValidity!=='unverified' || !Array.isArray(a.services)) throw new Error('Unsupported service attribution.');
     $('service-filter').hidden=false;$('service-panel').hidden=false;$('attribution-unavailable').hidden=true;
     option('service','all','All services');
     for(const service of a.services) option('service',service.id,`${service.label} · ${serviceStatus[service.status]}`);

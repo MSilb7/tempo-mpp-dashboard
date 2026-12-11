@@ -1,5 +1,11 @@
 # Technical design
 
+Public tool attribution implementation and measurement contract: [TOOL_ATTRIBUTION.md](TOOL_ATTRIBUTION.md). Preserve memo inference, shared gateways, unknowns, exact nominal USD and nonadditive transaction counts.
+
+## Label-research specification
+
+The proposed research ledger separates mandatory method completion, evidence, candidate claims and review decisions. It does not change the current memo resolver or implement automated wallet labeling. [Specification](ADDRESS_LABELING.md) defines fork/chain/temporal checks, caching, selective provider escalation and future acceptance tests; paid automation remains disabled.
+
 ## Public recipient drilldowns — 2026-12-10
 
 The opt-in v4 [public contract](PUBLIC_DEPLOYMENT.md#public-recipient-contract-v4--2026-12-10) extends service window/day groups with chain-qualified recipient aggregates. The Python exporter computes canonical amount/movement partitions and distinct identity sets; the independent deployment guard checks nested keys, addresses, conservation, daily identity reconciliation and cross-token unions. No SQL table/model changes are needed. Default exports remain v3; new recipient exposure requires the explicit CLI switch and reviewed artifact.

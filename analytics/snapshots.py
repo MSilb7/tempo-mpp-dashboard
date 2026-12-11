@@ -199,6 +199,8 @@ def build_pending(home):
     with connect(home) as db:
         from analytics.attribution import prepare_snapshot
         prepare_snapshot(db)
+        from analytics.public_metrics import refresh_mappings
+        refresh_mappings(db)
         count = db.execute("SELECT count(*) FROM raw.snapshots WHERE status='pending'").fetchone()[0]
         count += db.execute("SELECT count(*) FROM raw.label_changes WHERE status='pending'").fetchone()[0]
         count += db.execute("SELECT count(*) FROM raw.payment_assertions WHERE status='pending'").fetchone()[0]
@@ -220,7 +222,7 @@ def build_pending(home):
         # Always restate: an interrupted initial publication may already have
         # materialized tables while additional source observations were queued.
         ctx.plan("prod", start=start.isoformat(), end=end.isoformat(), execution_time=execution,
-            restate_models=["tempo.enriched_transfers", "tempo.payment_facts", "tempo.allocated_spend"], no_prompts=True, auto_apply=True)
+            restate_models=["tempo.enriched_transfers", "tempo.payment_facts", "tempo.allocated_spend", "tempo.public_payment_facts"], no_prompts=True, auto_apply=True)
     publication = publish(home)
     with connect(home) as db:
         db.execute("BEGIN")

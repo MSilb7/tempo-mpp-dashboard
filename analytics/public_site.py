@@ -127,7 +127,7 @@ def public_aggregates(data, catalog=None, as_of=None, include_destinations=False
         service_ids = {key: f'service-{i + 1}' for i, key in enumerate(sorted(identities))}
         for p in rows:
             p['_service'] = service_ids[p['_serviceKey']]
-        attribution = dict(schemaVersion=1, method='public-catalog-memo-v1',
+        attribution = dict(schemaVersion=1, method='public-catalog-memo-v2' if catalog['schemaVersion']==2 else 'public-catalog-memo-v1',
             evidence='model-inferred', confidence='unverified-memo', historicalValidity='unverified',
             catalog=dict(source=catalog['source'], observedAt=catalog['observedAt'],
                          snapshotSha256=catalog['snapshotSha256'], maxAgeDays=7),

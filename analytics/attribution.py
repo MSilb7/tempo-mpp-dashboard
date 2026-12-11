@@ -27,6 +27,8 @@ def ensure_schema(db):
       INSERT OR IGNORE INTO raw.attribution_state VALUES (1,false);
     """)
 
+    from analytics.public_metrics import ensure_schema as ensure_public
+    ensure_public(db)
     from analytics.funding_workflow import ensure_schema as ensure_funding
     ensure_funding(db)
 

@@ -86,3 +86,7 @@ The integration test uses real SQLMesh plans and DuckDB, hashes model SQL before
 Still needed: stronger completeness/metadata gates, registry polling, assertion corrections/retractions and conflict policy, future-only labels, generic vertical attribute tables, operator resolution, additional metrics/cohorts, production state/locking, and scalable targeted rolling rebuilds. The current label table is a narrow service-category contract, not the complete ontology. The demo uses the fixed January 1–10 window. Snapshot calendar/model bounds derive from observed block dates; this is not a coverage guarantee.
 
 Movement role/tool assertions, funding policies, FIFO and corrections now use the [spend runbook](../docs/SPEND_ATTRIBUTION.md). Existing category-label conflicts/retractions remain a separate limitation.
+
+## Public tool metrics
+
+See [the tool-attribution SOP](../docs/TOOL_ATTRIBUTION.md) for approved catalog application, historical restatement, exact nominal USD and distinct-count queries. Use `python -m analytics.public_metrics --home .local/<warehouse> --catalog-home .local/<catalog>` only on an isolated snapshot warehouse.
