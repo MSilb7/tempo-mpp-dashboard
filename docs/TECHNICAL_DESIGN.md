@@ -1,5 +1,9 @@
 # Technical design
 
+## Public data download
+
+The public coverage row links directly to the existing static `/public-data.json` asset after the snapshot loads. Methodology describes the files using the loaded snapshot metadata and optional data sections. The snapshot and export contract are unchanged.
+
 ## Compact chart inspection
 
 Shared positionTooltip places inspection cards beside/outside plots when space permits. Basic chart listeners are aborted on redraw; stacked and basic cards use expandable exact values and compact totals. No metric or publication schema changes.
