@@ -1,5 +1,9 @@
 # Current state
 
+## Chart hover dismissal
+
+The hover-dismissal change covers activity, stacked and flow charts. Browser checks exercise movement into blank plot space and preserve keyboard and touch inspection. No model or public data change.
+
 ## Population shares and flow inspection
 
 Selected-population share columns and dual-metric Sankey inspection pass synthetic acceptance (56 browser tests and 90 offline tests). No acquisition, attribution, publication schema or funding semantics change. Final-head CI and hosted release will be recorded in the associated PR.

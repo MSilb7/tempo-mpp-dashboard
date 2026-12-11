@@ -1,4 +1,4 @@
-import {summaryUsd,exactAmount,exactNumber,dateLabel,compactNumber,positionTooltip,periodLabel,sameYear} from './chart-format.mjs';
+import {summaryUsd,exactAmount,exactNumber,dateLabel,compactNumber,positionTooltip,leavesTooltipHover,periodLabel,sameYear} from './chart-format.mjs';
 export const titles={clients:'Apps & clients',servers:'Tools & services',edges:'App → tool connections'};
 export const descriptions={clients:'Apps, agents or backends declaring the memo’s client field—not necessarily a frontend or verified originating UI.',servers:'Underlying tools or service gateways inferred from the memo’s server field. Shared gateways do not identify downstream tools.',edges:'Each payment’s client → server pair. A transaction can contain several pairs; this is not proof of an API call or delivery.'};
 const zeros=()=>({amountAtomic:'0',usdAtomic:'0',movements:0,transactions:null,payers:null,unvalued:0,clientFingerprints:null,resolvedClients:null,payerConcentration:null,clientConcentration:null});
@@ -71,6 +71,7 @@ function mixChart(parent,series,kind,rows,labels,explicit,metric,decimals,title)
  if(d.unvalued&&metric==='usdAtomic')tooltip.append(node('small',`${exactNumber(d.unvalued)} unvalued payments excluded.`));
  details.addEventListener('toggle',()=>position(anchor));tooltip.hidden=false;position(anchor);
  };
+ wrapper.addEventListener('pointerout',e=>{if(active&&cursor&&!pinned&&leavesTooltipHover(e,active,tooltip))hide();});
  wrapper.addEventListener('pointerleave',()=>{if(!pinned&&!wrapper.contains(document.activeElement))hide();});
  wrapper.addEventListener('focusout',event=>{if(!wrapper.contains(event.relatedTarget))hide();});
  wrapper.addEventListener('keydown',event=>{if(event.key==='Escape'){hoverDismissed=true;hide();event.stopPropagation();}});
@@ -83,8 +84,8 @@ function mixChart(parent,series,kind,rows,labels,explicit,metric,decimals,title)
  pic.setAttribute('viewBox',`0 0 ${w} ${height}`);pic.replaceChildren();
  for(const [fraction,y] of [[0,bottom],[1,20]])pic.append(svg('text',{x:5,y},metric==='usdAtomic'?compactNumber(fraction?max:0n,decimals,{usd:true}):exactNumber(fraction?max:0n)));
  folded.forEach((d,i)=>{let y=bottom;const x=span?left+(times[i]-times[0])/span*(right-left):(left+right)/2,width=Math.min(28,(right-left)/Math.max(1,folded.length));for(const [g,v]of d.parts){if(!color.has(g))color.set(g,colors[next++%colors.length]);const h=Number(v*1000000n/max)/1000000*plotH;pic.append(svg('rect',{x,y:y-h,width,height:h,fill:color.get(g),'aria-hidden':'true'}));y-=h;}
- const hit=svg('rect',{x,y:20,width,height:plotH,fill:'transparent',tabindex:0,role:'button','aria-label':`${dateLabel(d.period)} · ${title} · show group values`,'aria-describedby':tooltip.id,'data-bar-period':d.period});
- hit.addEventListener('pointerenter',e=>{if(!pinned&&!hoverDismissed)show(d,hit,e);});hit.addEventListener('pointermove',e=>{if(!pinned&&(!hoverDismissed||e.movementX||e.movementY)){hoverDismissed=false;cursor={x:e.clientX,y:e.clientY};if(active!==hit)show(d,hit,e);else position(hit);}});hit.addEventListener('focus',()=>show(d,hit));hit.addEventListener('click',e=>{if(pinned&&active===hit)hide();else{pinned=true;show(d,hit,e.detail?e:null);}});hit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();hit.dispatchEvent(new Event('click'));}});pic.append(hit);
+ const hit=svg('rect',{x,y:Math.min(y,bottom-1),width,height:Math.max(1,bottom-y),fill:'transparent',tabindex:0,role:'button','aria-label':`${dateLabel(d.period)} · ${title} · show group values`,'aria-describedby':tooltip.id,'data-bar-period':d.period});
+ hit.addEventListener('pointerenter',e=>{if(!pinned&&!hoverDismissed)show(d,hit,e);});hit.addEventListener('pointermove',e=>{if(!pinned&&(!hoverDismissed||e.movementX||e.movementY)){hoverDismissed=false;cursor={x:e.clientX,y:e.clientY};if(active!==hit)show(d,hit,e);else position(hit);}});hit.addEventListener('focus',()=>show(d,hit));hit.addEventListener('click',e=>{if(e.pointerType==='mouse'){pinned=false;show(d,hit,e);return;}if(pinned&&active===hit)hide();else{pinned=true;show(d,hit,e.detail?e:null);}});hit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();hit.dispatchEvent(new Event('click'));}});pic.append(hit);
  });
  pic.append(svg('text',{x:left,y:height-8},periodLabel(folded[0].period,'day',{includeYear:!sameYear(folded.map(d=>d.period))})),svg('text',{x:w-8,y:height-8,'text-anchor':'end'},periodLabel(folded.at(-1).period,'day',{includeYear:!sameYear(folded.map(d=>d.period))})));
  };
@@ -98,6 +99,7 @@ function flowInspection(parent,decimals){
  let active=null,cursor=null,pinned=false,dismissed=false;
  const hide=()=>{tip.hidden=true;active=null;pinned=false;};
  const position=()=>{if(active)positionTooltip(tip,active,parent,cursor);};
+ parent.addEventListener('pointerout',e=>{if(active&&cursor&&!pinned&&leavesTooltipHover(e,active,tip))hide();});
  parent.addEventListener('pointerleave',()=>{if(!pinned&&!parent.contains(document.activeElement))hide();});
  parent.addEventListener('focusout',e=>{if(!parent.contains(e.relatedTarget))hide();});
  parent.addEventListener('keydown',e=>{if(e.key==='Escape'){dismissed=true;hide();}});
@@ -108,7 +110,7 @@ function flowInspection(parent,decimals){
  const details=node('details');details.append(node('summary','Exact values'),node('div',`USD equivalent: ${amount(row,decimals,true)}`),node('div',`Payments: ${exactNumber(row.movements)}`));tip.append(details);if(row.unvalued)tip.append(node('small',`${exactNumber(row.unvalued)} unvalued payments; excluded from USD.`));details.addEventListener('toggle',position);tip.hidden=false;position();};
  mark.setAttribute('role','button');mark.setAttribute('tabindex','0');mark.setAttribute('aria-label',`${title} · ${scope} · inspect flow`);mark.setAttribute('aria-describedby',tip.id);
  mark.addEventListener('pointerenter',e=>{if(!pinned&&!dismissed)show(e);});mark.addEventListener('pointermove',e=>{if(!pinned&&(!dismissed||e.movementX||e.movementY)){dismissed=false;if(active!==mark)show(e);else{cursor={x:e.clientX,y:e.clientY};position();}}});
- mark.addEventListener('focus',()=>show());mark.addEventListener('click',e=>{if(pinned&&active===mark)hide();else{pinned=true;show(e.detail?e:null);}});
+ mark.addEventListener('focus',()=>show());mark.addEventListener('click',e=>{if(e.pointerType==='mouse'){pinned=false;show(e);return;}if(pinned&&active===mark)hide();else{pinned=true;show(e.detail?e:null);}});
  mark.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mark.dispatchEvent(new Event('click'));}});
  };
 }

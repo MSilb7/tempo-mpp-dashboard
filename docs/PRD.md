@@ -1,5 +1,9 @@
 # Product brief
 
+## Chart hover dismissal
+
+Hover inspection closes when the pointer moves off a chart mark into blank chart space. Keyboard focus and touch keep exact values accessible.
+
 ## Population shares and flow inspection
 
 App, tool and connection tables show USD and payment shares of the filtered observed population, including unknowns. Smaller signed percentage-point changes use the configured comparison horizon only when coverage supports comparison. Sankey app, connection and tool inspection identifies the scope by name and shows both USD and payments.

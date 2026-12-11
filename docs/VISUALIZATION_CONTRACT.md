@@ -6,7 +6,7 @@ Show USD and payment shares alongside their measures; label the denominator as t
 
 ## Cursor inspection and chart sizing
 
-Pointer-triggered tooltips originate near the pointer (offset and flip/clamp at viewport edges), not the plot’s top. Keyboard inspection uses the selected mark. Chart axes inherit site typography at approximately 11 CSS pixels rather than enlarging with SVG width. At supported desktop/mobile sizes, plot, axes and bounded legend must fit in one viewport below navigation; detailed tables remain outside this chart budget. Use responsive coordinates and viewport-relative height limits.
+Pointer-triggered tooltips originate near the pointer (offset and flip/clamp at viewport edges), not the plot’s top. Hover inspection closes in blank space inside the chart and stays available when moving directly onto the tooltip. Keyboard inspection uses the selected mark, and touch can pin it. Chart axes inherit site typography at approximately 11 CSS pixels rather than enlarging with SVG width. At supported desktop/mobile sizes, plot, axes and bounded legend must fit in one viewport below navigation; detailed tables remain outside this chart budget. Use responsive coordinates and viewport-relative height limits.
 
 ## Compact chart inspection
 

@@ -1,5 +1,9 @@
 # Technical design
 
+## Chart hover dismissal
+
+Activity bars, stacked bars and flow marks dismiss pointer-triggered inspection when it leaves both the active mark and tooltip. Desktop clicks stay transient. Keyboard and touch keep their explicit inspection behavior.
+
 ## Population shares and flow inspection
 
 Shares use exact integer ratios before display rounding. Search, sorting and pagination never change denominators; token/date/app/tool filters do. Comparison denominators are recomputed independently for current/prior windows; zero denominators and incomplete coverage remain unavailable, and USD share changes require fully valued populations. Sankey folding preserves USD, payment and unvalued counts under the same selected-metric top-ten mapping, so node and edge tooltips conserve both metrics.
