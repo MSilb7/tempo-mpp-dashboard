@@ -96,7 +96,10 @@ test('basic activity inspection shows readable date, formatted value and accessi
  await page.setViewportSize({width:390,height:844});await bar.dispatchEvent('click');await expect(tip).toBeVisible();
  const box=await tip.boundingBox();expect(box.width).toBeLessThanOrEqual(290);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(390);
  await page.screenshot({path:info.outputPath('basic-tooltip-mobile.png')});
- await page.locator('#chart-metric').selectOption('movements');await expect(chart.getByRole('tooltip')).toBeHidden();
+ // Move to the control as a pointer user would. A synthetic option change can leave the cursor over a replacement bar.
+ const metric=page.locator('#chart-metric');
+ await metric.hover();await expect(tip).toBeVisible();
+ await metric.selectOption('movements');await expect(chart.getByRole('tooltip')).toBeHidden();
  await chart.locator('[data-period]').first().focus();await expect(chart.getByRole('tooltip')).toContainText('Movements:');
 });
 
