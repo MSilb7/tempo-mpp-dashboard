@@ -1,5 +1,9 @@
 # Current state
 
+## Daily production readiness
+
+Daily refresh is the recommended next phase; no schedule or cloud backend has been activated. [Production plan](PRODUCTION_REFRESH.md) records cost references, the eight-campaign/31-day limit, approximately 4 MiB five-day public export, remote recovery/state gaps and ordered acceptance. Next: provider-neutral daily run planning and durable usage telemetry with synthetic tests.
+
 ## Multi-campaign publication
 
 The audited offline projection combines November 18–22: 3,400 payments/transactions, 10 distinct payer addresses and $119.210133 nominal USD equivalent. Coverage is partial: 3,400/17,472 discovered candidate receipts verified and 41/85 campaign windows complete. Original three-day totals and attribution are preserved. Replay leaves publication bytes and source request counters unchanged. [PR #52](https://github.com/MSilb7/tempo-mpp-dashboard/pull/52) passed all three final-head CI gates and is deployed as `9f61cedb8f0645e5a316dae2bb9b6e73`. Hosted byte/header, desktop/mobile, new-day filter and funding-boundary checks pass. [Release record](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11) pins the revision and data digest.

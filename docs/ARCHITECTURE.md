@@ -1,5 +1,7 @@
 # System diagrams
 
+Proposed unattended daily execution and its deployment gates: [Production refresh diagram](PRODUCTION_REFRESH.md#target-behavior). The diagram below remains the implemented offline composition.
+
 ## Offline campaign composition
 
 ```mermaid

@@ -1,5 +1,9 @@
 # Product brief
 
+## Daily refresh objective
+
+Target bounded daily refresh of the prior UTC day, with separate reconciliation/backlog allowances, honest freshness/completeness and last-good serving on failure. [Production plan](PRODUCTION_REFRESH.md) distinguishes proposed defaults from enabled behavior; no paid use or new deployment is implied.
+
 ## Multi-campaign publication
 
 Combine existing verified campaigns into a multi-day dashboard using canonical payment/receipt identities. Preserve exact distinct unions, per-day and per-campaign coverage, public catalog provenance and explicit unknowns. Uneven receipt samples must not become adoption-growth claims.
