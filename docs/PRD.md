@@ -1,5 +1,9 @@
 # Product brief
 
+## Multi-campaign publication
+
+Combine existing verified campaigns into a multi-day dashboard using canonical payment/receipt identities. Preserve exact distinct unions, per-day and per-campaign coverage, public catalog provenance and explicit unknowns. Uneven receipt samples must not become adoption-growth claims.
+
 ## Table change subtitles
 
 Table comparisons appear as smaller subtitles under their metrics. Use % for relative change, the metric unit for an absolute change, and pp for a percentage-point change.

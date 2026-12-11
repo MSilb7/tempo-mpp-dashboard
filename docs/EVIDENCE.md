@@ -1,5 +1,9 @@
 # Research basis
 
+## Multi-campaign publication
+
+Synthetic overlapping two-day/three-day campaigns yield six canonical receipts/payments, not ten. An interrupted import cannot publish; replay repairs staging and reversed/duplicate manifest inputs preserve publication bytes. Source tampering and membership changes fail closed. Independent public guard/browser checks cover composite provenance, unknowns and campaign-work versus unique-receipt counts. All 166 Python tests pass (one optional remote-backend test skipped), along with 90 Node tests. Real-data acceptance yields 3,400 selected payments from 3,400 receipts (11,044 raw transfer logs); nonpopulation transfers are not counted as MPP payments. November 18–20 daily totals and service/destination attribution exactly match the prior export after resolving export-local IDs. Catalog provenance is unchanged. Reversed/duplicate source inputs preserve publication bytes and both original request counters; no acquisition or paid calls. Ignored acceptance artifacts live in `.local/multi-campaign-release/`.
+
 ## Table change subtitles
 
 Rendered acceptance checks the metric subtitles, percentage versus percentage-point notation, column counts, and unavailable states on synthetic comparisons.

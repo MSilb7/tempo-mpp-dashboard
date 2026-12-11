@@ -120,10 +120,12 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   keys(data.coverage, ['start','end','completeForDays','acquiredFrom','acquiredThrough', ...(acquisition?['acquisition']:[])]);
   const acquisitionDays = new Map();
   if (acquisition) {
-    const a=acquisition;
+    const validateAcquisition=a=>{
+    const composed=a.schemaVersion===2;
+    const dayMap=new Map();
     keys(a,['schemaVersion','method','manifestSha256','updatedAt','sourceKind','tokenCount','fingerprintCount',
-      'scope','selection','completeForDays','chainCompletenessVerified','candidateCountIsLowerBound','requestedDays','totals']);
-    require(a.schemaVersion===1 && a.method==='bounded-memo-campaign-v1' && /^[0-9a-f]{64}$/.test(a.manifestSha256) &&
+      'scope','selection','completeForDays','chainCompletenessVerified','candidateCountIsLowerBound','requestedDays','totals',...(composed?['campaigns']:[])]);
+    require(((a.schemaVersion===1 && a.method==='bounded-memo-campaign-v1') || (composed && a.method==='bounded-memo-composition-v1')) && /^[0-9a-f]{64}$/.test(a.manifestSha256) &&
       time(a.updatedAt) && Date.parse(a.updatedAt)<=Date.parse(data.generatedAt) && Date.parse(a.updatedAt)<=Date.now() &&
       a.sourceKind==='anonymous-public-rpc' && a.scope==='memo-selected-receipts' &&
       a.selection==='MPP v1 server OR client fingerprint match; unauthenticated declarations, not project membership' &&
@@ -138,14 +140,30 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
       require(d.windowsRequested>0 && d.windowsComplete<=d.windowsQueried && d.windowsQueried<=d.windowsRequested &&
         d.receiptsVerified<=d.candidatesDiscovered && d.receiptsPending===d.candidatesDiscovered-d.receiptsVerified);
       require(d.windowsQueried>0 || d.candidatesDiscovered===0);
-      require(d.receiptsPending>=d.windowsQueried-d.windowsComplete);
+      if(!composed) require(d.receiptsPending>=d.windowsQueried-d.windowsComplete);
       if(d.windowsComplete===d.windowsQueried) require(d.receiptsPending===0);
       if(d.windowsComplete===d.windowsRequested) require(d.receiptsPending===0);
       const status=d.windowsComplete===d.windowsRequested?'complete':d.windowsQueried===0?'pending':'partial';
-      require(d.status===status);acquisitionDays.set(d.date,d);
+      require(d.status===status);dayMap.set(d.date,d);
     }
     keys(a.totals,fields);
     for(const k of fields) require(Number.isSafeInteger(a.totals[k]) && a.totals[k]===sums[k]);
+    if(composed){
+      require(Array.isArray(a.campaigns) && a.campaigns.length>=1 && a.campaigns.length<=8);
+      require(new Set(a.campaigns.map(c=>c.manifestSha256)).size===a.campaigns.length);
+      for(const c of a.campaigns){require(c.schemaVersion===1);validateAcquisition(c);}
+      require(Date.parse(a.updatedAt)===Math.max(...a.campaigns.map(c=>Date.parse(c.updatedAt))));
+      for(const k of ['tokenCount','fingerprintCount'])require(a[k]>=Math.max(...a.campaigns.map(c=>c[k])) && a[k]<=a.campaigns.reduce((n,c)=>n+c[k],0));
+      const dates=new Set(a.campaigns.flatMap(c=>c.requestedDays.map(d=>d.date)));require(dates.size===dayMap.size && [...dates].every(d=>dayMap.has(d)));
+      for(const d of a.requestedDays){
+        const parts=a.campaigns.flatMap(c=>c.requestedDays.filter(r=>r.date===d.date));
+        for(const k of fields.slice(0,3))require(d[k]===parts.reduce((n,r)=>n+r[k],0));
+        for(const k of ['candidatesDiscovered','receiptsVerified'])require(d[k]>=Math.max(...parts.map(r=>r[k])) && d[k]<=parts.reduce((n,r)=>n+r[k],0));
+      }
+    }
+    return dayMap;
+    };
+    for(const [day,row]of validateAcquisition(acquisition))acquisitionDays.set(day,row);
     require(acquisitionDays.has(data.coverage.start) && acquisitionDays.has(data.coverage.end));
   }
   require(day(data.coverage.start) && day(data.coverage.end) && data.coverage.completeForDays === false);

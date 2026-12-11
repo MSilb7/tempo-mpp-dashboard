@@ -1,5 +1,23 @@
 # System diagrams
 
+## Offline campaign composition
+
+```mermaid
+flowchart LR
+    A[Campaign A: pinned immutable manifest] --> U[Offline evidence union and conflict audit]
+    B[Campaign B: pinned immutable manifest] --> U
+    U --> D[Fresh writer-locked DuckDB: canonical deduplication]
+    D --> S[SQLMesh restatement and exact distinct unions]
+    S --> V[Conservation and source-equality audits]
+    V --> P[Minimized public export]
+    A --> C[Per-campaign and deduplicated per-day coverage]
+    B --> C
+    C --> P
+    P --> R[Reviewed Cloudflare static release]
+```
+
+Composition never changes campaign budgets or acquires evidence. [Operational contract](LOCAL_PIPELINE.md#offline-multi-campaign-projection) defines replay and immutable membership.
+
 Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and legacy migration remain outstanding.
 
 This is the shared pipeline map. These diagrams describe the implemented local pipeline and separate public static release unless explicitly marked proposed. [Start here](START_HERE.md) provides runnable commands; [technical design](TECHNICAL_DESIGN.md) owns detailed contracts.

@@ -1,5 +1,9 @@
 # Current state
 
+## Multi-campaign publication
+
+The audited offline projection combines November 18–22: 3,400 payments/transactions, 10 distinct payer addresses and $119.210133 nominal USD equivalent. Coverage is partial: 3,400/17,472 discovered candidate receipts verified and 41/85 campaign windows complete. Original three-day totals and attribution are preserved. Replay leaves publication bytes and source request counters unchanged. Release is pending exact-head CI and deployment; the associated PR records those gates.
+
 ## Table change subtitles
 
 App, tool and connection tables show changes beneath their metrics. The visualization contract specifies relative, absolute and percentage-point notation for future tables.
@@ -22,7 +26,7 @@ The public dashboard release candidate links to its existing aggregate JSON and 
 
 ## Legacy campaign migration
 
-The November 18–20 campaign is migrated, recovered into coordinated storage and rerun with unchanged publication bytes and counters (8,703 RPC / 51 log / 3,000 receipt requests). Its exhausted allowance was not renewed. A separate November 21–22 campaign acquired 200 receipts per day (400 total) using 1,274 RPC and 34 log requests, plus 44 separately bounded boundary lookups. Recovery and repeated imports preserve its publication and counters. Coverage is partial: 400/3,564 discovered receipts verified and 19/34 windows complete; all 34 windows queried. Public dashboard data is unchanged. See LOCAL_PIPELINE.md for local operational pointers. Cloud coordination, legacy SQLite migration and combined multi-campaign serving remain outstanding.
+The November 18–20 campaign is migrated, recovered into coordinated storage and rerun with unchanged publication bytes and counters (8,703 RPC / 51 log / 3,000 receipt requests). Its exhausted allowance was not renewed. A separate November 21–22 campaign acquired 200 receipts per day (400 total) using 1,274 RPC and 34 log requests, plus 44 separately bounded boundary lookups. Recovery and repeated imports preserve its publication and counters. Coverage is partial: 400/3,564 discovered receipts verified and 19/34 windows complete; all 34 windows queried. This migration did not change public data; the newer multi-campaign release above supersedes that serving limitation. See LOCAL_PIPELINE.md for local operational pointers. Cloud coordination and legacy SQLite migration remain outstanding.
 
 ## Compact chart inspection
 

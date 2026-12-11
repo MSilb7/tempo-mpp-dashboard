@@ -34,7 +34,10 @@ def _object(value, keys):
         raise ValueError('Unsupported acquisition summary fields')
 
 
-def validate_public_acquisition(summary):
+def validate_public_acquisition(summary, *, _union=False):
+    if isinstance(summary,dict) and summary.get("schemaVersion")==2:
+        from analytics.composition import validate_summary
+        return validate_summary(summary)
     _object(summary, ['schemaVersion', 'method', 'manifestSha256', 'updatedAt', 'sourceKind', 'tokenCount',
         'fingerprintCount', 'requestedDays', 'totals', 'scope', 'selection', 'completeForDays',
         'chainCompletenessVerified', 'candidateCountIsLowerBound'])
@@ -67,7 +70,7 @@ def validate_public_acquisition(summary):
         if row['windowsQueried'] == 0 and row['candidatesDiscovered'] != 0:
             raise ValueError('Unqueried acquisition cannot contain candidates')
         unfinished = row['windowsQueried'] - row['windowsComplete']
-        if row['receiptsPending'] < unfinished or (unfinished == 0 and row['receiptsPending']):
+        if (not _union and row['receiptsPending'] < unfinished) or (unfinished == 0 and row['receiptsPending']):
             raise ValueError('Pending receipts do not match unfinished queried windows')
     previous = None
     for row in days:
@@ -159,12 +162,15 @@ def ensure_schema(db):
 
 
 def pending_count(db):
+    extra = db.execute("SELECT count(*) FROM raw.acquisition_composition WHERE status='pending'").fetchone()[0] if table_count(db,table='acquisition_composition') else 0
     if not table_count(db, table='acquisition_manifests'):
-        return 0
-    return db.execute("SELECT count(*) FROM raw.acquisition_manifests WHERE status='pending'").fetchone()[0]
+        return extra
+    return extra + db.execute("SELECT count(*) FROM raw.acquisition_manifests WHERE status='pending'").fetchone()[0]
 
 
 def mark_applied(db, publication):
+    if table_count(db,table="acquisition_composition"):
+        db.execute("UPDATE raw.acquisition_composition SET status='applied'")
     if table_count(db, table='acquisition_manifests'):
         db.execute("UPDATE raw.acquisition_manifests SET status='applied',publication_id=? WHERE status='pending'", [publication])
 
@@ -174,26 +180,33 @@ def _artifact(home, identifier):
 
 
 def audit_publication(home, db):
-    if not table_count(db, table='acquisition_current'):
-        return None
-    pointer = db.execute('SELECT manifest_id FROM raw.acquisition_current WHERE singleton=1').fetchone()
-    if pointer is None:
-        return None
-    identifier = pointer[0]
-    if not isinstance(identifier, str) or not SHA.fullmatch(identifier):
-        raise ValueError('Invalid stored acquisition pointer')
-    stored = db.execute('SELECT record,snapshot_ids FROM raw.acquisition_manifests WHERE manifest_id=?', [identifier]).fetchone()
-    if stored is None:
-        raise ValueError('Acquisition pointer lacks immutable record')
-    path = _artifact(home, identifier)
-    raw, manifest, summary = _manifest(path)
-    if digest(raw) != identifier or canonical(manifest) != stored[0]:
-        raise ValueError('Stored acquisition manifest altered')
-    records = _snapshot_records(path, manifest)
-    expected = sorted({record[3] for record in records})
-    actual = sorted(r[0] for r in db.execute('SELECT snapshot_id FROM raw.snapshots').fetchall())
-    if expected != json.loads(stored[1]) or not set(expected).issubset(actual):
-        raise ValueError('Warehouse is missing campaign snapshots')
+    if table_count(db,table='acquisition_composition'):
+        from analytics.composition import audit_inputs
+        manifest,summary,records=audit_inputs(home,db)
+        expected=sorted({r[3] for r in records})
+        actual={r[0] for r in db.execute('SELECT snapshot_id FROM raw.snapshots').fetchall()}
+        if not set(expected).issubset(actual):raise ValueError('Warehouse is missing composition snapshots')
+    else:
+        if not table_count(db, table='acquisition_current'):
+            return None
+        pointer = db.execute('SELECT manifest_id FROM raw.acquisition_current WHERE singleton=1').fetchone()
+        if pointer is None:
+            return None
+        identifier = pointer[0]
+        if not isinstance(identifier, str) or not SHA.fullmatch(identifier):
+            raise ValueError('Invalid stored acquisition pointer')
+        stored = db.execute('SELECT record,snapshot_ids FROM raw.acquisition_manifests WHERE manifest_id=?', [identifier]).fetchone()
+        if stored is None:
+            raise ValueError('Acquisition pointer lacks immutable record')
+        path = _artifact(home, identifier)
+        raw, manifest, summary = _manifest(path)
+        if digest(raw) != identifier or canonical(manifest) != stored[0]:
+            raise ValueError('Stored acquisition manifest altered')
+        records = _snapshot_records(path, manifest)
+        expected = sorted({record[3] for record in records})
+        actual = sorted(r[0] for r in db.execute('SELECT snapshot_id FROM raw.snapshots').fetchall())
+        if expected != json.loads(stored[1]) or not set(expected).issubset(actual):
+            raise ValueError('Warehouse is missing campaign snapshots')
     receipts = {}
     movements = {}
     for _, _, snapshot, snapshot_id in records:
@@ -262,6 +275,7 @@ def import_campaign(home, path):
     with locked(home) as home:
         with connect(home) as db:
             if table_count(db):
+                if table_count(db,table='acquisition_composition'):raise ValueError('Cannot replace a composition with one campaign')
                 if not is_snapshot_store(db):
                     raise ValueError('Campaign needs a separate snapshot warehouse')
                 if db.execute("SELECT synthetic FROM raw.store").fetchone()[0] is not manifest["synthetic"]:
