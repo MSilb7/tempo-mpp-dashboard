@@ -54,7 +54,11 @@ class PreviewHandler(SimpleHTTPRequestHandler):
                     return None
                 return self.send_bytes(json.dumps(rows).encode(), 'application/json; charset=utf-8')
             if path in ('/', '/index.html'):
-                html = (ROOT / GRAPH_ASSETS[path]).read_bytes()
+                try:
+                    html = (ROOT / GRAPH_ASSETS[path]).read_bytes()
+                except FileNotFoundError:
+                    self.send_error(404)
+                    return None
                 html = html.replace(b'<body class="public-overview">', b'<body class="public-overview" data-private-payers>')
                 return self.send_bytes(html, 'text/html; charset=utf-8')
         elif path == '/api/dashboard' and self.dashboard is not None:

@@ -1,6 +1,9 @@
 import json
 import threading
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -38,6 +41,16 @@ class PrivatePayerTests(unittest.TestCase):
                 self.rankings.query(urlencode(bad))
 
     def test_only_explicit_loopback_view_serves_payer_rows(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            page = '<body class="public-overview"></body>'
+            (root / 'index.html').write_text(page)
+            (root / 'public-site').mkdir()
+            (root / 'public-site' / 'index.html').write_text(page)
+            with patch('scripts.preview.ROOT', root):
+                self.check_http_boundaries()
+
+    def check_http_boundaries(self):
         path = '/api/private/payer-rankings?' + urlencode(self.query)
         for private in (False, True):
             server = make_private_graph_server(self.graph, self.rankings, 0) if private else make_server(
