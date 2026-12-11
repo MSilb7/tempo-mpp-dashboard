@@ -42,7 +42,7 @@ function mixChart(parent,series,kind,rows,labels,explicit,metric,decimals,title)
  const max=folded.reduce((n,d)=>{const v=d.parts.reduce((a,[,v])=>a+v,0n);return v>n?v:n;},0n);
  if(!max){parent.append(node('p','No valued activity for this chart.'));return;}
  const wrapper=node('div',undefined,'stacked-chart');
- const tooltip=node('div',undefined,'stacked-tooltip');tooltip.hidden=true;tooltip.id=`stacked-tooltip-${++tooltipSequence}`;tooltip.setAttribute('role','tooltip');
+ const tooltip=node('div',undefined,'stacked-tooltip');tooltip.hidden=true;tooltip.tabIndex=0;tooltip.id=`stacked-tooltip-${++tooltipSequence}`;tooltip.setAttribute('role','tooltip');
  let active=null,pinned=false;
  const hide=()=>{tooltip.hidden=true;active=null;pinned=false;};
  const position=anchor=>{const box=anchor.getBoundingClientRect(),tip=tooltip.getBoundingClientRect();tooltip.style.left=`${Math.max(8,Math.min(box.left+box.width/2-tip.width/2,innerWidth-tip.width-8))}px`;tooltip.style.top=`${Math.max(8,Math.min(box.top+box.height+8,innerHeight-tip.height-8))}px`;};

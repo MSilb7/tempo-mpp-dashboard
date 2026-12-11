@@ -68,6 +68,7 @@ test('stacked bar tooltip ranks the whole date, matches colors, and supports foc
   const legend=apps.locator('.graph-legend').getByText(label,{exact:true});expect(await legend.evaluate(n=>n.style.borderLeftColor)).toBe(swatch);
  }
  await page.screenshot({path:info.outputPath('stacked-tooltip-desktop.png')});
+ await tip.focus();await tip.press('End');await expect.poll(()=>tip.evaluate(n=>n.scrollTop)).toBeGreaterThan(0);
  await first.focus();await expect(tip).toBeVisible();await first.press('Escape');await expect(tip).toBeHidden();
  await bars.nth(1).focus();await expect(tip).toBeVisible();await bars.nth(1).press('Enter');await bars.nth(1).press('Enter');await expect(tip).toBeHidden();
  await page.setViewportSize({width:390,height:844});await first.dispatchEvent('click');await expect(tip).toBeVisible();
