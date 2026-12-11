@@ -1,5 +1,9 @@
 # Research basis
 
+## Population shares and flow inspection
+
+Synthetic checks cover percentage-point arithmetic, large integers, zero denominators, search/filter denominators, coverage gating and conservation of both flow metrics through top-ten/Other bucketing. Desktop/mobile acceptance exercises app, connection and tool tooltips, keyboard/tap dismissal and metric redraw. All 56 browser and 90 offline tests pass; final-head CI and hosted release are recorded in the associated PR.
+
 ## Cursor inspection and chart sizing
 
 Synthetic acceptance covers pointer-relative offsets, viewport bounds, readable axis sizes at 1920px and 390px, resize cleanup and existing total/precision/funding checks. All 51 browser and 88 offline tests pass. No acquisition or paid calls.

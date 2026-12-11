@@ -40,3 +40,20 @@ test('bar tooltip ranking uses exact values and stable identity ties',async()=>{
  assert.deepEqual(rankedBarParts(parts).map(([k])=>k),['a','b','z','Unknown']);
  assert.equal(parts[0][0],'z');
 });
+
+test('shares use exact ratios and percentage-point differences with honest missing denominators',async()=>{
+ const {share,shareChange}=await import('../public-site/client-server.mjs');
+ assert.equal(share(46,100),'46.0%');assert.equal(shareChange(46,100,43,100,true),'+3.0 pp');
+ assert.equal(shareChange(43,100,46,100,true),'-3.0 pp');assert.equal(shareChange(1,2,2,4,true),'0.0 pp');
+ assert.equal(share(0,100),'0.0%');assert.equal(share(0,0),'Unavailable');
+ assert.equal(shareChange(1,10,0,0,true),'Unavailable');assert.equal(shareChange(1,10,2,10,false),'Unavailable');
+ assert.equal(share(9007199254740993n,18014398509481986n),'50.0%');
+});
+test('flow folding preserves both metrics under either ranking, including Other and unvalued counts',()=>{
+ const d=fixture(),g=d.clientServer,c=g.windows[0].cells[0];
+ for(const metric of ['usdAtomic','movements']){
+ const links=foldFlow(c.edges,g.clients,d.serviceAttribution.services,metric);
+ for(const field of ['usdAtomic','movements','unvalued'])assert.equal(links.reduce((n,r)=>n+BigInt(r[field]),0n),c.edges.reduce((n,r)=>n+BigInt(r[field]),0n));
+ assert.ok(links.some(r=>r.key.includes('Other')));
+ }
+});

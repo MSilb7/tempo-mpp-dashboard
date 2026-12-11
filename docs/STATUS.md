@@ -1,8 +1,12 @@
 # Current state
 
+## Population shares and flow inspection
+
+Selected-population share columns and dual-metric Sankey inspection pass synthetic acceptance (56 browser tests and 90 offline tests). No acquisition, attribution, publication schema or funding semantics change. Final-head CI and hosted release will be recorded in the associated PR.
+
 ## Cursor inspection and chart sizing
 
-Cursor-anchored chart inspection and viewport-bounded plot sizing pass synthetic acceptance (51 browser tests and 88 offline tests). No data/model/coverage changes. Final-head CI and hosted deployment will be tracked in the associated PR.
+Cursor-anchored chart inspection and viewport-bounded plot sizing pass synthetic acceptance (51 browser tests and 88 offline tests). No data/model/coverage changes. [PR #48](https://github.com/MSilb7/tempo-mpp-dashboard/pull/48) passed all final-head gates and deployed as `fb4d1e4d5fce4ade8eeef50a34ba5fcd`; public data unchanged.
 
 ## Public data download
 

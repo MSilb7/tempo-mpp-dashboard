@@ -1,5 +1,9 @@
 # Visualization contract
 
+## Population shares and flow inspection
+
+Show USD and payment shares alongside their measures; label the denominator as the selected observed population, including unknowns, never chain-wide market share. Use a smaller signed pp change (43% to 46% is +3 pp), not relative growth. USD shares cover valued payments only; unavailable denominators/coverage stay explicit. Sankey tooltips have a clear name (app, app → tool, or tool), a scope subtitle, both USD and payment totals, accessible precision, cursor placement and keyboard/touch dismissal. The diagram states which metric controls width and which dates/filters apply.
+
 ## Cursor inspection and chart sizing
 
 Pointer-triggered tooltips originate near the pointer (offset and flip/clamp at viewport edges), not the plot’s top. Keyboard inspection uses the selected mark. Chart axes inherit site typography at approximately 11 CSS pixels rather than enlarging with SVG width. At supported desktop/mobile sizes, plot, axes and bounded legend must fit in one viewport below navigation; detailed tables remain outside this chart budget. Use responsive coordinates and viewport-relative height limits.
