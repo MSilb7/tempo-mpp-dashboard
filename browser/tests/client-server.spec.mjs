@@ -49,3 +49,35 @@ test('prior-only connections expand safely with complete zero current activity',
  await edges.getByText('Identity evidence and comparison values',{exact:true}).click();
  await expect(edges).toContainText('Comparison current 0 USD / 0 payments / 0 transactions');
 });
+
+test('stacked bar tooltip ranks the whole date, matches colors, and supports focus and tap',async({page,previewURL},info)=>{
+ await open(page,previewURL);
+ const apps=page.locator('[data-graph=clients]');
+ await apps.getByText('Apps & clients over time · top 10 + Other',{exact:true}).click();
+ const chart=apps.locator('.stacked-chart').last(), bars=chart.locator('[data-bar-period]');
+ const first=bars.first();await first.hover();const tip=chart.getByRole('tooltip');await expect(tip).toBeVisible();
+ const period=await first.getAttribute('data-bar-period');const d=fixture(),day=d.clientServer.windows[0].cells[0].series.find(x=>x.period===period);
+ const named=d.clientServer.clients.filter(c=>c.status==='resolved').map(c=>c.id);
+ const top=[...d.clientServer.windows[0].cells[0].clients].filter(r=>named.includes(r.key[0])).sort((a,b)=>BigInt(a.usdAtomic)>BigInt(b.usdAtomic)?-1:1).slice(0,10).map(r=>r.key[0]);
+ const folded=new Map();for(const r of day.clients){const c=d.clientServer.clients.find(c=>c.id===r.key[0]),label=c.status!=='resolved'||top.includes(c.id)?c.label:'Other';folded.set(label,(folded.get(label)||0n)+BigInt(r.usdAtomic));}
+ const labels=[...folded].sort((a,b)=>a[1]>b[1]?-1:1).map(([label])=>label);
+ expect(await tip.locator('li > span:nth-child(2)').allTextContents()).toEqual(labels);
+ await expect(tip.locator('strong')).toHaveText('Jan 1, 2026');await expect(tip).toContainText('USD equivalent');await expect(tip).toContainText('Exact:');
+ for(const row of await tip.locator('li').all()){
+  const label=await row.locator('span').nth(1).textContent();const swatch=await row.locator('.tooltip-swatch').evaluate(n=>n.style.backgroundColor);
+  const legend=apps.locator('.graph-legend').getByText(label,{exact:true});expect(await legend.evaluate(n=>n.style.borderLeftColor)).toBe(swatch);
+ }
+ await page.screenshot({path:info.outputPath('stacked-tooltip-desktop.png')});
+ await tip.focus();await tip.press('End');await expect.poll(()=>tip.evaluate(n=>n.scrollTop)).toBeGreaterThan(0);
+ await first.focus();await expect(tip).toBeVisible();await first.press('Escape');await expect(tip).toBeHidden();
+ await bars.nth(1).focus();await expect(tip).toBeVisible();await bars.nth(1).press('Enter');await bars.nth(1).press('Enter');await expect(tip).toBeHidden();
+ await page.setViewportSize({width:390,height:844});await first.dispatchEvent('click');await expect(tip).toBeVisible();
+ const bounds=await tip.boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(390);expect(bounds.y+bounds.height).toBeLessThanOrEqual(844);
+ await page.screenshot({path:info.outputPath('stacked-tooltip-mobile.png')});
+ await first.dispatchEvent('click');await expect(tip).toBeHidden();
+ await apps.getByRole('button',{name:'▸ Example App 1',exact:true}).click();
+ await apps.getByRole('combobox',{name:'Example App 1 chart metric'}).selectOption('movements');
+ const detail=apps.locator('.service-detail');await detail.locator('[data-bar-period]').first().focus();
+ await expect(detail.getByRole('tooltip')).toContainText('Payments');await expect(detail.getByRole('tooltip')).not.toContainText('$');
+ await page.setViewportSize({width:1280,height:900});await page.locator('#client').selectOption('unknown');await expect(page.locator('[role=tooltip]:visible')).toHaveCount(0);
+});

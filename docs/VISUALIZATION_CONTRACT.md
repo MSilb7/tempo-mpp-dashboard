@@ -77,3 +77,9 @@ For a client/server Sankey, independently select the top ten on each side, aggre
 ## Business-facing terminology — confirmed December 10, 2026
 
 Lead with the business question or familiar entity name. Put the technical mapping in a short subtitle or definition, not the main heading. Apps & clients maps to the memo `client` field (an app, SDK, agent or backend claim, not necessarily a frontend). Tools & services maps to `server` identity (possibly a shared gateway, not necessarily an exact endpoint). Apply this to headings, tables, controls, counters and details; understandable wording must preserve evidence and identity uncertainty.
+
+## Stacked-bar tooltips — confirmed December 10, 2026
+
+Hovering any segment of a stacked bar shows one whole-bucket breakdown: a readable x-axis title (for example Oct 5, 2026), the selected metric/unit, then groups ranked descending by their exact value in that bucket. Each row pairs its group name with the same color swatch as the chart/legend and a consistently formatted value. Preserve the chart's stable top-ten membership and exact Other aggregate; Unknown/missing/shared remain explicit. Tooltip ordering is per bucket, not the chart's overall ranking. Use exact identity keys for deterministic ties.
+
+Dollar summaries follow the two-decimal/compact convention, counts remain integers, and exact USD values remain readable in the tooltip. Never sort formatted strings or round calculations. State excluded unvalued activity and observed-only coverage. Keyboard focus and tap provide the same breakdown; Escape, repeat tap and leaving the chart dismiss it. Keep the tooltip within the viewport, scroll long lists, and avoid hover-only precision or color-only group identity. Global app/tool breakdowns and expanded row charts share this interaction. Test ordering, totals, color matching, metric changes, focus/tap/dismissal, filter redraw and narrow-screen bounds using synthetic data.

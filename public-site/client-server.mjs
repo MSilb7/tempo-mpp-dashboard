@@ -27,21 +27,44 @@ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefi
 const svg=(tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n;};
 const pct=x=>x===null||x===undefined?'Unavailable':`${(x*100).toFixed(1)}%`;
 const state={};
+let tooltipEvents;
+let tooltipSequence=0;
+export function rankedBarParts(parts) {
+ return [...parts].sort(([a,av],[b,bv])=>av===bv?a.localeCompare(b):av>bv?-1:1);
+}
+
 function amount(r,decimals,exact=false){if(r.unvalued&&BigInt(r.usdAtomic)===0n)return 'USD unavailable';return (exact?exactAmount(r.usdAtomic,{decimals,symbol:'USD'}):summaryUsd(r.usdAtomic,decimals))+(r.unvalued?' (partial)':'');}
 function concentration(parent,c,title){const p=node('p');p.textContent=c?`${title}: largest ${pct(c.topOne)} · top five ${pct(c.topFive)} · effective ${c.effective?.toFixed(2)??'Unavailable'} · ${c.counterparties} active identities`:`${title}: unavailable for this custom range.`;parent.append(p);if(c){const d=node('details');d.append(node('summary','Concentration definitions and full values'),node('p',`HHI ${c.hhi??'Unavailable'}; Gini ${c.gini??'Unavailable (fewer than two active identities)'}. Calculated before chart bucketing, among known nonzero identities with valued volume. Missing identities omitted: ${c.omitted} atomic USD units. Unvalued payments are excluded. Addresses are not people.`));parent.append(d);}}
 function mixChart(parent,series,kind,rows,labels,explicit,metric,decimals,title){
  const selectGroup=topGroups(rows,metric,explicit),names=new Map(),color=new Map();let next=0;
  const colors=['#315ac1','#287d77','#a36712','#8058a4','#467aab','#a05272','#62752c','#886142','#496277','#7974ad','#8a939f'];
- const folded=series.map(day=>{const m=new Map();for(const r of day[kind]){const g=selectGroup(r);m.set(g,(m.get(g)||0n)+value(r,metric));names.set(g,g==='Other'?'Other':labels(r));}return {period:day.period,parts:[...m]};});
+ const folded=series.map(day=>{const m=new Map();for(const r of day[kind]){const g=selectGroup(r);m.set(g,(m.get(g)||0n)+value(r,metric));names.set(g,g==='Other'?'Other':labels(r));}return {period:day.period,parts:[...m],unvalued:day[kind].reduce((n,r)=>n+(r.unvalued||0),0)};});
  const max=folded.reduce((n,d)=>{const v=d.parts.reduce((a,[,v])=>a+v,0n);return v>n?v:n;},0n);
  if(!max){parent.append(node('p','No valued activity for this chart.'));return;}
- const pic=svg('svg',{viewBox:'0 0 900 230',role:'img','aria-label':title});const times=folded.map(d=>Date.parse(d.period)),span=times.at(-1)-times[0];
+ const wrapper=node('div',undefined,'stacked-chart');
+ const tooltip=node('div',undefined,'stacked-tooltip');tooltip.hidden=true;tooltip.tabIndex=0;tooltip.id=`stacked-tooltip-${++tooltipSequence}`;tooltip.setAttribute('role','tooltip');
+ let active=null,pinned=false;
+ const hide=()=>{tooltip.hidden=true;active=null;pinned=false;};
+ const position=anchor=>{const box=anchor.getBoundingClientRect(),tip=tooltip.getBoundingClientRect();tooltip.style.left=`${Math.max(8,Math.min(box.left+box.width/2-tip.width/2,innerWidth-tip.width-8))}px`;tooltip.style.top=`${Math.max(8,Math.min(box.top+box.height+8,innerHeight-tip.height-8))}px`;};
+ const show=(d,anchor)=>{active=anchor;tooltip.replaceChildren(node('strong',dateLabel(d.period)),node('div',metric==='usdAtomic'?'USD equivalent':'Payments','subtle'));const list=node('ul');
+ for(const [g,v] of rankedBarParts(d.parts)){const item=node('li'),swatch=node('span',undefined,'tooltip-swatch');swatch.style.backgroundColor=color.get(g);swatch.setAttribute('aria-hidden','true');const name=node('span',names.get(g)),values=node('span',undefined,'tooltip-values');values.append(node('b',metric==='usdAtomic'?summaryUsd(v,decimals):exactNumber(v)));if(metric==='usdAtomic')values.append(node('small',`Exact: ${exactAmount(v,{decimals,symbol:'USD'})}`));item.append(swatch,name,values);list.append(item);}tooltip.append(list);if(d.unvalued)tooltip.append(node('p',`${exactNumber(d.unvalued)} unvalued payments excluded from USD.`));tooltip.append(node('small','UTC day · observed activity only. Tap again or press Escape to close.'));tooltip.hidden=false;position(anchor);};
+ wrapper.addEventListener('pointerleave',()=>{if(!pinned&&!wrapper.contains(document.activeElement))hide();});
+ wrapper.addEventListener('focusout',event=>{if(!wrapper.contains(event.relatedTarget))hide();});
+ wrapper.addEventListener('keydown',event=>{if(event.key==='Escape'){hide();event.stopPropagation();}});
+ document.addEventListener('pointerdown',event=>{if(!wrapper.contains(event.target))hide();},{signal:tooltipEvents.signal});
+ window.addEventListener('scroll',()=>{if(active&&!tooltip.hidden)position(active);},{capture:true,signal:tooltipEvents.signal});
+ window.addEventListener('resize',()=>{if(active&&!tooltip.hidden)position(active);},{signal:tooltipEvents.signal});
+ const pic=svg('svg',{viewBox:'0 0 900 230',role:'group','aria-label':title});const times=folded.map(d=>Date.parse(d.period)),span=times.at(-1)-times[0];
  for(const [fraction,y] of [[0,190],[1,20]])pic.append(svg('text',{x:5,y},metric==='usdAtomic'?compactNumber(fraction?max:0n,decimals,{usd:true}):exactNumber(fraction?max:0n)));
- folded.forEach((d,i)=>{let y=190;const x=span?100+times.map(t=>t-times[0])[i]/span*755:450;for(const [g,v]of d.parts){if(!color.has(g))color.set(g,colors[next++%colors.length]);const h=Number(v*1000000n/max)/1000000*170;const rect=svg('rect',{x,y:y-h,width:Math.min(28,700/Math.max(1,folded.length)),height:h,fill:color.get(g),tabindex:0,'aria-label':`${d.period}: ${names.get(g)} ${metric==='usdAtomic'?exactAmount(v,{decimals,symbol:'USD'}):exactNumber(v)+' payments'}`});rect.append(svg('title',{},rect.getAttribute('aria-label')));pic.append(rect);y-=h;}});
- pic.append(svg('text',{x:100,y:220},dateLabel(folded[0].period)),svg('text',{x:760,y:220},dateLabel(folded.at(-1).period)));parent.append(pic);
+ folded.forEach((d,i)=>{let y=190;const x=span?100+(times[i]-times[0])/span*755:450,width=Math.min(28,700/Math.max(1,folded.length));for(const [g,v]of d.parts){if(!color.has(g))color.set(g,colors[next++%colors.length]);const h=Number(v*1000000n/max)/1000000*170;pic.append(svg('rect',{x,y:y-h,width,height:h,fill:color.get(g),'aria-hidden':'true'}));y-=h;}
+ const hit=svg('rect',{x,y:20,width,height:170,fill:'transparent',tabindex:0,role:'button','aria-label':`${dateLabel(d.period)} · ${title} · show group values`,'aria-describedby':tooltip.id,'data-bar-period':d.period});
+ hit.addEventListener('pointerenter',()=>{pinned=false;show(d,hit);});hit.addEventListener('focus',()=>show(d,hit));hit.addEventListener('click',()=>{if(pinned&&active===hit)hide();else{pinned=true;show(d,hit);}});hit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();hit.dispatchEvent(new Event('click'));}});pic.append(hit);
+ });
+ pic.append(svg('text',{x:100,y:220},dateLabel(folded[0].period)),svg('text',{x:760,y:220},dateLabel(folded.at(-1).period)));wrapper.append(pic,tooltip);parent.append(wrapper);
  const legend=node('p',undefined,'graph-legend');for(const [id,name]of names){const item=node('span',name);item.style.borderLeft=`10px solid ${color.get(id)}`;legend.append(item);}parent.append(legend,node('p','Top ten over the entire selected period + Other. Unknown identities remain separate. Daily chart; observed days only, gaps are unobserved.','subtle'));
 }
 export function renderGraph(target,data,selection){
+ tooltipEvents?.abort();tooltipEvents=new AbortController();
  target.replaceChildren();const cell=graphCell(data,selection),graph=data.clientServer;
  if(!cell){target.append(node('h2','Apps & clients'),node('p',`${descriptions.clients} App-to-tool aggregates are unavailable in this snapshot.`,'subtle'));return;}
  const clients=graph.clients,servers=data.serviceAttribution.services,cmap=new Map(clients.map(c=>[c.id,c])),smap=new Map(servers.map(s=>[s.id,s]));
