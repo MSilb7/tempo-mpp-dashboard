@@ -77,3 +77,5 @@ Guarded campaign dispatch now accepts an hourly reservation hook. It checks the 
 Local `analytics.pipeline run-hour` accepts a pinned single-hour campaign on the anonymous Tempo mainnet endpoint. It reserves against both ledgers before source dispatch and verifies exact finalized boundaries through the guarded campaign. The hourly ledger must survive restore; a missing ledger on a started campaign blocks resume. There is no unattended schedule.
 
 Supervised hourly replay passed with partial source coverage. Next, test the combined projection and automatic cursor continuation before scheduling. The ordinary coordinated batch command rejects sub-day campaigns; use run-hour for hourly scopes.
+
+Activation requires a persistent local runner to register the next finalized hour under the existing owner lock, retain partial hours for follow-up, and resume the same authority after a forced interruption. Validate one consecutive pair of hours and one interrupted retry before enabling the trigger. Keep dashboard promotion behind the existing audit and last-good release checks.

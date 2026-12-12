@@ -166,10 +166,14 @@ test('one aligned UTC hour keeps canonical movements and replay does not dispatc
   segment.endUtc=segment.startUtc.replace('T00:00:00Z','T01:00:00Z');
   const authority=join(f.root,'hour-authority');
   await initializeCampaignAuthority(config,authority,{synthetic:true});
-  const state=await runGuardedCampaign(config,f.home,authority,f.rpc,options);
+  await assert.rejects(runMemoCampaign(config,f.home,f.rpc,options),/durable hourly reservation/);
+  await assert.rejects(runGuardedCampaign(config,f.home,authority,f.rpc,options),/durable hourly reservation/);
+  assert.equal(f.calls.length,0);
+  const metered={...options,reserveHourly:async()=>{}};
+  const state=await runGuardedCampaign(config,f.home,authority,f.rpc,metered);
   assert.equal(state.status,'complete');
   assert.equal(state.snapshots.flatMap(snapshot=>snapshot.transactionHashes).length,2);
   const calls=f.calls.length;
-  await runGuardedCampaign(config,f.home,authority,f.rpc,options);
+  await runGuardedCampaign(config,f.home,authority,f.rpc,metered);
   assert.equal(f.calls.length,calls);
 });

@@ -632,3 +632,5 @@ Guarded campaign tests exercise hourly log and receipt denial before RPC dispatc
 The November 23 live backfill used the existing anonymous source and retained its request counters. Twelve verified receipts added 24 canonical raw movements to the private index; exact manifest replay added none.
 
 The first supervised hour used 42 boundary RPCs and 45 guarded campaign RPCs, including one log query and 12 receipt requests. SQLMesh produced 12 payments and $0.073500 nominal USD. The 67 pending candidates remain explicit. Import replay preserved the ledger and publication; the overlapping index import added zero receipts and zero movements.
+
+Hourly acquisition now rejects the legacy and guarded entry points when they lack hourly metering. A synthetic test verifies both reject before making any RPC.
