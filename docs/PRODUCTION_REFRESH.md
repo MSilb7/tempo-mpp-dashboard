@@ -65,3 +65,17 @@ Pass `--register-local .local/daily-runs.sqlite` to persist a plan on the local 
 For an existing coordinated campaign, use `python -m analytics.pipeline --coordinator .local/continuity/PIPELINE register-daily --as-of TIMESTAMP --budgets CAPS.json`. Under the local writer lock it checks checkpoint continuity, derives scope from the campaign ID, binds the record to the authority ID, and refuses totals above remaining lifetime caps. Registration leaves request counters untouched and grants no execution authority. The existing campaign runner still needs per-lane enforcement and calendar-to-block dispatch before scheduling.
 
 Phase 0 adds a private evidence index via `python -m analytics.usage_history --database .local/usage-history.sqlite --manifest PATH`. It retains per-manifest coverage and exact canonical facts. The next slice connects indexed history to SQLMesh and a reconciled aggregate export. This index makes no acquisitions or publications.
+
+Usage rollout prioritizes filling forward from the November 18–22 baseline and proving hourly refresh before pre-November 18 backfill. The offline hourly planner selects the previous complete UTC hour as a half-open interval. Finalized block resolution, dispatch caps, and audited publication precede scheduling.
+
+The hourly boundary resolver requires a finalized block at or after the exclusive end, counts each lookup against the fresh RPC cap, and calls the reservation hook before dispatch. Synthetic validation proves exact boundary selection and stops before a third request with a cap of two. A durable live reservation hook and coordinated log/receipt dispatch are still needed.
+
+The local hourly authority commits lane debits in SQLite before dispatch. Identical retries retain consumed allowance; an ambiguous failed lookup stays charged. Keep this authority outside replay backups. This local slice still needs campaign lifetime coordination and guarded live acquisition.
+
+Guarded campaign dispatch now accepts an hourly reservation hook. It checks the campaign lifetime cap first, then the hourly cap, then persists the campaign charge before sending the RPC. Synthetic tests deny log and receipt dispatch and confirm the campaign counters match actual calls. An hourly campaign entry point still needs a reviewed sub-day scope contract and a durable ledger binding.
+
+Local `analytics.pipeline run-hour` accepts a pinned single-hour campaign on the anonymous Tempo mainnet endpoint. It reserves against both ledgers before source dispatch and verifies exact finalized boundaries through the guarded campaign. The hourly ledger must survive restore; a missing ledger on a started campaign blocks resume. There is no unattended schedule.
+
+Supervised hourly replay passed with partial source coverage. Next, test the combined projection and automatic cursor continuation before scheduling. The ordinary coordinated batch command rejects sub-day campaigns; use run-hour for hourly scopes.
+
+Activation requires a persistent local runner to register the next finalized hour under the existing owner lock, retain partial hours for follow-up, and resume the same authority after a forced interruption. Validate one consecutive pair of hours and one interrupted retry before enabling the trigger. Keep dashboard promotion behind the existing audit and last-good release checks.

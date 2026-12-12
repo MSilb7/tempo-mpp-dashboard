@@ -140,3 +140,40 @@ test('CLI initializes an ignored authority without dispatch and refuses reset or
   await assert.rejects(execute(process.execPath,[script,'init',config,authority]));
   await assert.rejects(execute(process.execPath,[script,'init',config,join(tmpdir(),'outside-authority')]));
 });
+
+test('hourly log and receipt denials stop before dispatch and preserve lifetime accounting',async t=>{
+  for(const denied of ['eth_getLogs','eth_getTransactionReceipt']) {
+    const f=await setup(t);
+    const attempts=[];
+    const hourly={...options,reserveHourly:async method=>{
+      attempts.push(method);
+      if(method===denied) throw new Error('Hourly request cap exhausted');
+    }};
+    await assert.rejects(runGuardedCampaign(f.config,f.home,f.authority,f.rpc,hourly),/Hourly request cap exhausted/);
+    assert.equal(attempts.at(-1),denied);
+    assert.ok(!f.calls.some(([method])=>method===denied));
+    const {counters}=await f.record();
+    assert.equal(counters.rpc,f.calls.length);
+    assert.equal(counters.logs,f.calls.filter(([method])=>method==='eth_getLogs').length);
+    assert.equal(counters.receipts,f.calls.filter(([method])=>method==='eth_getTransactionReceipt').length);
+  }
+});
+
+test('one aligned UTC hour keeps canonical movements and replay does not dispatch',async t=>{
+  const f=await setup(t,{days:1});
+  const config=structuredClone(f.config);
+  const [segment]=config.segments;
+  segment.endUtc=segment.startUtc.replace('T00:00:00Z','T01:00:00Z');
+  const authority=join(f.root,'hour-authority');
+  await initializeCampaignAuthority(config,authority,{synthetic:true});
+  await assert.rejects(runMemoCampaign(config,f.home,f.rpc,options),/durable hourly reservation/);
+  await assert.rejects(runGuardedCampaign(config,f.home,authority,f.rpc,options),/durable hourly reservation/);
+  assert.equal(f.calls.length,0);
+  const metered={...options,reserveHourly:async()=>{}};
+  const state=await runGuardedCampaign(config,f.home,authority,f.rpc,metered);
+  assert.equal(state.status,'complete');
+  assert.equal(state.snapshots.flatMap(snapshot=>snapshot.transactionHashes).length,2);
+  const calls=f.calls.length;
+  await runGuardedCampaign(config,f.home,authority,f.rpc,metered);
+  assert.equal(f.calls.length,calls);
+});
