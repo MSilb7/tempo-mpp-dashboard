@@ -1,5 +1,7 @@
 # Technical design
 
+The [Usage map](ARCHITECTURE.md) follows acquisition through the hosted v5 graph. The [backfill ERD](DATA_DICTIONARY.md#backfill-records-and-keys) distinguishes attempt accounting from evidence provenance. Production writers and the offline schema renderer share the SQLite initializers. The history index is independent of manifest composition.
+
 ## Dashboard address drilldowns
 
 The shared graph renders existing public recipient aggregates at service, token and date grain. The explicit loopback app/tool server holds audited chain facts in memory and returns payer aggregates for one validated row selection. The downloadable public graph and deployment allowlist remain unchanged.

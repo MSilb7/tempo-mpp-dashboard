@@ -50,6 +50,11 @@ class ClientServerTests(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT count(*),count(DISTINCT transaction_id),count(DISTINCT client_key) FROM tempo.public_payment_facts').fetchone(),(2,1,2))
                 self.assertEqual(db.execute('SELECT sum(movements),sum(transactions),sum(amount_atomic) FROM tempo.public_daily_client_server_metrics').fetchone(),(2,2,300))
                 self.assertEqual(db.execute("SELECT client_name,client_status FROM tempo.public_payment_facts WHERE amount_atomic=100").fetchone(),('Mercator','resolved'))
+                # The second movement matches neither registry. It still counts in full.
+                self.assertEqual(db.execute(
+                    "SELECT movements, amount_atomic FROM tempo.public_daily_client_server_metrics "
+                    "WHERE client_key='unknown' AND service_key='unknown'"
+                ).fetchall(), [(1, 200)])
 
     def test_pinned_registry_restatement_source_audit_and_mixed_token_union(self):
         memo=lambda client,server:'0xef1ed71201'+fingerprint(server)[2:]+fingerprint(client)[2:]+'00'*7

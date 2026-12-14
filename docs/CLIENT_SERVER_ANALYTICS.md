@@ -1,6 +1,6 @@
 # Client → server analytics: ontology, metrics and delivery spec
 
-User direction, December 10, 2026. **Layout approved December 10, 2026; implementation and acceptance in progress.** Reuse the accepted compact BI styling. The prior server view remains deployed until the reviewed release completes. New client facts/daily marts, public aggregate graph and app/tool UI are implemented on the current branch. See [attribution SOP](TOOL_ATTRIBUTION.md), [dashboard design](DASHBOARD_DESIGN.md) and [visualization contract](VISUALIZATION_CONTRACT.md).
+User direction, December 10, 2026. The [five-day release](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11) serves the v5 app/tool graph. Earlier design and sample notes below retain their original scope. See [attribution SOP](TOOL_ATTRIBUTION.md), [dashboard design](DASHBOARD_DESIGN.md) and [visualization contract](VISUALIZATION_CONTRACT.md).
 
 ## What the public evidence can establish
 
@@ -12,7 +12,7 @@ The [MPP SDK encoder](https://github.com/wevm/mppx/blob/main/src/tempo/Attributi
 
 ### Observed sample versus invariant
 
-Read-only local audit: the published sample has 3,000 transactions, each with exactly one eligible tagged non-self movement. 2,282 movements match the hash of `mercator.sh`, 543 carry a different nonzero fingerprint and 175 omit client attribution. The separate ten-payment Parallel control has ten distinct transactions, all with the `mercator.sh` hash. No private job join was used. These observations do **not** establish transaction-level uniqueness or global Mercator coverage.
+In the earlier three-day audit, the sample has 3,000 transactions, each with exactly one eligible tagged non-self movement. 2,282 movements match the hash of `mercator.sh`, 543 carry a different nonzero fingerprint and 175 omit client attribution. The separate ten-payment Parallel control has ten distinct transactions, all with the `mercator.sh` hash. No private job join was used. These observations do **not** establish transaction-level uniqueness or global Mercator coverage.
 
 The synthetic `test/payment-cardinality.test.mjs` exercises one receipt with twelve tagged movements, two clients, three servers, a shared recipient and a separate untagged transfer. It proves the decoder preserves per-movement attribution without a ten-payment cap; it is not evidence that this synthetic transaction was broadcast or accepted by a live server.
 

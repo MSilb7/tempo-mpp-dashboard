@@ -6,9 +6,9 @@ This reference describes the current code, not a deployed database or payment-da
 
 Regenerate with `python -m analytics.schema_reference --write`; verify with `python -m analytics.schema_reference --check` using the pinned analytics environment.
 
-Scope: project-owned raw warehouse tables, ingestion checkpoint tables, and all SQL models in `analytics/models/`. SQLMesh framework/state internals and JSON artifact contracts are excluded. See [the data dictionary](DATA_DICTIONARY.md) for logical relationships and grains, and [pipeline maintenance](PIPELINE_MAINTENANCE.md) for update ownership.
+Scope: project-owned raw warehouse tables, local SQLite stores, and all SQL models in `analytics/models/`. SQLMesh framework/state internals and JSON artifact contracts are excluded. See [the data dictionary](DATA_DICTIONARY.md) for logical relationships and grains, and [pipeline maintenance](PIPELINE_MAINTENANCE.md) for update ownership.
 
-Initializers: [create_store](../analytics/snapshots.py), [create_raw](../analytics/schema.py), [attribution.ensure_schema](../analytics/attribution.py), [funding_workflow.ensure_schema](../analytics/funding_workflow.py), [acquisition.ensure_schema](../analytics/acquisition.py), [composition.ensure_schema](../analytics/composition.py), and [ingestion.database](../analytics/ingestion.py). New schema-owning initializers must be registered in the generator.
+Initializers: [create_store](../analytics/snapshots.py), [create_raw](../analytics/schema.py), [attribution.ensure_schema](../analytics/attribution.py), [funding_workflow.ensure_schema](../analytics/funding_workflow.py), [acquisition.ensure_schema](../analytics/acquisition.py), [composition.ensure_schema](../analytics/composition.py), and [ingestion.database](../analytics/ingestion.py). Additional SQLite stores use ensure_schema in [daily_plan](../analytics/daily_plan.py), [hourly_budget](../analytics/hourly_budget.py), [hourly_cursor](../analytics/hourly_cursor.py) and [usage_history](../analytics/usage_history.py). New schema-owning initializers must be registered in the generator.
 
 ## Raw warehouse tables
 
@@ -853,4 +853,139 @@ Stored SQLite declaration:
 CREATE TABLE windows (
         job_id TEXT NOT NULL, seq INTEGER NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,
         discovery TEXT, PRIMARY KEY(job_id,seq));
+```
+
+## SQLite store · daily
+
+### `daily.daily_plans`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `run_id` | `TEXT` | yes | 1 | — |
+| `manifest` | `TEXT` | no | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE daily_plans (run_id TEXT PRIMARY KEY, manifest TEXT NOT NULL);
+```
+
+## SQLite store · hourly
+
+### `hourly.consumed`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `id` | `TEXT` | no | 1 | — |
+| `lane` | `TEXT` | no | 2 | — |
+| `rpc` | `INTEGER` | no | — | — |
+| `logs` | `INTEGER` | no | — | — |
+| `receipts` | `INTEGER` | no | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE consumed (
+        id TEXT NOT NULL, lane TEXT NOT NULL, rpc INTEGER NOT NULL,
+        logs INTEGER NOT NULL, receipts INTEGER NOT NULL, PRIMARY KEY(id, lane));
+```
+
+### `hourly.hours`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `id` | `TEXT` | yes | 1 | — |
+| `manifest` | `TEXT` | no | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE hours (id TEXT PRIMARY KEY, manifest TEXT NOT NULL);
+```
+
+## SQLite store · cursor
+
+### `cursor.completed_hours`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `hour` | `TEXT` | yes | 1 | — |
+| `coverage` | `TEXT` | no | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE completed_hours (hour TEXT PRIMARY KEY, coverage TEXT NOT NULL);
+```
+
+### `cursor.cursor`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` | yes | 1 | — |
+| `first` | `TEXT` | yes | — | — |
+| `next` | `TEXT` | yes | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE cursor (id INTEGER PRIMARY KEY, first TEXT, next TEXT);
+```
+
+## SQLite store · history
+
+### `history.fact_sources`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `kind` | `TEXT` | yes | 1 | — |
+| `fact_id` | `TEXT` | yes | 2 | — |
+| `manifest_id` | `TEXT` | yes | 3 | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE fact_sources (
+        kind TEXT, fact_id TEXT, manifest_id TEXT, PRIMARY KEY (kind, fact_id, manifest_id));
+```
+
+### `history.facts`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `kind` | `TEXT` | yes | 1 | — |
+| `id` | `TEXT` | yes | 2 | — |
+| `evidence` | `TEXT` | no | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE facts (
+        kind TEXT, id TEXT, evidence TEXT NOT NULL, PRIMARY KEY (kind, id));
+```
+
+### `history.history_scope`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` | yes | 1 | — |
+| `scope` | `TEXT` | no | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE history_scope (id INTEGER PRIMARY KEY, scope TEXT NOT NULL);
+```
+
+### `history.manifests`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `id` | `TEXT` | yes | 1 | — |
+| `coverage` | `TEXT` | no | — | — |
+
+Stored SQLite declaration:
+
+```sql
+CREATE TABLE manifests (id TEXT PRIMARY KEY, coverage TEXT NOT NULL);
 ```

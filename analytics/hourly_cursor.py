@@ -7,6 +7,11 @@ from pathlib import Path
 import sqlite3
 
 
+def ensure_schema(db):
+    db.execute('CREATE TABLE IF NOT EXISTS cursor (id INTEGER PRIMARY KEY, first TEXT, next TEXT)')
+    db.execute('CREATE TABLE IF NOT EXISTS completed_hours (hour TEXT PRIMARY KEY, coverage TEXT NOT NULL)')
+
+
 def advance(database, first_hour, now, process_hour):
     """Commit the cursor only after the callback durably indexes the hour.
 
@@ -20,8 +25,7 @@ def advance(database, first_hour, now, process_hour):
         raise ValueError('First hour must be aligned')
     with closing(sqlite3.connect(database, timeout=0)) as db, db:
         db.execute('BEGIN IMMEDIATE')
-        db.execute('CREATE TABLE IF NOT EXISTS cursor (id INTEGER PRIMARY KEY, first TEXT, next TEXT)')
-        db.execute('CREATE TABLE IF NOT EXISTS completed_hours (hour TEXT PRIMARY KEY, coverage TEXT NOT NULL)')
+        ensure_schema(db)
         first = first_hour.isoformat()
         db.execute('INSERT INTO cursor VALUES (1,?,?) ON CONFLICT DO NOTHING', (first, first))
         origin, pending = db.execute('SELECT first,next FROM cursor WHERE id=1').fetchone()

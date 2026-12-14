@@ -1,5 +1,26 @@
 # Keeping the pipeline map accurate
 
+## Daily review and automated checks
+
+```mermaid
+flowchart LR
+  A[Schema or model edit] --> B[Render in disposable stores]
+  B --> C{Matches committed schema?}
+  C -->|No| D[Regenerate and inspect diff]
+  D --> B
+  C -->|Yes| E[CI schema gate passes]
+  F[Daily quality review] --> G[Compare implementation and release evidence with maps]
+  G --> H[Draft bounded corrections or log unresolved decisions]
+  H --> A
+```
+
+The [daily review](CONTINUOUS_QUALITY.md) and PR validation share this checklist. On drift, use the existing bounded fix and review process. Do not edit production data or regenerate from a live database.
+
+1. From the last reviewed revision through current main, check acquisition, history, request budgets, selectors, registry/catalog, models, exporter and deployment records. If the baseline is unavailable, record the gap and inspect the current paths directly.
+2. Run the schema check. For drift, run `--write` and inspect the diff in isolation. Include safe corrections in the reviewed PR. New stores need an empty initializer, registration, a regression test and a dictionary grain. Preserve explicit review for changed meaning.
+3. Trace one example through [the Usage map](ARCHITECTURE.md), including an exclusion or unknown. Check requested, discovered, verified and released denominators separately. Compare the documented public scope with the last verified release receipt. Keep private progress and scheduled intent separate from served coverage.
+4. Record revision, check result, maps reviewed, release evidence used and unresolved differences in the existing quality report. Missing evidence leaves runtime status unverified. The loop has no new network permissions.
+
 The user requires a shared, maintained data-engineering schema and diagram. These are working references for teammates and agents, not one-time presentation artifacts. Keep them in the same PR as the change they describe.
 
 ## One entry point, complementary views
@@ -13,6 +34,8 @@ Start at [System diagrams](ARCHITECTURE.md). It links to:
 - [Current state](STATUS.md), [evidence](EVIDENCE.md) and [deployment record](PUBLIC_DEPLOYMENT.md): what actually ran or was deployed, and when.
 
 Executable schema/model definitions own exact details. Generated docs must follow them. Reviewed diagrams explain boundaries and intent; they must not redefine the code or imply that a planned resource is deployed. Deployment claims require runtime acceptance evidence, not a merged source file or refreshed document date.
+
+For each new scope or release, compare actual discovery filters against [the target population](PRD.md#usage-population-and-releases--december-14-2026). Check that an unknown–unknown payment survives, provisional days carry denominators, and a label-only restatement preserves per-token facts and retains the prior artifact. Track observed omissions separately from unknown labels.
 
 ## Required change workflow
 
@@ -36,7 +59,7 @@ For schema changes, use the pinned Python environment:
 
 Read the generated diff. A generator can faithfully describe a bad schema change; regeneration is not approval of new accounting semantics. Preserve canonical transfer identity, per-token exact amounts, reported/inferred evidence and unknown/coverage rules.
 
-The PR template prompts this review. AGENTS.md makes it part of implementation. CI's `offline-validation` job runs `--check`; a schema or lineage difference fails until the generated artifact is deliberately updated. Synthetic unit tests exercise stale-output detection. The daily quality loop repeats the check and reviews diagrams when relevant code or deployment evidence changed. Missing dependencies or a failed check is incomplete verification, not a pass.
+The PR template prompts this review. AGENTS.md makes it part of implementation. CI's `offline-validation` job runs `--check`; a schema or lineage difference fails until the generated artifact is deliberately updated. Synthetic tests exercise stale-output detection and flag literal CREATE TABLE names missing from the reference. Dynamic SQL and duplicate unqualified names across stores still need review. The daily quality loop repeats the check and reviews diagrams when relevant code or deployment evidence changed. Missing dependencies or a failed check is incomplete verification, not a pass.
 
 ## Scope of automated protection
 

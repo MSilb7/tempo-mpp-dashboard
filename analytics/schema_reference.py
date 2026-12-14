@@ -54,6 +54,8 @@ def _render_worker(models_dir):
     socket.socket.connect = no_network
     socket.socket.connect_ex = no_network
 
+    import sqlite3
+    from analytics import daily_plan, hourly_budget, hourly_cursor, usage_history
     import duckdb
     from sqlmesh.core import dialect
     from sqlmesh.core.model import load_sql_based_model
@@ -68,7 +70,7 @@ def _render_worker(models_dir):
              'It is generated from fresh empty synthetic stores and SQLMesh model definitions; no live data or remote backend is accessed.', '',
              'Regenerate with `python -m analytics.schema_reference --write`; '
              'verify with `python -m analytics.schema_reference --check` using the pinned analytics environment.', '',
-             'Scope: project-owned raw warehouse tables, ingestion checkpoint tables, and all SQL models in '
+             'Scope: project-owned raw warehouse tables, local SQLite stores, and all SQL models in '
              '`analytics/models/`. SQLMesh framework/state internals and JSON artifact contracts are excluded. '
              'See [the data dictionary](DATA_DICTIONARY.md) for logical relationships and grains, '
              'and [pipeline maintenance](PIPELINE_MAINTENANCE.md) for update ownership.', '',
@@ -77,7 +79,9 @@ def _render_worker(models_dir):
              '[funding_workflow.ensure_schema](../analytics/funding_workflow.py), '
              '[acquisition.ensure_schema](../analytics/acquisition.py), '
              '[composition.ensure_schema](../analytics/composition.py), and '
-             '[ingestion.database](../analytics/ingestion.py). '
+             '[ingestion.database](../analytics/ingestion.py). Additional SQLite stores use ensure_schema in '
+             '[daily_plan](../analytics/daily_plan.py), [hourly_budget](../analytics/hourly_budget.py), [hourly_cursor](../analytics/hourly_cursor.py) and '
+             '[usage_history](../analytics/usage_history.py). '
              'New schema-owning initializers must be registered in the generator.', '',
              '## Raw warehouse tables', '',
              'Types, nullability, primary keys, defaults and constraints below are physical DuckDB declarations. '
@@ -177,19 +181,33 @@ def _render_worker(models_dir):
                   'SQLite CREATE TABLE declarations retain the complete table constraint definitions.', ''])
     with tempfile.TemporaryDirectory(prefix='tempo-schema-checkpoints-') as home:
         checkpoints = database(Path(home))
-        try:
+        def describe_sqlite(prefix, checkpoints):
+            checkpoints.row_factory = sqlite3.Row
             tables = [row[0] for row in checkpoints.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
             for name in tables:
-                lines.extend([f'### `checkpoint.{name}`', ''])
+                lines.extend([f'### `{prefix}.{name}`', ''])
                 quoted = name.replace('"', '""')
                 columns = checkpoints.execute(f'PRAGMA table_info("{quoted}")').fetchall()
                 _table(lines, [(row['name'], row['type'], 'no' if row['notnull'] else 'yes',
                                 row['pk'] or None, row['dflt_value']) for row in columns])
                 ddl = checkpoints.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", [name]).fetchone()[0]
                 lines.extend(['Stored SQLite declaration:', '', '```sql', ddl.strip() + ';', '```', ''])
+
+        try:
+            describe_sqlite('checkpoint', checkpoints)
         finally:
             checkpoints.close()
+
+        for prefix, module in [('daily', daily_plan), ('hourly', hourly_budget),
+                               ('cursor', hourly_cursor), ('history', usage_history)]:
+            lines.extend([f'## SQLite store · {prefix}', ''])
+            store = sqlite3.connect(':memory:')
+            try:
+                module.ensure_schema(store)
+                describe_sqlite(prefix, store)
+            finally:
+                store.close()
     return '\n'.join(lines).rstrip() + '\n'
 
 
