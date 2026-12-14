@@ -8,11 +8,13 @@
 
 ### How should we broaden coverage?
 
-**Broad discovery is implemented as a separate campaign mode.** See the [operator contract](CAMPAIGN_INGESTION.md#broad-mpp-discovery). The targeted path below describes the original sample. A missing or unfamiliar app or tool must never remove a payment. In targeted mode the upstream fingerprint filter misses entire transactions even though the warehouse [preserves unknown pairs](../analytics/tests/test_client_server.py) once acquired. Labels alone cannot recover those omissions.
+**Broad discovery is implemented as a separate campaign mode.** [Inspect the search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) before relying on any historical job. See the [operator contract](CAMPAIGN_INGESTION.md#broad-mpp-discovery). The targeted path below describes the original sample. A missing or unfamiliar app or tool must never remove a payment. In targeted mode the upstream fingerprint filter misses entire transactions even though the warehouse [preserves unknown pairs](../analytics/tests/test_client_server.py) once acquired. Labels alone cannot recover those omissions.
 
 ```mermaid
 flowchart TD
-  Hour["Private hourly cursor from Dec 14 at 20:00 UTC"] --> Scan
+  Hour["Private hourly cursor from Dec 14 at 20:00 UTC"] --> Scope["Require broad selectors"]
+  HistoryPlan["Future historical jobs · paused"] -.-> Scope
+  Scope --> Scan
   Scan["Bounded memo log search across token emitters"] --> Save["Preserve candidate evidence and observed gaps"]
   Save --> PendingBroad["Preserve unverified candidates for later work"]
   Save --> Versions["Review unknown versions outside v1 totals"]

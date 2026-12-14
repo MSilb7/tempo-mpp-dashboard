@@ -2,6 +2,8 @@
 
 ## Broad campaign artifacts
 
+Private campaign checkpoint runs, manifests and new cursor coverage records expose `searchScope`. The [offline inspection command](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) reconstructs broad versus targeted from legacy selectors as well. Campaign identity, public acquisition summaries and SQL columns are unchanged.
+
 - Campaign config `tokens=all-native` and `fingerprints=any` identify broad discovery. The private summary scope is `native-mpp-v1-all-fingerprints`. Its token count is distinct candidate emitters observed in queried windows. Zero fingerprint filters means unrestricted identity. These counts do not describe verified payments.
 - Each discovery review record contains an observed version byte, a native namespace flag and one normalized log. The private hourly review report groups by version and flags unresolved or changed token metadata. Its source is [discovery_review.py](../analytics/discovery_review.py).
 - Broad snapshot coverage carries `tokenScope` and the sorted union of native v1 token addresses in verified receipts. Replay recomputes the set per receipt. SQL table definitions and targeted snapshot semantics are unchanged.

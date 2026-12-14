@@ -664,3 +664,11 @@ Offline acceptance included 97 Node tests, ten focused Python tests, schema fres
 ## Private hourly scope transition · December 14, 2026
 
 [PR #67](https://github.com/MSilb7/tempo-mpp-dashboard/pull/67) passed [all three CI jobs](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/49388719711) on `86d9e58`. Merged `6a943f6` matched that tree. At 20:53 UTC, the idle runner moved to that revision under the same launchd configuration. Under the SQLite writer lock, the next cursor hour had no prepared coordinator or bounds. Saved the prior template and a private cutover record, then changed future selectors and batching. Eleven existing budget, history, authority and campaign files matched their original digests. Both earlier targeted manifests retained all pending identities (2 and 37 respectively). The separate pilot's 1,439 pending candidates remain in its own immutable manifest. No budgets were increased.
+
+## Search scope checks · December 14, 2026
+
+Read-only replay of the three original hourly runner manifests correctly derived targeted, targeted and broad respectively. The 18:00 and 19:00 UTC hours had 2 and 37 pending. The 20:00 UTC hour (first broad invocation, triggered manually through launchd) queried 4/4 windows, discovered 603 candidate transactions and verified 12, leaving 591 pending. Its campaign consumed 56 RPCs including four log queries and twelve receipts. The cursor advanced to 21:00 UTC. No previous manifest needed modification.
+
+Scope acceptance covers default rejection before authority debit, legacy manifest replay, false labels, broad partial versus targeted complete, and pre-dispatch coordinator checks. The local suite passed 99 Node and six focused Python tests, generated schema freshness, demo JSON, app syntax and synthetic ingestion. This change initiates no backfill and preserves the existing hourly budgets.
+
+The same offline command replayed eight targeted daily campaign manifests for November 23–30, 2026 UTC. All 136 requested windows were queried, yet only 192 of 20,138 discovered candidates were verified (24 per day). Those days still need broad discovery. Counts exclude hourly overlaps and the separate earlier released sample. This inventory does not establish complete history.

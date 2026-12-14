@@ -22,4 +22,6 @@ Rendered acceptance uses the test-only pinned Playwright package in `browser/`: 
 
 Durable acquisition uses `python -m analytics.ingestion` with separate checkpoint and warehouse directories; see docs/INGESTION.md. Completed work is not complete-chain coverage. Keep checkpoint databases, discovery output and acquired snapshots in ignored `.local/`.
 
+Usage history must use [broad search](docs/CAMPAIGN_INGESTION.md#check-search-scope-before-backfill). Keep historical backfill on hold until resumed explicitly. Inspect each source with `node scripts/memo-campaign.mjs scope PATH`. Targeted days need a separate broad scan even when their jobs completed. Preserve pending work and verify receipt coverage separately.
+
 For multi-day expansion use [bounded campaigns](docs/CAMPAIGN_INGESTION.md): immutable scope and cumulative limits, explicit new batches, fsynced all-request accounting, and audited manifest-to-snapshot publication. Never reset consumed budgets or publish partial staging; requested/unqueried/verified coverage and unknown services stay explicit.

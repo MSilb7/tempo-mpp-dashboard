@@ -65,7 +65,10 @@ def process_prepared_hour(coordinator, history, budgets, hour, end):
         with closing(sqlite3.connect(history)) as db:
             coverage, = db.execute('SELECT coverage FROM manifests WHERE id=?',
                                    (append_result['manifestSha256'],)).fetchone()
-        totals = json.loads(coverage)['totals']
+        from analytics.acquisition import ALL_NATIVE
+        summary = json.loads(coverage)
+        totals = summary['totals']
+        totals['searchScope'] = 'broad' if summary['scope'] == ALL_NATIVE else 'targeted'
         if config['tokens'] == 'all-native':
             from analytics.discovery_review import record_review
             totals['discoveryReview'] = record_review(history.parent, read(manifest), append_result['manifestSha256'])
@@ -140,6 +143,9 @@ def main():
     budgets = read(root/'budgets.json')
 
     template = read(root/'template.json')
+    # A targeted template must never spend even a boundary lookup on the Usage schedule.
+    from analytics.pipeline import check_search
+    check_search(template, 'broad')
 
     def process(hour, end):
         coordinator = prepare_hour(root, template, budgets, hour, end)

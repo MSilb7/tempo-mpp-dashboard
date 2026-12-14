@@ -1,5 +1,7 @@
 # Product brief
 
+Future Usage backfill must cover all native MPP-v1 tokens and any client or server. Each job should expose [search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) separately from hour/day, query size and verification progress. A completed targeted search cannot satisfy broad coverage.
+
 ## Discovery priority · December 14, 2026
 
 Expand discovery before continuing historical backfill. Include all supported native Tempo MPP-v1 payments regardless of token listing or fingerprint. Include suspected spam by default, with optional downstream exclusions. Automatically collect metadata for review and require separate approval for valuation. Keep other memo versions for review without guessing their semantics. Defer general non-MPP activity. Record x402 and other standards as future scope with separate evidence and deduplication requirements.
