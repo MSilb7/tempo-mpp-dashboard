@@ -79,3 +79,7 @@ Local `analytics.pipeline run-hour` accepts a pinned single-hour campaign on the
 Supervised hourly replay passed with partial source coverage. Next, test the combined projection and automatic cursor continuation before scheduling. The ordinary coordinated batch command rejects sub-day campaigns; use run-hour for hourly scopes.
 
 Activation requires a persistent local runner to register the next finalized hour under the existing owner lock, retain partial hours for follow-up, and resume the same authority after a forced interruption. Validate one consecutive pair of hours and one interrupted retry before enabling the trigger. Keep dashboard promotion behind the existing audit and last-good release checks.
+
+The local hourly cursor processes prepared coordinators named by UTC hour. A SQLite writer transaction covers dispatch, historical indexing, and cursor advance. Failed callbacks retry the same prepared coordinator; partial coverage is retained per indexed hour for follow-up. Prepare the next contiguous coordinator and reviewed caps before running the trigger.
+
+The local cursor automatically prepares each hour from a pinned anonymous Tempo mainnet template and explicit lane caps. It retains boundary debits and immutable resolved bounds, uses the existing campaign authority for acquisition, and advances only after private history indexing. Hours with no verified receipts retain source coverage without creating a zero-payment warehouse publication. Keep the cursor, boundary ledger and campaign authorities on persistent storage outside rollback copies.
