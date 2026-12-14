@@ -635,8 +635,18 @@ The first supervised hour used 42 boundary RPCs and 45 guarded campaign RPCs, in
 
 Hourly acquisition now rejects the legacy and guarded entry points when they lack hourly metering. A synthetic test verifies both reject before making any RPC.
 
+Synthetic cursor acceptance covers two consecutive hours and an interruption after the second hour was durably indexed. Retry repeats that hour and stores one cursor record per hour.
+
+The real cursor pilot replayed November 23 00:00–01:00 UTC (12/79 verified), acquired 01:00–02:00 UTC (4/4 verified), and interrupted after indexing the second hour. The retry made no additional charged source calls. The cursor retained two hour records and the isolated index contained 16 unique receipts.
+
+Automatic hourly preparation passed on real November 23 01:00 UTC evidence with four of four discovered receipts verified. The separate November 23 day catch-up reached 24 of 2,612 candidates without resetting caps.
+
 ## Usage map verification — 2026-12-14
 
 On base `2be4800`, SHA-256 of the [hosted public JSON](https://tempo-mpp-observatory.msilb7.workers.dev/public-data.json) matched the [five-day release digest](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11). This checks the data asset only. The November 23 index and supervised hour above remain separate. No chain acquisition or deployment was performed.
 
 The old schema check passed despite omitting daily registration, hourly reservations and history. Shared empty initializers now cover their seven tables. Regeneration and a clean check passed alongside JSON parsing, JavaScript syntax, offline ingestion and 92 Node tests. All 16 schema, daily, hourly and history tests passed. The existing daily quality review was configured active at 06:00 with a pointer to CONTINUOUS_QUALITY.md. Execution of the expanded checklist remains to be observed after integration.
+
+Integrating #65 (`f2007d2`) exercised the new inventory check. It detected both missing cursor tables before registration. The map now includes nine additional tables. Read-only launchd inspection on December 14 showed one invocation with exit code zero. The local cursor advanced from 18:00 to 19:00 UTC. The reviewed template used chain 4217, five registered token addresses and one public fingerprint. This verifies one local run only. The dashboard digest check above is independent.
+
+After integrating #65, regeneration, the freshness check and all 17 focused tests including cursor recovery passed. Before integration the full local suite ran 179 tests with the optional R2 SDK case skipped. See [PR #66](https://github.com/MSilb7/tempo-mpp-dashboard/pull/66) for final revision CI.

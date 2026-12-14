@@ -19,7 +19,8 @@ class SchemaReferenceTests(unittest.TestCase):
     def test_real_initializers_and_model_lineage(self):
         for table in ('transfers', 'payment_assertions', 'funding_allocations', 'acquisition_manifests'):
             self.assertIn(f'### `raw.{table}`', self.reference)
-        for table in ('daily.daily_plans', 'hourly.hours', 'hourly.consumed', 'history.history_scope',
+        for table in ('daily.daily_plans', 'hourly.hours', 'hourly.consumed', 'cursor.cursor',
+                      'cursor.completed_hours', 'history.history_scope',
                       'history.manifests', 'history.facts', 'history.fact_sources'):
             self.assertIn(f'### `{table}`', self.reference)
         self.assertEqual(self.reference.count('### `checkpoint.'), 3)

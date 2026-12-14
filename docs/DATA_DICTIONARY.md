@@ -27,6 +27,16 @@ erDiagram
         TEXT run_id PK
         TEXT manifest
     }
+    CURSOR ||--o{ COMPLETED_HOURS : tracks
+    CURSOR {
+        INTEGER id PK
+        TEXT first
+        TEXT next
+    }
+    COMPLETED_HOURS {
+        TEXT hour PK
+        TEXT coverage
+    }
     HOURS ||--|{ CONSUMED : meters
     HOURS {
         TEXT id PK
@@ -59,6 +69,7 @@ erDiagram
 ```
 
 - [Daily](../analytics/daily_plan.py) binds a run ID to immutable plan content. Registration alone grants no dispatch. [Hourly](../analytics/hourly_budget.py) tracks consumed attempts per run and lane. Reserve before dispatch and keep debits on timeout. Campaign counters remain independently enforced. Never restore spent allowance from evidence.
+- [Cursor](../analytics/hourly_cursor.py) keeps one origin and next UTC hour, plus one coverage record per committed hour. Indexing precedes cursor commit. A crash between them replays against the same index. Completion records processing and permits partial coverage.
 - [History](../analytics/usage_history.py) binds a database to one chain and synthetic/live mode. One manifest digest can support many facts and one fact can recur across manifests. Join on `(kind, fact_id) = (kind, id)` and `manifest_id = manifests.id`. IDs are transaction hashes for receipts and canonical movement IDs for movements. Count facts before joining sources. Exact replay adds nothing and conflicting overlap rolls back.
 
 ## Warehouse grains and relationships

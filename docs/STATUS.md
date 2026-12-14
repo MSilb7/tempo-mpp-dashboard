@@ -2,7 +2,7 @@
 
 ## Usage coverage and documentation · December 14, 2026
 
-The [production map](ARCHITECTURE.md) distinguishes verified private backfill from released Usage. December 14 public JSON readback matched the [November 18–22 release](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11). November 23 private evidence and the supervised hour below supersede earlier planning notes. No unattended schedule is established by those tests. Check [refresh gates](PRODUCTION_REFRESH.md) before advancing runtime claims. The next daily quality review should record the [map checklist](PIPELINE_MAINTENANCE.md#daily-review-and-automated-checks).
+The [production map](ARCHITECTURE.md) distinguishes verified private backfill from released Usage. December 14 public JSON readback matched the [November 18–22 release](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11). November 23 private evidence and the supervised hour below supersede earlier planning notes. The local launchd trigger at minute 12 completed one private run and advanced the cursor to December 14 at 19:00 UTC. This observation does not establish continuing health or complete history. Check [refresh gates](PRODUCTION_REFRESH.md) before advancing runtime claims. The next daily quality review should record the [map checklist](PIPELINE_MAINTENANCE.md#daily-review-and-automated-checks).
 
 ## Dashboard address drilldowns
 
@@ -247,4 +247,8 @@ Hourly block lookup now has a local durable reservation path. The later supervis
 
 November 23 forward backfill queried 17/17 selected windows and verified 12 of 2,612 discovered candidates. The resulting evidence is private and the hosted dashboard still serves its prior release.
 
-The supervised November 23 00:00–01:00 UTC Usage run verified 12 of 79 discovered candidates. It matched the overlapping day batch and added no new canonical facts. No schedule or new dashboard release is active.
+The supervised November 23 00:00–01:00 UTC Usage run verified 12 of 79 discovered candidates. It matched the overlapping day batch and added no new canonical facts. That supervised test preceded the local schedule below.
+
+Real two-hour cursor and interrupted-retry acceptance passed. Automatic preparation now uses a pinned scope and lane caps. The separate November 23 day catch-up advanced to 24 of 2,612 candidates.
+
+A local launchd job is configured for hourly private acquisition at minute 12 using the persistent cursor. Public dashboard deployment and earlier-history catch-up operate separately.

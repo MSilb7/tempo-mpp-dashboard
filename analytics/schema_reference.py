@@ -55,7 +55,7 @@ def _render_worker(models_dir):
     socket.socket.connect_ex = no_network
 
     import sqlite3
-    from analytics import daily_plan, hourly_budget, usage_history
+    from analytics import daily_plan, hourly_budget, hourly_cursor, usage_history
     import duckdb
     from sqlmesh.core import dialect
     from sqlmesh.core.model import load_sql_based_model
@@ -80,7 +80,7 @@ def _render_worker(models_dir):
              '[acquisition.ensure_schema](../analytics/acquisition.py), '
              '[composition.ensure_schema](../analytics/composition.py), and '
              '[ingestion.database](../analytics/ingestion.py). Additional SQLite stores use ensure_schema in '
-             '[daily_plan](../analytics/daily_plan.py), [hourly_budget](../analytics/hourly_budget.py) and '
+             '[daily_plan](../analytics/daily_plan.py), [hourly_budget](../analytics/hourly_budget.py), [hourly_cursor](../analytics/hourly_cursor.py) and '
              '[usage_history](../analytics/usage_history.py). '
              'New schema-owning initializers must be registered in the generator.', '',
              '## Raw warehouse tables', '',
@@ -199,7 +199,8 @@ def _render_worker(models_dir):
         finally:
             checkpoints.close()
 
-        for prefix, module in [('daily', daily_plan), ('hourly', hourly_budget), ('history', usage_history)]:
+        for prefix, module in [('daily', daily_plan), ('hourly', hourly_budget),
+                               ('cursor', hourly_cursor), ('history', usage_history)]:
             lines.extend([f'## SQLite store · {prefix}', ''])
             store = sqlite3.connect(':memory:')
             try:
