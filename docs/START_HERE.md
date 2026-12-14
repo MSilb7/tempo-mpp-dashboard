@@ -1,5 +1,7 @@
 # Start here
 
+For a quick project briefing without setup, open the [screen-based handoff](HANDOFF.md).
+
 For parallel sample review and the cloud migration learning path, see [pipeline rollout](PIPELINE_ROLLOUT.md). Local development remains the default; cloud resources require their own verified setup.
 
 This project turns selected Tempo payment receipts into evidence-aware MPP metrics. Today it runs locally: Node acquires and verifies receipts, DuckDB stores facts and assertions, SQLMesh builds metrics, and a Python workflow publishes audited JSON. The browser supports minimized audited publications and an explicit private localhost preview for saved production data. Its default BI overview uses a separately identified invented eight-week scenario; `--demo acceptance` selects the SQLMesh-generated synthetic fixture. See [dashboard testing](DASHBOARD_TESTING.md).
