@@ -224,6 +224,11 @@ await runGuardedCampaign(c,home,authority,createMemoRpc(c.endpoint),{
 """
         self.node(script, self.root/'config.json', stores['campaign'], stores['budget'],
                   sys.executable, ledger, planned['runId'])
+        state = read(Path(stores['campaign'])/'checkpoint.json')
+        if state.get('servingValid') and state.get('latestManifest'):
+            manifest = read(Path(stores['campaign'])/state['latestManifest']['file'])
+            if not manifest['snapshots']:
+                return None
         return self.import_latest()
 
     def import_latest(self):

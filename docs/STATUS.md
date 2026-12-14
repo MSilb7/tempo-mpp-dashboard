@@ -244,3 +244,7 @@ Hourly block lookup now has a local durable reservation path. Live hourly acquis
 November 23 forward backfill queried 17/17 selected windows and verified 12 of 2,612 discovered candidates. The resulting evidence is private and the hosted dashboard still serves its prior release.
 
 The supervised November 23 00:00–01:00 UTC Usage run verified 12 of 79 discovered candidates. It matched the overlapping day batch and added no new canonical facts. No schedule or new dashboard release is active.
+
+Real two-hour cursor and interrupted-retry acceptance passed. The local trigger still needs automatic preparation of the next finalized coordinator with reviewed scope and caps.
+
+A local launchd job is configured for hourly private acquisition at minute 12 using the persistent cursor. Public dashboard deployment and earlier-history catch-up operate separately.

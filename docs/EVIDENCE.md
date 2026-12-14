@@ -634,3 +634,9 @@ The November 23 live backfill used the existing anonymous source and retained it
 The first supervised hour used 42 boundary RPCs and 45 guarded campaign RPCs, including one log query and 12 receipt requests. SQLMesh produced 12 payments and $0.073500 nominal USD. The 67 pending candidates remain explicit. Import replay preserved the ledger and publication; the overlapping index import added zero receipts and zero movements.
 
 Hourly acquisition now rejects the legacy and guarded entry points when they lack hourly metering. A synthetic test verifies both reject before making any RPC.
+
+Synthetic cursor acceptance covers two consecutive hours and an interruption after the second hour was durably indexed. Retry repeats that hour and stores one cursor record per hour.
+
+The real cursor pilot replayed November 23 00:00–01:00 UTC (12/79 verified), acquired 01:00–02:00 UTC (4/4 verified), and interrupted after indexing the second hour. The retry made no additional charged source calls. The cursor retained two hour records and the isolated index contained 16 unique receipts.
+
+Automatic hourly preparation passed on real November 23 01:00 UTC evidence with four of four discovered receipts verified. The separate November 23 day catch-up reached 24 of 2,612 candidates without resetting caps.
