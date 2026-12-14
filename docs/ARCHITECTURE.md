@@ -12,7 +12,10 @@
 
 ```mermaid
 flowchart TD
+  Hour["Private hourly cursor from Dec 14 at 20:00 UTC"] --> Scan
   Scan["Bounded memo log search across token emitters"] --> Save["Preserve candidate evidence and observed gaps"]
+  Save --> PendingBroad["Preserve unverified candidates for later work"]
+  Save --> Versions["Review unknown versions outside v1 totals"]
   Save --> Verify["Check native token identity, receipt and movement"]
   Verify -->|Unsupported or inconsistent| Hold["Review unsupported emitters or stop on inconsistent evidence"]
   Verify -->|Valid positive non-self MPP v1| Count["Count once regardless of app, tool or token label"]
@@ -31,8 +34,7 @@ The broad token policy keeps original evidence so downstream filters can change 
 
 ```mermaid
 flowchart TD
-  Trigger["Local launchd at minute 12 → next closed cursor hour"] --> Plan
-  Backfill["Separate historical campaign"] --> Plan
+  Backfill["Earlier targeted campaign"] --> Plan
   Plan["Pinned chain, tokens, fingerprints and UTC block ranges"] --> Budget["Reserve requests before dispatch"]
   Budget --> Logs["Query bounded TransferWithMemo logs"]
   Logs --> Candidates["Server OR client match → distinct candidate transactions"]
@@ -54,7 +56,7 @@ flowchart TD
   Gate --> Site["Cloudflare static assets and public-data.json"]
 ```
 
-**What runs automatically?** The [hourly runner](../analytics/hourly_cursor.py) processes one closed UTC hour per invocation. On December 14 the local template targeted Tempo mainnet (4217), reviewed addresses for pathUSD, USDC.e, USDT0, MACH and OUSD, and the fingerprint of `mercator.sh` on either side. This is a targeted sample. A match cannot establish Mercator involvement. Older campaigns have their own pinned scopes. The first [observed trigger](EVIDENCE.md#usage-map-verification--2026-12-14) advanced one hour. Failures retry the same hour against existing counters. A successful hour can still have pending candidates. Separate catch-up work must close those gaps.
+**What runs automatically?** The [hourly runner](../analytics/hourly_cursor.py) processes one closed UTC hour per invocation. From [December 14 at 20:00 UTC](PRODUCTION_REFRESH.md#hourly-discovery-scope-change) the local runner is configured for broad discovery. The earlier template targeted Tempo mainnet (4217), reviewed addresses for pathUSD, USDC.e, USDT0, MACH and OUSD, and the fingerprint of `mercator.sh` on either side. That earlier scope yields a targeted sample. A match cannot establish Mercator involvement. Older campaigns have their own pinned scopes. The first [observed trigger](EVIDENCE.md#usage-map-verification--2026-12-14) advanced one hour. Failures retry the same hour against existing counters. A successful hour can still have pending candidates. Separate catch-up work must close those gaps.
 
 **Two paths leave the manifest.** The [history index](../analytics/usage_history.py) preserves overlapping evidence and provenance. The [composition path](../analytics/composition.py) reads pinned manifests directly. Appending history does not rebuild SQLMesh or advance the hosted site. A failed import or rejected export leaves the prior release visible. The older REST and explicit-hash paths below are separate acquisition options.
 

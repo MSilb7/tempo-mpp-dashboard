@@ -2,7 +2,7 @@
 
 ## Broad MPP discovery · December 14, 2026
 
-The [supervised pilot](EVIDENCE.md#broad-discovery-pilot--december-14-2026) found 1,451 candidates versus 751 with the earlier filter. Only 12 were verified. The existing hourly schedule remains targeted. Prioritize the [all-token campaign path](CAMPAIGN_INGESTION.md#broad-mpp-discovery) before further historical work. Keep earlier targeted campaigns and their request counters intact. The new mode supports offline verified imports and private hourly review. It does not change existing templates or promote public data. Follow [remaining acceptance work](compounding/2026-12-14-1450.md) before resuming historical expansion.
+The [supervised pilot](EVIDENCE.md#broad-discovery-pilot--december-14-2026) found 1,451 candidates versus 751 with the earlier filter. Only 12 were verified. The [hourly template](PRODUCTION_REFRESH.md#hourly-discovery-scope-change) now selects all native v1 tokens and any fingerprint from the December 14 20:00 UTC hour forward. Existing allowances are unchanged. Preserve pending work. Historical backfill is on hold and the public dashboard stays on its five-day release. Next, quantify the verification backlog under current caps and design a separate comparable projection before resuming historical expansion.
 
 ## Usage coverage and documentation · December 14, 2026
 
