@@ -1,5 +1,11 @@
 # Pipeline data dictionary
 
+## Broad campaign artifacts
+
+- Campaign config `tokens=all-native` and `fingerprints=any` identify broad discovery. The private summary scope is `native-mpp-v1-all-fingerprints`. Its token count is distinct candidate emitters observed in queried windows. Zero fingerprint filters means unrestricted identity. These counts do not describe verified payments.
+- Each discovery review record contains an observed version byte, a native namespace flag and one normalized log. The private hourly review report groups by version and flags unresolved or changed token metadata. Its source is [discovery_review.py](../analytics/discovery_review.py).
+- Broad snapshot coverage carries `tokenScope` and the sorted union of native v1 token addresses in verified receipts. Replay recomputes the set per receipt. SQL table definitions and targeted snapshot semantics are unchanged.
+
 [System diagrams](ARCHITECTURE.md) is the shared visual entry point. [Generated schema](DATA_SCHEMA.md) owns exact columns, SQL constraints and model lineage; this document explains what the records mean. Update both under [the maintenance contract](PIPELINE_MAINTENANCE.md).
 
 ## Physical ownership

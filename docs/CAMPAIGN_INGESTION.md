@@ -1,5 +1,23 @@
 # Multi-day ingestion campaigns
 
+## Broad MPP discovery
+
+Use the existing guarded coordinator with **both** selectors below in a new campaign or an unprepared hour. Preserve the existing limits, independent ledger and UTC boundaries. Empty arrays are invalid. The single-selection script remains targeted.
+
+```json
+{"tokens":"all-native","fingerprints":"any"}
+```
+
+1. Query TransferWithMemo by topic over bounded block windows without an address filter. Keep every native MPP-v1 candidate regardless of client, server, amount or registry match. Verify discovered logs against full finalized receipts. A queried window can supply receipts while others remain unqueried. Receipt caps still apply. Fail closed on inconsistent logs, unsupported layouts and oversize single-block responses.
+2. Inspect each receipt independently for native v1 tokens. This catches additional tagged siblings in a selected receipt. Preserve raw evidence. Apply existing positive ordinary non-self rules in the public facts model. No spam or attribution exclusion runs by default. Downstream token filters use chain and address. Reversing a filter needs no reacquisition of stored evidence.
+3. Review `windows[].discovery.review` for tagged logs outside the native namespace and unfamiliar version bytes, including transactions with no v1 payments. These are unverified discovery observations. The hourly worker records counts under `discoveryReview` and an ignored per-manifest report. Version and unsupported-emitter counts can overlap. Neither category enters v1 totals. A changed event signature, tag or memo envelope requires a separate detector. Promote a decoder only with sourced semantics, adversarial fixtures and reviewed replay.
+4. The broad live mainnet hourly worker attempts one anonymous official token-list fetch per UTC day per runner with discovered v1 candidates. Cache the attempt before dispatch. Store sourced observations separately. Metadata failure leaves raw facts available. Listed names and decimals are review candidates only. Unknown tokens remain unvalued. Never use an emitter-provided URL.
+5. Preserve the scope break. The current public exporter and campaign composition reject broad inputs until the public contract supports the new coverage fields. The old dashboard remains on its reviewed sample. Track provider omissions, pending work and unqueried windows separately. Do not infer chain completeness or comparable growth from a successful cursor advance.
+
+For a fresh private hour, use the [hourly cursor](../analytics/hourly_cursor.py) with a persisted template, budgets and first-hour identity. The supervised pilot used the existing anonymous endpoint, 1,750-block windows and four-receipt batches. Retain both the boundary and hourly ledgers. Audit review files alongside original manifests. Do not combine discovered candidate counts with verified payment counts.
+
+The legacy instructions below describe targeted campaigns. Do not convert an existing checkpoint, replace an already prepared hour, reset a budget or run two collectors over the same hour to increase its allowance.
+
 **Migration update:** explicit reviewed local memo-campaign migration is now provided by [the pipeline runbook](LOCAL_PIPELINE.md#reviewed-legacy-campaign-migration). Earlier statements below about migration being unimplemented describe the original slice. Consumed allowance remains immutable; SQLite/cloud migration is still unsupported.
 
 Use this path for bounded history expansion. It reuses the canonical receipt decoder and SQLMesh models; the older single-selection adapter in [INGESTION.md](INGESTION.md) remains compatible. A campaign is a durable acquisition scope, not proof of complete chain activity or a Mercator job log.

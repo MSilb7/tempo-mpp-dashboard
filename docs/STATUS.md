@@ -1,10 +1,14 @@
 # Current state
 
+## Broad MPP discovery · December 14, 2026
+
+The [supervised pilot](EVIDENCE.md#broad-discovery-pilot--december-14-2026) found 1,451 candidates versus 751 with the earlier filter. Only 12 were verified. The existing hourly schedule remains targeted. Prioritize the [all-token campaign path](CAMPAIGN_INGESTION.md#broad-mpp-discovery) before further historical work. Keep earlier targeted campaigns and their request counters intact. The new mode supports offline verified imports and private hourly review. It does not change existing templates or promote public data. Follow [remaining acceptance work](compounding/2026-12-14-1450.md) before resuming historical expansion.
+
 ## Usage coverage and documentation · December 14, 2026
 
 The [production map](ARCHITECTURE.md) distinguishes verified private backfill from released Usage. December 14 public JSON readback matched the [November 18–22 release](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11). November 23 private evidence and the supervised hour below supersede earlier planning notes. The local launchd trigger at minute 12 completed one private run and advanced the cursor to December 14 at 19:00 UTC. This observation does not establish continuing health or complete history. Check [refresh gates](PRODUCTION_REFRESH.md) before advancing runtime claims. The next daily quality review should record the [map checklist](PIPELINE_MAINTENANCE.md#daily-review-and-automated-checks).
 
-The [population expansion](compounding/2026-12-14-1450.md) remains open. The current campaign can miss transactions before attribution. The next acceptance case is a valid payment outside both the token list and the configured fingerprints. Provisional day labeling and preserving the comparison release are required for future promotion.
+The [population expansion](compounding/2026-12-14-1450.md) remains open. The current campaign can miss transactions before attribution. A synthetic payment outside both the token list and known fingerprints now passes broad import. Provisional day labeling and preserving the comparison release are required for future promotion.
 
 ## Dashboard address drilldowns
 

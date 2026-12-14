@@ -118,10 +118,12 @@ def _aggregate_snapshot(data, catalog, as_of, include_destinations, include_grap
             raise ValueError('Unsupported primary population')
     acquisition = None
     if 'acquisition' in data['coverage']:
-        from analytics.acquisition import validate_public_acquisition
+        from analytics.acquisition import ALL_NATIVE, validate_public_acquisition
         acquisition = validate_public_acquisition(data['coverage']['acquisition'])
         if catalog is None:
             raise ValueError('Campaign coverage requires the v2 public service contract')
+        if acquisition['scope'] == ALL_NATIVE:
+            raise ValueError('Broad acquisition requires a reviewed public coverage contract')
         if len({p['token'] for p in rows}) > acquisition['tokenCount']:
             raise ValueError('Observed tokens exceed campaign selection')
         selected_days = {d['date']: d for d in acquisition['requestedDays']}

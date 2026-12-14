@@ -650,3 +650,13 @@ The old schema check passed despite omitting daily registration, hourly reservat
 Integrating #65 (`f2007d2`) exercised the new inventory check. It detected both missing cursor tables before registration. The map now includes nine additional tables. Read-only launchd inspection on December 14 showed one invocation with exit code zero. The local cursor advanced from 18:00 to 19:00 UTC. The reviewed template used chain 4217, five registered token addresses and one public fingerprint. This verifies one local run only. The dashboard digest check above is independent.
 
 After integrating #65, regeneration, the freshness check and all 17 focused tests including cursor recovery passed. Before integration the full local suite ran 179 tests with the optional R2 SDK case skipped. See [PR #66](https://github.com/MSilb7/tempo-mpp-dashboard/pull/66) for final revision CI.
+
+## Broad discovery pilot · December 14, 2026
+
+The [native namespace check](../lib/tempo.mjs) uses the 12-byte TIP-20 prefix also used in [Ox VirtualMaster](https://github.com/wevm/ox/blob/main/src/tempo/VirtualMaster.ts). Namespace checks and MPP tags do not establish legitimate economic use.
+
+A separate supervised anonymous mainnet pilot for December 14, 17:00–18:00 UTC queried 4/4 windows of up to 1,750 blocks. The first lookup stopped on network failure after 22 durable debits. Retry used the same authority and reached 62/72 total boundary requests. Campaign usage was 56/100 RPCs including 4/6 log calls and 12/12 receipt calls. The manifest was 1,635,410 bytes. Automatic token-list observation succeeded. No unfamiliar version byte or unsupported tagged emitter was observed in this sample.
+
+The topic-only query found 1,451 candidate transactions (1,406 USDC.e and 45 OUSD candidate logs). Reapplying the previous five-address and Mercator server-or-client filter to the retained log evidence selects 751 distinct transactions, leaving 700 additional candidates. Only 12 receipts were verified, producing 24 canonical movements and 12 non-self public payment facts in private SQLMesh. 1,439 known receipts remain pending. Neither candidate counts nor this capped prefix estimate full chain volume. No public refresh, schedule change or historical continuation was made by the pilot.
+
+Offline acceptance included 97 Node tests, ten focused Python tests, schema freshness, syntax, demo JSON and synthetic ingestion. Synthetic broad tests cover 22 tokens in one batch, absent and unfamiliar identities, unrelated transfers, future version bytes, replay rejection, partial windows, reversible token filters, metadata failure and a spoofed symbol. Keep live artifacts in ignored local stores.

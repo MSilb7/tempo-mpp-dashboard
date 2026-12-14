@@ -8,13 +8,13 @@
 
 ### How should we broaden coverage?
 
-**Target, separate from the running pipeline below.** A missing or unfamiliar app or tool must never remove a payment. Today the upstream fingerprint filter misses entire transactions even though the warehouse [preserves unknown pairs](../analytics/tests/test_client_server.py) once acquired. Labels alone cannot recover those omissions.
+**Broad discovery is implemented as a separate campaign mode.** See the [operator contract](CAMPAIGN_INGESTION.md#broad-mpp-discovery). The targeted path below describes the original sample. A missing or unfamiliar app or tool must never remove a payment. In targeted mode the upstream fingerprint filter misses entire transactions even though the warehouse [preserves unknown pairs](../analytics/tests/test_client_server.py) once acquired. Labels alone cannot recover those omissions.
 
 ```mermaid
 flowchart TD
   Scan["Bounded memo log search across token emitters"] --> Save["Preserve candidate evidence and observed gaps"]
   Save --> Verify["Check native token identity, receipt and movement"]
-  Verify -->|Unsupported or inconsistent| Hold["Quarantine with reason and retry status"]
+  Verify -->|Unsupported or inconsistent| Hold["Review unsupported emitters or stop on inconsistent evidence"]
   Verify -->|Valid positive non-self MPP v1| Count["Count once regardless of app, tool or token label"]
   Count --> Asset["Group by chain and token address"]
   Asset --> Raw["Unknown metadata · counts and raw atomic units"]
@@ -23,11 +23,11 @@ flowchart TD
   Count --> Labels["Resolve each side independently, retaining unknowns"]
 ```
 
-Proposed token policy keeps original evidence so downstream filters can change without a new scan of retained records. Unsupported emitters stay visible in coverage outside verified totals. A valid payment can still be spam. Show unfiltered counts separately from any optional noise filter. Never combine unlike raw amounts. [Acceptance work](compounding/2026-12-14-1450.md) covers provider limits, malformed data and historical comparability.
+The broad token policy keeps original evidence so downstream filters can change without a new scan of retained records. Unsupported emitters stay visible in coverage outside verified totals. A valid payment can still be spam. Suspected spam stays included by default. Unknown MPP versions sharing the tag and event are retained for review and excluded from v1 metrics. Show unfiltered counts separately from any optional noise filter. Never combine unlike raw amounts. [Acceptance work](compounding/2026-12-14-1450.md) covers provider limits, malformed data and historical comparability.
 
 **Release policy confirmed December 14.** Audited partial days may appear as **Provisional** with observed coverage. Keep them out of like-for-like growth by default. Approved mappings restate historical labels while retaining the original release for comparison. These are release requirements. The current UI says Partial and the existing private index does not promote new days by itself.
 
-### From a requested window to a public chart
+### From a targeted window to the current public chart
 
 ```mermaid
 flowchart TD

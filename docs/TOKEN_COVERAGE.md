@@ -1,5 +1,7 @@
 # Token coverage, payer candidates and wallet flows
 
+The [broad Usage campaign](CAMPAIGN_INGESTION.md#broad-mpp-discovery) separates native token discovery from metadata review and valuation. The wallet funding policy below remains separately scoped. Registry membership is not required for Usage acquisition.
+
 Updated 2026-11-30. Token breadth, wallet membership and historical completeness are separate questions. None of the current reports claims exhaustive Mercator or chain coverage.
 
 ## Reviewed token universe
