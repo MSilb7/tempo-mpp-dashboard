@@ -234,3 +234,13 @@ Local daily plan registration persists retry identity in SQLite. Remote executio
 The local coordinator supports offline daily registration against verified campaign budget headroom. Scheduled dispatch remains disabled.
 
 Phase 0 starts with the private append-only Usage evidence index. SQLMesh and the published dashboard still use the bounded composition path.
+
+The hourly Usage planner is implemented locally. Live dispatch and the hourly schedule remain pending.
+
+The hourly block resolver passes a synthetic cap and boundary test. No supervised live hour has run.
+
+Hourly block lookup now has a local durable reservation path. Live hourly acquisition remains disabled.
+
+November 23 forward backfill queried 17/17 selected windows and verified 12 of 2,612 discovered candidates. The resulting evidence is private and the hosted dashboard still serves its prior release.
+
+The supervised November 23 00:00–01:00 UTC Usage run verified 12 of 79 discovered candidates. It matched the overlapping day batch and added no new canonical facts. No schedule or new dashboard release is active.

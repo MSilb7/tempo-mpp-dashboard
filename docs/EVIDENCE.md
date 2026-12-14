@@ -620,3 +620,17 @@ A synthetic coordinated campaign test charges a batch, registers and reopens a d
 Synthetic Usage index acceptance covers overlapping manifests and 35 requested days in five bounded campaigns.
 
 Retained real replay reconciled 3,400 verified receipts with the existing publication coverage. The index retained 11,044 raw movements across those receipts. Replaying both manifests in reverse order left the counts unchanged. No acquisition or public release ran.
+
+Synthetic hourly planning tests cover midnight, timezone-equivalent retries, adjacent hours, changed budgets, and the finality gate.
+
+Finalized hourly lookup tests verify half-open block bounds and reserve-before-dispatch cap enforcement.
+
+An injected timeout after reservation proves that a restarted hourly lookup cannot reuse its consumed allowance. Separate lane and log caps remain enforced.
+
+Guarded campaign tests exercise hourly log and receipt denial before RPC dispatch, without altering the lifetime ledger for denied requests.
+
+The November 23 live backfill used the existing anonymous source and retained its request counters. Twelve verified receipts added 24 canonical raw movements to the private index; exact manifest replay added none.
+
+The first supervised hour used 42 boundary RPCs and 45 guarded campaign RPCs, including one log query and 12 receipt requests. SQLMesh produced 12 payments and $0.073500 nominal USD. The 67 pending candidates remain explicit. Import replay preserved the ledger and publication; the overlapping index import added zero receipts and zero movements.
+
+Hourly acquisition now rejects the legacy and guarded entry points when they lack hourly metering. A synthetic test verifies both reject before making any RPC.

@@ -244,3 +244,5 @@ Keep the header/navigation visible while scrolling. Default the public Token fil
 Support UTC minute grouping for selected inclusive ranges shorter than 31 days and hour grouping shorter than 366 days, alongside day/week/month. Require retained timestamps and bounded rendering; date ranges outside a cadence's limit fall back to a supported cadence. Public service rankings may use the reviewed catalog, with shared gateways, unknowns and attribution coverage visible. They do not identify the originating interface or prove delivered calls. Ship the existing bounded three-day real aggregate sample after synthetic tests and the ordinary reviewed release gates; no new acquisition or paid calls are needed.
 
 Usage rollout prioritizes ingestion and attribution models first, Overview visuals and serving second, and Growth and Funding after Usage is validated.
+
+Usage Phase 0 prioritizes recent coverage and a validated hourly run before expanding history earlier than November 18.
