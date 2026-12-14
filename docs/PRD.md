@@ -10,7 +10,7 @@ The maintained [Usage map](ARCHITECTURE.md) must explain selection, transformati
 
 Include every eligible positive, non-self, ordinary MPP-v1 payment regardless of client or server fingerprint. Preserve unknowns in counts and volume even when neither side resolves. Audited partial days may be released with coverage and a prominent provisional label. Restate history after approved mapping changes and retain the original release for comparison.
 
-Classify and filter tokens after ingestion. [Target flow](ARCHITECTURE.md#how-should-we-broaden-coverage) separates discovery from token metadata and valuation. The live runner still targets five addresses and one fingerprint. A separate broad pilot has run. Public token display and scheduling cutover remain pending.
+Classify and filter tokens after ingestion. [Target flow](ARCHITECTURE.md#how-should-we-broaden-coverage) separates discovery from token metadata and valuation. The user approved switching future private hours to all native tokens and any fingerprint at existing caps. Retain pending candidates, hold historical backfill and keep the hosted data unchanged. The [scope boundary](PRODUCTION_REFRESH.md#hourly-discovery-scope-change) must remain visible in comparisons.
 
 ## Dashboard address drilldowns
 
