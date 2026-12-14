@@ -2,6 +2,12 @@
 
 The maintained [Usage map](ARCHITECTURE.md) must explain selection, transformations into released aggregates, attribution and measurement limits. Keep table grains and diagrams current through [same-change checks and daily review](PIPELINE_MAINTENANCE.md).
 
+## Usage population and releases · December 14, 2026
+
+Include every eligible positive, non-self, ordinary MPP-v1 payment regardless of client or server fingerprint. Preserve unknowns in counts and volume even when neither side resolves. Audited partial days may be released with coverage and a prominent provisional label. Restate history after approved mapping changes and retain the original release for comparison.
+
+The user wants the option to classify tokens after ingestion. [Target flow](ARCHITECTURE.md#how-should-we-broaden-coverage) separates discovery from token metadata and valuation. The live runner still targets five addresses and one fingerprint. Broader acquisition, public token display policy and new resource limits require separate implementation and validation.
+
 ## Dashboard address drilldowns
 
 Tool rows expose public settlement recipients. App and tool rows in the explicit private view expose payer rankings. Keep attribution and comparison details separate; show Largest payer share in the table and Gini in concentration details.

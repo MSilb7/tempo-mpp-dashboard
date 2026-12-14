@@ -35,6 +35,8 @@ Start at [System diagrams](ARCHITECTURE.md). It links to:
 
 Executable schema/model definitions own exact details. Generated docs must follow them. Reviewed diagrams explain boundaries and intent; they must not redefine the code or imply that a planned resource is deployed. Deployment claims require runtime acceptance evidence, not a merged source file or refreshed document date.
 
+For each new scope or release, compare actual discovery filters against [the target population](PRD.md#usage-population-and-releases--december-14-2026). Check that an unknown–unknown payment survives, provisional days carry denominators, and a label-only restatement preserves per-token facts and retains the prior artifact. Track observed omissions separately from unknown labels.
+
 ## Required change workflow
 
 The change author owns updates; the reviewer owns checking their accuracy. This applies equally to humans, agents and scheduled maintenance.

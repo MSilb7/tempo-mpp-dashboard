@@ -2,6 +2,10 @@
 
 2026-11-18. User requested transactions, payment volume, unique services/operators/payers, thresholded active entities, acquisition/retention/churn, daily/weekly/monthly cadences and filters. These definitions are proposed defaults unless explicitly labeled confirmed. The local synthetic pilot implements daily and seven-day rolling category counts/volumes/distincts; verified snapshots now feed those same models with selected-sample coverage; the broader metrics below remain planned.
 
+## Confirmed Usage policy · December 14, 2026
+
+Count all eligible payments before attribution. The sum across app–tool pairs including missing, unknown and shared groups must reconcile to payment counts and exact amounts per token. Identity coverage is a separate measure. For approved label restatements compare the same canonical IDs and source windows, preserve prior release bytes and mapping versions, and distinguish changed labels from additional acquired evidence. Show provisional partial days with coverage. Never splice targeted history and broader discovery into an unlabeled growth series. See [current and target populations](ARCHITECTURE.md).
+
 ## Population, units and identity
 
 Confirmed: primary population is canonical successful **MPP-v1-tagged transfer movements**. Label this precisely: the memo pattern is observable but spoofable, and some MPP payments use custom/no attribution memos. Do not claim this is all MPP. Future known versions require decoder support. Exclude mint/burn and failed receipts. Preserve zero amounts in evidence, but default active/paid-volume population requires amount > 0; expose zero-value event counts separately.
