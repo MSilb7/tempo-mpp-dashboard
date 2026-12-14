@@ -16,6 +16,8 @@ from analytics.backend import table_count
 
 ROOT = Path(__file__).resolve().parents[1]
 SELECTION = 'MPP v1 server OR client fingerprint match; unauthenticated declarations, not project membership'
+ALL_NATIVE = 'native-mpp-v1-all-fingerprints'
+ALL_SELECTION = 'Native TIP-20 MPP v1 across all fingerprints; observed token count, no identity filter'
 COUNTS = ('windowsRequested', 'windowsQueried', 'windowsComplete', 'candidatesDiscovered', 'receiptsVerified', 'receiptsPending')
 SHA = re.compile(r'[0-9a-f]{64}')
 MAX_MANIFEST_BYTES = 32 * 1024 * 1024
@@ -44,6 +46,9 @@ def validate_public_acquisition(summary, *, _union=False):
     fixed = dict(schemaVersion=1, method='bounded-memo-campaign-v1', sourceKind='anonymous-public-rpc',
         scope='memo-selected-receipts', selection=SELECTION, completeForDays=False,
         chainCompletenessVerified=False, candidateCountIsLowerBound=True)
+    broad = summary['scope'] == ALL_NATIVE
+    if broad:
+        fixed.update(scope=ALL_NATIVE, selection=ALL_SELECTION)
     if any(type(summary[k]) is not type(v) or summary[k] != v for k,v in fixed.items()):
         raise ValueError('Unsupported acquisition semantics')
     if not isinstance(summary['manifestSha256'], str) or not SHA.fullmatch(summary['manifestSha256']):
@@ -55,7 +60,8 @@ def validate_public_acquisition(summary, *, _union=False):
     except (AttributeError, TypeError, ValueError):
         raise ValueError('Invalid acquisition update time') from None
     for key in ['tokenCount', 'fingerprintCount']:
-        if type(summary[key]) is not int or not 1 <= summary[key] <= 20:
+        lo, hi = (0, 0 if key == 'fingerprintCount' else 2**53-1) if broad else (1, 20)
+        if type(summary[key]) is not int or not lo <= summary[key] <= hi:
             raise ValueError('Invalid acquisition selection count')
     days = summary['requestedDays']
     if not isinstance(days, list) or not 1 <= len(days) <= 31:
@@ -93,6 +99,8 @@ def validate_public_acquisition(summary, *, _union=False):
     counts(summary['totals'])
     if any(summary['totals'][k] != sum(d[k] for d in days) for k in COUNTS):
         raise ValueError('Acquisition totals mismatch')
+    if broad and bool(summary['tokenCount']) != bool(summary['totals']['candidatesDiscovered']):
+        raise ValueError('Observed native tokens and v1 discovery disagree')
     return json.loads(canonical(summary))
 
 
@@ -113,6 +121,10 @@ def public_summary(manifest, identifier):
         requestedDays=days, totals={k:sum(d[k] for d in days) for k in COUNTS},
         scope='memo-selected-receipts', selection=SELECTION, completeForDays=False,
         chainCompletenessVerified=False, candidateCountIsLowerBound=True)
+    if manifest['config']['tokens'] == 'all-native':
+        observed = {log['address'] for w in manifest['windows'] if w['discovery']
+                    for candidate in w['discovery']['candidates'] for log in candidate['evidence']}
+        summary.update(scope=ALL_NATIVE, selection=ALL_SELECTION, tokenCount=len(observed), fingerprintCount=0)
     return validate_public_acquisition(summary)
 
 

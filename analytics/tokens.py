@@ -69,7 +69,7 @@ def compare_tokenlist(registry, tokenlist):
             'limitation': 'Official-list presence is not proof of Mercator acceptance. Review support docs even when no address changes.'}
 
 
-def refresh_sources(registry, home):
+def refresh_sources(registry, home, *, tokenlist_only=False):
     """Free public source refresh; changed lists/docs queue review, never approve."""
     home.mkdir(parents=True, exist_ok=True)
     class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -78,6 +78,8 @@ def refresh_sources(registry, home):
     opener = urllib.request.build_opener(NoRedirect())
     sources = {'tokenlist': 'https://tokenlist.tempo.xyz/list/4217',
                'support': 'https://mercator.sh/docs.md'}
+    if tokenlist_only:
+        del sources['support']
     content, errors = {}, []
     for name, url in sources.items():
         try:
@@ -98,6 +100,8 @@ def refresh_sources(registry, home):
     report = compare_tokenlist(registry, json.loads(content['tokenlist'])) if 'tokenlist' in content else {'schemaVersion': 1, 'reviewQueue': [], 'missingUpstream': None}
     report['sourceErrors'] = errors
     report['refreshComplete'] = not errors
+    if tokenlist_only:
+        return report
     digest = hashlib.sha256(content['support']).hexdigest() if 'support' in content else None
     report['supportDocument'] = {'url': sources['support'], 'sha256': digest,
         'reviewRequired': digest is None or digest != registry.get('supportDocument', {}).get('sha256')}

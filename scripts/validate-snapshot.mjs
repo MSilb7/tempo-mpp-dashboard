@@ -20,7 +20,7 @@ try {
   assert.equal(new Set(s.rawEvidence.blocks.map(b => b.number)).size, s.rawEvidence.blocks.length);
   const receipts = new Map(s.rawEvidence.receipts.map(r => [r.transactionHash, r]));
   const blocks = new Map(s.rawEvidence.blocks.map(b => [b.number, b]));
-  const selection = { chainId: s.chainId, transactionHashes: [...receipts.keys()], tokens: s.coverage.tokenAllowlist };
+  const selection = { chainId: s.chainId, transactionHashes: [...receipts.keys()], tokens: s.coverage.tokenScope ?? s.coverage.tokenAllowlist };
   const replay = await ingest(selection, async (method, params) => {
     if (method === 'eth_chainId') return '0x' + BigInt(s.chainId).toString(16);
     if (method === 'eth_getTransactionReceipt') return receipts.get(params[0]);

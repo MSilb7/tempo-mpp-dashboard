@@ -10,6 +10,8 @@ from analytics.backend import table_count
 
 def summary_for(sources, identifier):
     children=[public_summary(m,sha) for sha,m in sources]
+    if any(c['scope'] != 'memo-selected-receipts' for c in children):
+        raise ValueError('Broad campaigns require a separate projection; preserve the coverage break')
     days={}
     for _,m in sources:
         for w in m['windows']:
@@ -36,6 +38,8 @@ def validate_summary(summary):
     if not isinstance(campaigns,list) or not 1<=len(campaigns)<=8:raise ValueError('Invalid campaign composition')
     children=[validate_public_acquisition(c) for c in campaigns if isinstance(c,dict) and c.get('schemaVersion')==1]
     if len(children)!=len(campaigns) or len({c['manifestSha256'] for c in children})!=len(children):raise ValueError('Duplicate/nested campaign summaries')
+    if any(c.get('scope') != 'memo-selected-receipts' for c in [summary, *children]):
+        raise ValueError('Cannot combine broad and targeted coverage')
     base={k:v for k,v in summary.items() if k!='campaigns'}
     if base.get('schemaVersion')!=2 or base.get('method')!='bounded-memo-composition-v1':raise ValueError('Invalid composition semantics')
     base.update(schemaVersion=1,method='bounded-memo-campaign-v1')

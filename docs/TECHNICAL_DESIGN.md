@@ -1,5 +1,7 @@
 # Technical design
 
+[Broad acquisition](CAMPAIGN_INGESTION.md#broad-mpp-discovery) uses paired explicit selectors, receipt-local token discovery and canonical offline replay. It separates a private metadata/version report from payment facts. Unknown version observations cannot assign labels, valuation or payment eligibility. Targeted campaigns retain their previous hashes and selection contract.
+
 The [Usage map](ARCHITECTURE.md) follows acquisition through the hosted v5 graph. The [backfill ERD](DATA_DICTIONARY.md#backfill-records-and-keys) distinguishes attempt accounting from evidence provenance. Production writers and the offline schema renderer share the SQLite initializers. The history index is independent of manifest composition.
 
 ## Dashboard address drilldowns
