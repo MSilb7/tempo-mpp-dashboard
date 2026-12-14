@@ -1,5 +1,9 @@
 # Current state
 
+## Backfill readiness · December 14, 2026
+
+Historical work remains paused. On resumption, [inspect each manifest](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) and include previously targeted windows in the broad scan plan. The November 18–22 public sample and November 23–30 daily campaigns were targeted. Include November 18–30 in the broad rescan plan. The first broad hour after cutover produced 603 candidates, 12 verified and 591 pending. Preserve those candidates separately from the two earlier targeted hours. No new acquisition or public release is part of the scope flag change.
+
 ## Broad MPP discovery · December 14, 2026
 
 The [supervised pilot](EVIDENCE.md#broad-discovery-pilot--december-14-2026) found 1,451 candidates versus 751 with the earlier filter. Only 12 were verified. The [hourly template](PRODUCTION_REFRESH.md#hourly-discovery-scope-change) now selects all native v1 tokens and any fingerprint from the December 14 20:00 UTC hour forward. Existing allowances are unchanged. Preserve pending work. Historical backfill is on hold and the public dashboard stays on its five-day release. Next, quantify the verification backlog under current caps and design a separate comparable projection before resuming historical expansion.

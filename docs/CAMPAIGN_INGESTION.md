@@ -1,5 +1,26 @@
 # Multi-day ingestion campaigns
 
+## Check search scope before backfill
+
+**History is on hold.** On resumption use `--search-scope broad` for Usage. This assertion checks pinned selectors before dispatch. It never converts a targeted job or grants budget. The coordinator CLI defaults to broad for init, register-daily, run and run-hour. Explicit `--search-scope targeted` is for separately scoped investigations. Keep the hourly Usage template broad.
+
+Run either command offline. The first describes intent. The second replays a saved manifest and its snapshots and reports progress as well.
+
+```sh
+node scripts/memo-campaign.mjs scope .local/continuity/PIPELINE/config.json
+node scripts/memo-campaign.mjs scope .local/campaign/manifests/MANIFEST.json
+```
+
+| Field | How to use it |
+| --- | --- |
+| `searchScope` | `broad` requires both `tokens: "all-native"` and `fingerprints: "any"`. `targeted` means explicit token and fingerprint lists. Never use a targeted result to close a broad coverage gap. |
+| `chainId`, `ranges` | Check the chain and every half-open UTC interval with its inclusive block bounds. Manifest output also distinguishes synthetic evidence. |
+| `segmentUnit`, `segments`, `windowBlocks` | Hour or day, number of segments, and maximum blocks per log query. A smaller window changes query size only. |
+| `windowsRequested`, `windowsQueried` | Compare the actual block partitions and requested UTC intervals across jobs. Counts alone cannot rule out gaps. |
+| `candidatesDiscovered`, `receiptsVerified`, `receiptsPending` | Retain unresolved candidates even when every window was queried. Deduplicate overlaps by identity before combining jobs. |
+
+New run records and manifests carry the label. Older records derive it from the original config without rewriting evidence. A conflicting label fails validation. Before marking an interval covered, check broad scope, contiguous requested ranges, queried windows, verified candidates and provider limitations separately. Keep unknowns and explicitly identify unobserved periods.
+
 ## Broad MPP discovery
 
 Use the existing guarded coordinator with **both** selectors below in a new campaign or an unprepared hour. Preserve the existing limits, independent ledger and UTC boundaries. Empty arrays are invalid. The single-selection script remains targeted.
@@ -53,7 +74,7 @@ Keep config and all evidence beneath ignored `.local/`. The CLI rejects output p
 Segments must be ordered, disjoint full UTC days with disjoint inclusive block ranges. Discovery rotates among days before receipt acquisition begins. Receipt batches then rotate among days; the next cursor survives process restarts. Partial counts therefore remain selected subsets, not representative population estimates.
 
 ```sh
-node scripts/memo-campaign.mjs run .local/campaign/config.json .local/campaign/run --new-batch
+node scripts/memo-campaign.mjs run .local/campaign/config.json .local/campaign/run --new-batch --search-scope targeted
 node scripts/memo-campaign.mjs status .local/campaign/config.json .local/campaign/run
 # After inspecting status/budgets, the identical run command continues the same campaign.
 ```

@@ -28,14 +28,16 @@ SQLMesh controls model plans and intervals, not ingestion request budgets. DuckD
 
 ## New local pipeline
 
+[Check search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) before using these commands. The run example is for a future authorized batch. Historical expansion is on hold.
+
 Use the pinned Python environment. Paths stay in ignored `.local/`. Init makes no source requests. It requires fresh coordinator, campaign and warehouse paths; an existing reviewed catalog may be bound. Do not initialize a new budget to replace an exhausted/legacy campaign.
 
 ```sh
-python -m analytics.pipeline --coordinator .local/continuity/new-pipeline init \
+python -m analytics.pipeline --coordinator .local/continuity/new-pipeline init --search-scope broad \
   --config .local/reviewed-config.json --campaign .local/campaigns/new-pipeline \
   --warehouse .local/warehouses/new-pipeline --catalog .local/catalog
 # One explicit anonymous-RPC batch, using immutable campaign/run caps:
-python -m analytics.pipeline --coordinator .local/continuity/new-pipeline run
+python -m analytics.pipeline --coordinator .local/continuity/new-pipeline run --search-scope broad
 # Retry model/import work without acquiring another receipt:
 python -m analytics.pipeline --coordinator .local/continuity/new-pipeline import-latest
 ```

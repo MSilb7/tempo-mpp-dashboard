@@ -25,6 +25,23 @@ ROOT = Path(__file__).resolve().parents[1]
 ENV = ('TEMPO_PIPELINE_HOME', 'TEMPO_PIPELINE_FD', 'TEMPO_PIPELINE_TOKEN')
 
 
+class SearchScopeMismatch(ValueError):
+    pass
+
+
+def check_search(config, expected):
+    # The Node validator still checks the full selector shape and authority binding.
+    if config['tokens'] == 'all-native' and config['fingerprints'] == 'any':
+        actual = 'broad'
+    elif all(isinstance(config[k], list) and config[k] for k in ('tokens', 'fingerprints')):
+        actual = 'targeted'
+    else:
+        raise SearchScopeMismatch('Invalid token and fingerprint selectors')
+    if actual != expected:
+        raise SearchScopeMismatch(f'Expected {expected} search, found {actual}. Keep the pinned job intact.')
+    return actual
+
+
 def read(path):
     path = Path(path)
     if path.is_symlink() or path.stat().st_size > 32*1024*1024:
@@ -171,20 +188,22 @@ class Owner:
         self.check()
         return {**planned, 'remainingLifetimeCaps': remaining}
 
-    def run(self):
+    def run(self, *, search_scope='broad'):
         """One explicit live batch. No synthetic network fallback, auto retry or deploy."""
         if self.spec['synthetic']: raise ValueError('Synthetic pipelines require an injected fixture')
-        for segment in read(self.root/'config.json')['segments']:
+        config = read(self.root/'config.json')
+        check_search(config, search_scope)
+        for segment in config['segments']:
             duration = datetime.fromisoformat(segment['endUtc']) - datetime.fromisoformat(segment['startUtc'])
             if duration.total_seconds() != 86400:
                 raise ValueError('Sub-day campaigns require run-hour and dual metering')
         if (Path(self.spec['stores']['campaign'])/'checkpoint.json').exists(): _inspect(self)
         if (Path(self.spec['stores']['warehouse'])/'warehouse.duckdb').exists(): self.import_latest()
-        script="import {readFile} from 'node:fs/promises';import {runGuardedCampaign} from './lib/campaign-authority.mjs';import {createMemoRpc} from './lib/memo-discover.mjs';const c=JSON.parse(await readFile(process.argv[1]));await runGuardedCampaign(c,process.argv[2],process.argv[3],createMemoRpc(c.endpoint),{newBatch:true});"
-        self.node(script,self.root/'config.json',self.spec['stores']['campaign'],self.spec['stores']['budget'])
+        script="import {readFile} from 'node:fs/promises';import {runGuardedCampaign} from './lib/campaign-authority.mjs';import {createMemoRpc} from './lib/memo-discover.mjs';const c=JSON.parse(await readFile(process.argv[1]));await runGuardedCampaign(c,process.argv[2],process.argv[3],createMemoRpc(c.endpoint),{newBatch:true,expectedScope:process.argv[4]});"
+        self.node(script,self.root/'config.json',self.spec['stores']['campaign'],self.spec['stores']['budget'],search_scope)
         return self.import_latest()
 
-    def run_hour(self, as_of, budgets):
+    def run_hour(self, as_of, budgets, *, search_scope='broad'):
         """Run one pinned whole-hour campaign with durable dual metering."""
         from analytics.hourly_budget import register_hour
         from analytics.hourly_plan import plan_hour
@@ -194,6 +213,7 @@ class Owner:
         self.check()
         stores = self.spec['stores']
         config = read(self.root/'config.json')
+        check_search(config, search_scope)
         if config['endpoint'].rstrip('/') != 'https://rpc.tempo.xyz':
             raise ValueError('Hourly live runs require the anonymous Tempo endpoint')
         authority = read(Path(stores['budget'])/'authority.json')
@@ -213,17 +233,17 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {runGuardedCampaign} from './lib/campaign-authority.mjs';
 import {createMemoRpc} from './lib/memo-discover.mjs';
-const [config,home,authority,python,ledger,runId] = process.argv.slice(1);
+const [config,home,authority,python,ledger,runId,expectedScope] = process.argv.slice(1);
 const c = JSON.parse(await readFile(config));
 const reserveHourly = method => promisify(execFile)(python, [
   '-m','analytics.hourly_budget',ledger,runId,'fresh',method
 ]);
 await runGuardedCampaign(c,home,authority,createMemoRpc(c.endpoint),{
-  newBatch:true,reserveHourly
+  newBatch:true,reserveHourly,expectedScope
 });
 """
         self.node(script, self.root/'config.json', stores['campaign'], stores['budget'],
-                  sys.executable, ledger, planned['runId'])
+                  sys.executable, ledger, planned['runId'], search_scope)
         state = read(Path(stores['campaign'])/'checkpoint.json')
         if state.get('servingValid') and state.get('latestManifest'):
             manifest = read(Path(stores['campaign'])/state['latestManifest']['file'])
@@ -404,7 +424,11 @@ def main():
     hourly = commands.add_parser('run-hour')
     hourly.add_argument('--as-of', required=True)
     hourly.add_argument('--budgets', type=Path, required=True)
-    commands.add_parser('run');commands.add_parser('import-latest')
+    batch = commands.add_parser('run')
+    for command in (init, daily, batch, hourly):
+        command.add_argument('--search-scope', choices=('broad', 'targeted'), default='broad',
+                             help='Require matching pinned selectors. Usage backfills default to broad.')
+    commands.add_parser('import-latest')
     cap=commands.add_parser('capture');cap.add_argument('--bundle',type=Path,required=True)
     res=commands.add_parser('restore');res.add_argument('--bundle',type=Path,required=True);res.add_argument('--destination',type=Path,required=True);res.add_argument('--manifest-sha',required=True)
     args=parser.parse_args()
@@ -413,19 +437,30 @@ def main():
         path=getattr(args,name,None)
         if path is not None and not path.resolve().is_relative_to((ROOT/'.local').resolve()):parser.error('Pipeline stores must remain in ignored .local')
     try:
-        if args.command=='init':result=initialize(args.coordinator,read(args.config),args.campaign,args.warehouse,args.catalog)
+        if args.command=='init':
+            config = read(args.config)
+            check_search(config, args.search_scope)
+            result=initialize(args.coordinator,config,args.campaign,args.warehouse,args.catalog)
         elif args.command=='migrate':result=migrate(args.coordinator,args.campaign,args.warehouse,args.checkpoint_sha,args.ledger_sha,catalog=args.catalog)
         else:
             with owner(args.coordinator,operation='restore' if args.command=='restore' else 'work') as session:
-                if args.command=='run':result=session.run()
+                if args.command=='run':result=session.run(search_scope=args.search_scope)
                 elif args.command == 'run-hour':
-                    result = session.run_hour(datetime.fromisoformat(args.as_of), read(args.budgets))
+                    result = session.run_hour(datetime.fromisoformat(args.as_of), read(args.budgets), search_scope=args.search_scope)
                 elif args.command == 'register-daily':
+                    checkpoint = read(Path(session.spec['stores']['campaign'])/'checkpoint.json')
+                    check_search(checkpoint['config'], args.search_scope)
+                    check_search(read(session.root/'config.json'), args.search_scope)
                     result = session.register_daily(datetime.fromisoformat(args.as_of), read(args.budgets), args.pending_day)
                 elif args.command=='import-latest':result=session.import_latest()
                 elif args.command=='capture':result=capture(session,args.bundle)
                 else:result=restore(session,args.bundle,args.destination,args.manifest_sha)
-        print(json.dumps(dict(result=result)))
+        output = dict(result=result)
+        if hasattr(args, 'search_scope'):
+            output['searchScope'] = args.search_scope
+        print(json.dumps(output))
+    except SearchScopeMismatch as exc:
+        parser.exit(1, f'{exc} No requests dispatched.\n')
     except (ValueError,OSError,subprocess.SubprocessError,sqlite3.Error,KeyError):
         parser.exit(1,'Pipeline stopped; retain private stores and inspect continuity. No automatic budget reset.\n')
 

@@ -36,7 +36,7 @@ Do not initialize a new authority for an exhausted or restored live campaign. In
 # Uses an already reviewed config; initialization makes no source request.
 node scripts/guarded-campaign.mjs init .local/new-campaign-config.json .local/continuity/new-campaign
 # Explicitly dispatches one bounded batch; repeat only within approved scope.
-node scripts/guarded-campaign.mjs run .local/new-campaign-config.json .local/continuity/new-campaign .local/campaigns/new-campaign --new-batch
+node scripts/guarded-campaign.mjs run .local/new-campaign-config.json .local/continuity/new-campaign .local/campaigns/new-campaign --new-batch --search-scope broad
 # Existing read-only status works without a dispatch permit.
 node scripts/memo-campaign.mjs status .local/new-campaign-config.json .local/campaigns/new-campaign
 ```
