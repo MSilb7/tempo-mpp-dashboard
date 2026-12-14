@@ -1,5 +1,7 @@
 # Agent entry point
 
+Read the [current handoff](docs/HANDOFF.md) first. When a change affects the release, scope, blockers or next action, refresh the dated summary and evidence links in the same PR. Record deployment only after verification.
+
 This public repository builds a Tempo MPP analytics dashboard. Teammates start with [docs/START_HERE.md](docs/START_HERE.md) and [system diagrams](docs/ARCHITECTURE.md).
 
 Read docs/STATUS.md, docs/PRD.md, docs/TECHNICAL_DESIGN.md and docs/EVIDENCE.md before substantive work. Maintain those sources alongside implementation changes. Keep provider-specific instructions as pointers to this file.
