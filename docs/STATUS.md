@@ -1,5 +1,9 @@
 # Current state
 
+## Usage coverage and documentation · December 14, 2026
+
+The [production map](ARCHITECTURE.md) distinguishes verified private backfill from released Usage. December 14 public JSON readback matched the [November 18–22 release](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11). November 23 private evidence and the supervised hour below supersede earlier planning notes. No unattended schedule is established by those tests. Check [refresh gates](PRODUCTION_REFRESH.md) before advancing runtime claims. The next daily quality review should record the [map checklist](PIPELINE_MAINTENANCE.md#daily-review-and-automated-checks).
+
 ## Dashboard address drilldowns
 
 Address drilldowns are deployed and verified. Public tool rows reuse the approved five-day recipient aggregates. Payer rankings require the explicit [localhost app/tool mode](CLIENT_SERVER_ANALYTICS.md#run-the-private-apptool-view). The public schema and JSON bytes are unchanged. See the [release record](PUBLIC_DEPLOYMENT.md) and [PR #58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58).
@@ -235,11 +239,11 @@ The local coordinator supports offline daily registration against verified campa
 
 Phase 0 starts with the private append-only Usage evidence index. SQLMesh and the published dashboard still use the bounded composition path.
 
-The hourly Usage planner is implemented locally. Live dispatch and the hourly schedule remain pending.
+The hourly Usage planner is implemented locally. The supervised run below exercised dispatch separately from scheduling.
 
-The hourly block resolver passes a synthetic cap and boundary test. No supervised live hour has run.
+The hourly block resolver passes a synthetic cap and boundary test. The supervised result is recorded below.
 
-Hourly block lookup now has a local durable reservation path. Live hourly acquisition remains disabled.
+Hourly block lookup now has a local durable reservation path. The later supervised run used bounded dispatch.
 
 November 23 forward backfill queried 17/17 selected windows and verified 12 of 2,612 discovered candidates. The resulting evidence is private and the hosted dashboard still serves its prior release.
 

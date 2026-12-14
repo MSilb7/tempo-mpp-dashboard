@@ -13,14 +13,18 @@ METHOD_COUNTER = {
 }
 
 
+def ensure_schema(db):
+    db.execute('CREATE TABLE IF NOT EXISTS hours (id TEXT PRIMARY KEY, manifest TEXT NOT NULL)')
+    db.execute('''CREATE TABLE IF NOT EXISTS consumed (
+        id TEXT NOT NULL, lane TEXT NOT NULL, rpc INTEGER NOT NULL,
+        logs INTEGER NOT NULL, receipts INTEGER NOT NULL, PRIMARY KEY(id, lane))''')
+
+
 def register_hour(path, planned):
     manifest = json.dumps(planned, sort_keys=True, separators=(',', ':'))
     with closing(sqlite3.connect(path)) as db, db:
         db.execute('BEGIN IMMEDIATE')
-        db.execute('CREATE TABLE IF NOT EXISTS hours (id TEXT PRIMARY KEY, manifest TEXT NOT NULL)')
-        db.execute('''CREATE TABLE IF NOT EXISTS consumed (
-            id TEXT NOT NULL, lane TEXT NOT NULL, rpc INTEGER NOT NULL,
-            logs INTEGER NOT NULL, receipts INTEGER NOT NULL, PRIMARY KEY(id, lane))''')
+        ensure_schema(db)
         inserted = db.execute(
             'INSERT INTO hours VALUES (?, ?) ON CONFLICT DO NOTHING', (planned['runId'], manifest),
         ).rowcount

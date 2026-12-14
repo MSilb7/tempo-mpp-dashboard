@@ -1,5 +1,78 @@
 # System diagrams
 
+## What does the production dashboard count?
+
+**One payment is one positive, non-self, ordinary MPP-v1 transfer in a verified, selected receipt.** A transaction can contain several payments. The dashboard measures gross settlement in this sample. It cannot estimate ecosystem adoption from this sample alone.
+
+[Hosted data](https://tempo-mpp-observatory.msilb7.workers.dev/public-data.json) · [release evidence](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11) · [private backfill status](STATUS.md) · [record relationships](DATA_DICTIONARY.md) · [columns and SQL lineage](DATA_SCHEMA.md) · [maintenance](PIPELINE_MAINTENANCE.md)
+
+### From a requested window to a public chart
+
+```mermaid
+flowchart TD
+  Plan["Pinned chain, tokens, fingerprints and UTC block ranges"] --> Budget["Reserve requests before dispatch"]
+  Budget --> Logs["Query bounded TransferWithMemo logs"]
+  Logs --> Candidates["Server OR client match → distinct candidate transactions"]
+  Candidates --> Pending["Unverified candidates stay pending"]
+  Candidates --> Verify["Verify selected receipts against finalized blocks and discovered logs"]
+  Verify --> Evidence["Retain snapshots and immutable campaign manifests"]
+  Evidence --> History["Private SQLite history across batches"]
+  Evidence --> Replay["Replay explicitly selected manifests into isolated DuckDB"]
+  Replay --> Movement["Deduplicate canonical movements"]
+  Movement --> Excluded["Retain exclusions with reasons"]
+  Movement --> Eligible["Positive ordinary MPP v1 transfers"]
+  Eligible --> Usage["Exclude self transfers for public Usage"]
+  Maps["Pinned labels and token assumptions"] --> Usage
+  Usage --> Audit["SQLMesh facts and marts, source and total checks"]
+  Audit --> Publication["Immutable private publication"]
+  Publication --> Export["Recompute window aggregates and strip private fields"]
+  Export --> Gate["Validate partitions, allowlist and reviewed release"]
+  Gate --> Site["Cloudflare static assets and public-data.json"]
+```
+
+**Two paths leave the manifest.** The [history index](../analytics/usage_history.py) preserves overlapping evidence and provenance. The [composition path](../analytics/composition.py) reads pinned manifests directly. Appending history does not rebuild SQLMesh or advance the hosted site. A failed import or rejected export leaves the prior release visible. The older REST and explicit-hash paths below are separate acquisition options.
+
+| Question | Rule and where to check it |
+| --- | --- |
+| Which activity can we find? | [Discovery](../lib/memo-discover.mjs) scans selected block windows for approved token addresses. Either memo fingerprint can select a transaction. Unqueried windows, unmatched transactions and providers' omissions can hide activity. This selection favors configured identities. |
+| What survives verification? | [Receipt normalization](../lib/tempo.mjs) pairs an adjacent matching Transfer and TransferWithMemo once. The Transfer log index distinguishes repeated equal payments within a chain and transaction. [Import](../analytics/snapshots.py) rejects conflicting overlap and retains all decoded in-scope movements. Mints, burns, zero amounts and other memo types stay outside eligible transfers. |
+| Does every payment have to match the search? | No. A matching movement can bring another independently tagged movement into the same receipt. Each retains its own labels. An untagged sibling inherits neither label and contributes no Usage. [Cardinality test](../test/payment-cardinality.test.mjs). |
+| How do totals reach charts? | [Public facts](../analytics/models/public_payment_facts.sql) join transfer context, exclude self transfers and attach maps. [Export](../analytics/public_site.py) derives exact window totals from audited evidence. Sum atomic units within token. Nominal USD uses reviewed assumptions and reports unvalued activity. Never add distinct payers or transactions across days, tokens or edges. Unsupported custom-range distincts remain unavailable. |
+| What can leave the warehouse? | The [v5 guard](../deploy/graph-contract.mjs) checks the app/tool graph. Public recipient aggregates are allowed. Payer sets, transaction rows, raw fingerprints, private assertions and job links stay private. The site reads a static release, with no warehouse connection. |
+
+### How do we name each end of a payment?
+
+```mermaid
+flowchart LR
+  M["One movement's v1 memo"] --> C["Optional client fingerprint"]
+  M --> S["Server fingerprint"]
+  R["Reviewed client IDs"] --> C
+  D["Approved catalog realms and hostnames"] --> S
+  C --> A["Apps and clients · resolved / missing / unknown"]
+  S --> T["Tools and services · resolved / shared gateway / unknown"]
+  A --> E["One app–tool pair per payment"]
+  T --> E
+  E --> G["Group by UTC day, token, app and tool"]
+```
+
+Both sides compare the first ten bytes of Keccak-256 over exact UTF-8 strings. The chain establishes the memo bytes. Names are **model inferences** with unverified historical validity.
+
+- [Client resolver](../analytics/client_registry.py) distinguishes absent or zero from present but unmatched. The [registry](../data/client-registry.json) maps `mercator.sh` to Mercator. That label cannot identify the originating UI, wallet, person or SDK. Duplicate registry fingerprints fail validation.
+- [Server resolver](../analytics/catalog.py) uses declared realms and accepted service URL hostnames. No active match stays unknown. One unique active service resolves. Multiple services with at least one active match stay shared, including ambiguous collisions. A recipient address alone cannot identify a tool.
+- [Public maps](../analytics/public_metrics.py) pin reference versions. Review mapping changes, restate affected history and audit before a separate release. [Private role and funding assertions](SPEND_ATTRIBUTION.md) have their own evidence and supersession rules. Neither a public label nor a funding allocation establishes customer spend or provider revenue.
+
+### How much is missing?
+
+The [five-day release](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11) illustrates three different denominators. The December 14 readback matched that release. These figures describe November 18–22, 2026 UTC only. USDC.e is the only observed token in that public file. The All tokens USD row values it at a nominal $1 peg. The export gives campaign fingerprint counts, while exact search inputs stay in the private manifests.
+
+| Measure | Observed | What the remainder means |
+| --- | ---: | --- |
+| Campaign windows queried | 41 / 85 | 44 windows unqueried. Windows need not contain equal traffic. |
+| Candidate receipts verified | 3,400 / 17,472 | 14,072 pending among discovered candidates. The undiscovered count is unknown. |
+| Payments with a named tool | 483 / 3,400 | 2,917 unknown in this release. The equal receipt and payment counts are incidental. |
+
+Gaps are unobserved. Verification relies on RPC consistency, and cannot prove completeness. Missing or custom memos can hide real MPP use. Settlement cannot establish requests, successful delivery, private routing, refunds versus purchases, unique humans, net revenue or market value. Voluntarily published workflows would describe a separately biased subset. See [decoding limits](DECODING_CONFIDENCE.md) and [measurement rules](METRICS.md).
+
 Proposed unattended daily execution and its deployment gates: [Production refresh diagram](PRODUCTION_REFRESH.md#target-behavior). The diagram below remains the implemented offline composition.
 
 ## Offline campaign composition
@@ -20,7 +93,7 @@ flowchart LR
 
 Composition never changes campaign budgets or acquires evidence. [Operational contract](LOCAL_PIPELINE.md#offline-multi-campaign-projection) defines replay and immutable membership.
 
-Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and legacy migration remain outstanding.
+Current local cross-stage coordination and consistent capture/restore: [Local pipeline ownership](LOCAL_PIPELINE.md). This extends the earlier local slice below; distributed authority and cloud migration remain outstanding.
 
 This is the shared pipeline map. These diagrams describe the implemented local pipeline and separate public static release unless explicitly marked proposed. [Start here](START_HERE.md) provides runnable commands; [technical design](TECHNICAL_DESIGN.md) owns detailed contracts.
 
@@ -80,7 +153,7 @@ flowchart TD
     PREVIEW --> UI[Evidence-aware browser filters and charts]
 ```
 
-The public release discards payment and payer identities, private assertions and private provenance references before upload. Opt-in v4 retains public chain/recipient addresses only in aggregate service window/day rows for concentration and mapping-priority drilldowns; default v3 still discards them. The implemented public catalog projection can add qualified service attribution with its own public evidence and coverage; this does not imply that projection has been deployed. The serving contract supports precomputed per-token and cross-token USD-equivalent cells, bounded intraday buckets and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
+The public release discards payment and payer identities, private assertions and private provenance references before upload. Opt-in v4 and v5 retain public chain/recipient addresses only in aggregate service window/day rows for concentration and mapping-priority drilldowns; default v3 still discards them. The deployed v5 graph adds app, tool and pair aggregates with public attribution evidence. The serving contract supports precomputed per-token and cross-token USD-equivalent cells, bounded intraday buckets and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
 
 The private browser receives a minimized projection through the local preview, with an explicit private opt-in for live data. Full publications and raw evidence are not served. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
 
@@ -233,7 +306,7 @@ The daily runner is intended to stage catalog versions; it does not automaticall
 
 ```mermaid
 flowchart LR
-  C[Immutable UTC-day scope and budgets] --> B[Explicit bounded batch]
+  C[Pinned daily or hourly scope and budgets] --> B[Explicit bounded batch]
   B --> L[Fsynced request ledger]
   B --> V[Existing log and receipt verifier]
   V --> M[Immutable coverage manifest and snapshots]

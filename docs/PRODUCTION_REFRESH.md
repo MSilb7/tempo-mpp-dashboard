@@ -68,11 +68,11 @@ Phase 0 adds a private evidence index via `python -m analytics.usage_history --d
 
 Usage rollout prioritizes filling forward from the November 18–22 baseline and proving hourly refresh before pre-November 18 backfill. The offline hourly planner selects the previous complete UTC hour as a half-open interval. Finalized block resolution, dispatch caps, and audited publication precede scheduling.
 
-The hourly boundary resolver requires a finalized block at or after the exclusive end, counts each lookup against the fresh RPC cap, and calls the reservation hook before dispatch. Synthetic validation proves exact boundary selection and stops before a third request with a cap of two. A durable live reservation hook and coordinated log/receipt dispatch are still needed.
+The hourly boundary resolver requires a finalized block at or after the exclusive end, counts each lookup against the fresh RPC cap, and calls the reservation hook before dispatch. Synthetic validation proves exact boundary selection and stops before a third request with a cap of two.
 
-The local hourly authority commits lane debits in SQLite before dispatch. Identical retries retain consumed allowance; an ambiguous failed lookup stays charged. Keep this authority outside replay backups. This local slice still needs campaign lifetime coordination and guarded live acquisition.
+The local hourly authority commits lane debits in SQLite before dispatch. Identical retries retain consumed allowance; an ambiguous failed lookup stays charged. Keep this authority outside replay backups.
 
-Guarded campaign dispatch now accepts an hourly reservation hook. It checks the campaign lifetime cap first, then the hourly cap, then persists the campaign charge before sending the RPC. Synthetic tests deny log and receipt dispatch and confirm the campaign counters match actual calls. An hourly campaign entry point still needs a reviewed sub-day scope contract and a durable ledger binding.
+Guarded campaign dispatch now accepts an hourly reservation hook. It checks the campaign lifetime cap first, then the hourly cap, then persists the campaign charge before sending the RPC. Synthetic tests deny log and receipt dispatch and confirm the campaign counters match actual calls.
 
 Local `analytics.pipeline run-hour` accepts a pinned single-hour campaign on the anonymous Tempo mainnet endpoint. It reserves against both ledgers before source dispatch and verifies exact finalized boundaries through the guarded campaign. The hourly ledger must survive restore; a missing ledger on a started campaign blocks resume. There is no unattended schedule.
 

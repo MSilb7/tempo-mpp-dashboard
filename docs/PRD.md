@@ -1,5 +1,7 @@
 # Product brief
 
+The maintained [Usage map](ARCHITECTURE.md) must explain selection, transformations into released aggregates, attribution and measurement limits. Keep table grains and diagrams current through [same-change checks and daily review](PIPELINE_MAINTENANCE.md).
+
 ## Dashboard address drilldowns
 
 Tool rows expose public settlement recipients. App and tool rows in the explicit private view expose payer rankings. Keep attribution and comparison details separate; show Largest payer share in the table and Gini in concentration details.

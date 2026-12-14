@@ -53,13 +53,17 @@ def plan(as_of, scope_sha256, budgets, pending_days=(), reconciliation_days=2, b
     return result
 
 
+def ensure_schema(connection):
+    connection.execute(
+        'CREATE TABLE IF NOT EXISTS daily_plans (run_id TEXT PRIMARY KEY, manifest TEXT NOT NULL)'
+    )
+
+
 def register_local(database, planned_run):
     """Bind a planner-generated run to its original content across retries."""
     manifest = json.dumps(planned_run, sort_keys=True, separators=(',', ':'))
     with closing(sqlite3.connect(database)) as connection, connection:
-        connection.execute(
-            'CREATE TABLE IF NOT EXISTS daily_plans (run_id TEXT PRIMARY KEY, manifest TEXT NOT NULL)'
-        )
+        ensure_schema(connection)
         connection.execute(
             'INSERT INTO daily_plans VALUES (?, ?) ON CONFLICT(run_id) DO NOTHING',
             (planned_run['runId'], manifest),

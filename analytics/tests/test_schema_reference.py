@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,6 +19,9 @@ class SchemaReferenceTests(unittest.TestCase):
     def test_real_initializers_and_model_lineage(self):
         for table in ('transfers', 'payment_assertions', 'funding_allocations', 'acquisition_manifests'):
             self.assertIn(f'### `raw.{table}`', self.reference)
+        for table in ('daily.daily_plans', 'hourly.hours', 'hourly.consumed', 'history.history_scope',
+                      'history.manifests', 'history.facts', 'history.fact_sources'):
+            self.assertIn(f'### `{table}`', self.reference)
         self.assertEqual(self.reference.count('### `checkpoint.'), 3)
         self.assertEqual(self.reference.count('### `tempo.'), len(list((ROOT / 'analytics/models').rglob('*.sql'))))
         self.assertIn('| `amount_atomic` | `DECIMAL(38,0)` | no |', self.reference)
@@ -61,6 +65,21 @@ class SchemaReferenceTests(unittest.TestCase):
                 self.assertEqual(main(['--check', '--output', str(output)]), 1)
                 self.assertEqual(main(['--write', '--output', str(output)]), 0)
                 self.assertEqual(main(['--check', '--output', str(output)]), 0)
+
+    def test_literal_table_declarations_are_documented(self):
+        # Catch a new store even if its author forgot to register its initializer.
+        # Only conventional literal project DDL is covered, not dynamic SQL.
+        ddl = re.compile(r'\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w.]+)\s*\(', re.I)
+        tables = set(re.findall(r'^### `([\w.]+)`$', self.reference, re.M))
+        sqlite_names = {name.split('.', 1)[1] for name in tables
+                        if not name.startswith(('raw.', 'tempo.'))}
+        for path in (ROOT / 'analytics').rglob('*.py'):
+            if 'tests' in path.relative_to(ROOT).parts:
+                continue
+            for name in ddl.findall(path.read_text()):
+                with self.subTest(source=path.name, table=name):
+                    self.assertIn(name, tables if '.' in name else sqlite_names,
+                                  'Register the schema initializer in analytics.schema_reference')
 
     def test_initializer_and_model_inventory_changes_are_derived(self):
         # Run a copied implementation, changing its real DDL/model inputs rather

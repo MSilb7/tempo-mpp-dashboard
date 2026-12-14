@@ -634,3 +634,9 @@ The November 23 live backfill used the existing anonymous source and retained it
 The first supervised hour used 42 boundary RPCs and 45 guarded campaign RPCs, including one log query and 12 receipt requests. SQLMesh produced 12 payments and $0.073500 nominal USD. The 67 pending candidates remain explicit. Import replay preserved the ledger and publication; the overlapping index import added zero receipts and zero movements.
 
 Hourly acquisition now rejects the legacy and guarded entry points when they lack hourly metering. A synthetic test verifies both reject before making any RPC.
+
+## Usage map verification — 2026-12-14
+
+On base `2be4800`, SHA-256 of the [hosted public JSON](https://tempo-mpp-observatory.msilb7.workers.dev/public-data.json) matched the [five-day release digest](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11). This checks the data asset only. The November 23 index and supervised hour above remain separate. No chain acquisition or deployment was performed.
+
+The old schema check passed despite omitting daily registration, hourly reservations and history. Shared empty initializers now cover their seven tables. Regeneration and a clean check passed alongside JSON parsing, JavaScript syntax, offline ingestion and 92 Node tests. All 16 schema, daily, hourly and history tests passed. The existing daily quality review was configured active at 06:00 with a pointer to CONTINUOUS_QUALITY.md. Execution of the expanded checklist remains to be observed after integration.

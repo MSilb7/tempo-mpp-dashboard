@@ -17,6 +17,50 @@
 
 Do not mount an R2 object containing DuckDB as a shared writable database. Do not infer that a catalog refresh or a merged model change refreshed the hosted payment data.
 
+## Backfill records and keys
+
+Prefixes below identify separate SQLite stores in the [generated schema](DATA_SCHEMA.md). Relationships are application joins. The daily and hourly paths have separate run identities.
+
+```mermaid
+erDiagram
+    DAILY_PLANS {
+        TEXT run_id PK
+        TEXT manifest
+    }
+    HOURS ||--|{ CONSUMED : meters
+    HOURS {
+        TEXT id PK
+        TEXT manifest
+    }
+    CONSUMED {
+        TEXT id PK
+        TEXT lane PK
+        INTEGER rpc
+        INTEGER logs
+        INTEGER receipts
+    }
+    HISTORY_SCOPE ||--o{ MANIFESTS : bounds
+    MANIFESTS ||--o{ FACT_SOURCES : contributes
+    FACTS ||--|{ FACT_SOURCES : observed_in
+    MANIFESTS {
+        TEXT id PK
+        TEXT coverage
+    }
+    FACTS {
+        TEXT kind PK
+        TEXT id PK
+        TEXT evidence
+    }
+    FACT_SOURCES {
+        TEXT kind PK
+        TEXT fact_id PK
+        TEXT manifest_id PK
+    }
+```
+
+- [Daily](../analytics/daily_plan.py) binds a run ID to immutable plan content. Registration alone grants no dispatch. [Hourly](../analytics/hourly_budget.py) tracks consumed attempts per run and lane. Reserve before dispatch and keep debits on timeout. Campaign counters remain independently enforced. Never restore spent allowance from evidence.
+- [History](../analytics/usage_history.py) binds a database to one chain and synthetic/live mode. One manifest digest can support many facts and one fact can recur across manifests. Join on `(kind, fact_id) = (kind, id)` and `manifest_id = manifests.id`. IDs are transaction hashes for receipts and canonical movement IDs for movements. Count facts before joining sources. Exact replay adds nothing and conflicting overlap rolls back.
+
 ## Warehouse grains and relationships
 
 | Tables / models | Grain and purpose | Owning implementation |
@@ -32,6 +76,11 @@ Do not mount an R2 object containing DuckDB as a shared writable database. Do no
 | `raw.funding_policies`, `raw.funding_result` | Versioned funding policy and retained computed report, including provenance/uncertainties in JSON. | [funding_workflow.py](../analytics/funding_workflow.py) |
 | `raw.funding_allocations` | One modeled allocation portion of a wallet/token movement to a funding origin. One transfer can have several origin portions. | [funding workflow](../analytics/funding_workflow.py), [FIFO](../analytics/fifo.py) |
 | `raw.acquisition_manifests`, `raw.acquisition_current` | Immutable campaign manifest versions and the currently bound version. Manifest scope and pending coverage are assertions audited against retained evidence. | [acquisition.py](../analytics/acquisition.py) |
+| `raw.acquisition_composition` | One bound composition with membership and status per composition warehouse. | [composition](../analytics/composition.py) |
+| `raw.public_client_state`, `raw.public_catalog_state` | Singleton reference snapshots for client IDs and catalog/token inputs. | [reference loader](../analytics/public_metrics.py) |
+| `raw.public_client_map`, `raw.public_service_map`, `raw.public_valuations` | One mapping per client fingerprint, chain-scoped service ID or token respectively. | [resolution](ARCHITECTURE.md#how-do-we-name-each-end-of-a-payment) |
+| `tempo.public_payment_facts` | One eligible non-self transfer with both mapping outcomes and nullable micro-USD. Contains private identifiers despite its name. | [facts](../analytics/models/public_payment_facts.sql) |
+| `tempo.public_daily_client_metrics`, `tempo.public_daily_tool_metrics`, `tempo.public_daily_client_server_metrics` | UTC date and token by client, tool or pair. Three views of the same payments. Never add their totals together. | [model lineage](DATA_SCHEMA.md#sqlmesh-model-lineage) |
 | `raw.calendar`, `raw.store`, `raw.attribution_state` | Observed/model dates and local store/build bookkeeping; not user, transaction or adoption records. | [schema.py](../analytics/schema.py), [snapshots.py](../analytics/snapshots.py), [attribution.py](../analytics/attribution.py) |
 | `tempo.enriched_transfers` | One eligible transfer with effective service category and label provenance. Originating interface remains unknown. | [model](../analytics/models/enriched_transfers.sql) |
 | `tempo.daily_metrics`, `tempo.rolling_7d` | Date/token/category aggregates; rolling counts recompute membership over the window, not a sum of daily distincts. | [daily](../analytics/models/daily_metrics.sql), [rolling](../analytics/models/rolling_7d.sql) |
@@ -66,7 +115,7 @@ Exact JSON fields remain in their validators/producers; copying them into this t
 | Catalog snapshot/pointers | [catalog](../analytics/catalog.py) | Current declared realm identities, review/freshness; unknown/shared gateway remain explicit. |
 | Full audited publication | [workflow](../analytics/workflow.py), [audits](../analytics/audits.py), [attribution audit](../analytics/attribution_audit.py) | May contain private evidence; never upload it as the public dashboard JSON. |
 | Minimized local dashboard projection | [dashboard](../analytics/dashboard.py) | Evidence-aware local preview, with explicit live/private opt-in. |
-| Public aggregate v1–v4 | [exporter](../analytics/public_site.py), [deployment guard](../deploy/cloudflare-static.mjs) | Only approved aggregate fields; v4 explicitly adds public chain/recipient address groups per service/window/day, excluding payer identities and private labels. Catalog/coverage contracts are validated. |
+| Public aggregate v1–v5 | [exporter](../analytics/public_site.py), [deployment guard](../deploy/cloudflare-static.mjs) | Only approved aggregate fields; v4 explicitly adds public chain/recipient address groups per service/window/day, excluding payer identities and private labels. V5 adds client, tool and edge aggregates under the [graph guard](../deploy/graph-contract.mjs). |
 | Verified recovery object storage | [transport](../analytics/object_backups.py), [runbook](OBJECT_STORAGE.md) | Content-addressed warehouse bundle objects; full readback and pinned-manifest restore, no public serving or whole-pipeline claim. |
 | Local recovery bundle | [recovery](../analytics/recovery.py), [runbook](RECOVERY.md) | Trusted hash/version-verified warehouse restore; excludes external campaign ledger/catalog and remote state backup. |
 
