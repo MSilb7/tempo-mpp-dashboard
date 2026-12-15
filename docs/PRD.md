@@ -1,5 +1,7 @@
 # Product brief
 
+A [provisional recent window](BROAD_REPLAY.md#shortest-path-to-a-live-ish-dashboard) can be evaluated independently of November catch-up. Require audited coverage and a separate comparison release. Never present missing hours as zero or targeted and broad selection as one continuous population.
+
 ## Historical coverage · December 15, 2026
 
 The first broad restart hour passed the verification gate. Maintain the gate for subsequent historical work. Count each transaction once across overlapping discovery scopes and preserve log identity for payments.

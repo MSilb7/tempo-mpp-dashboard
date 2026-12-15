@@ -8,12 +8,14 @@
 
 ### How should we broaden coverage?
 
+[Reproduce the first hour and check the gap between verification and publication](BROAD_REPLAY.md). Dashed lines indicate planned work.
+
 **Broad discovery is implemented as a separate campaign mode.** [Inspect the search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) before relying on any historical job. See the [operator contract](CAMPAIGN_INGESTION.md#broad-mpp-discovery). The targeted path below describes the original sample. A missing or unfamiliar app or tool must never remove a payment. In targeted mode the upstream fingerprint filter misses entire transactions even though the warehouse [preserves unknown pairs](../analytics/tests/test_client_server.py) once acquired. Labels alone cannot recover those omissions.
 
 ```mermaid
 flowchart TD
   Hour["Private hourly cursor from Dec 14 at 20:00 UTC"] --> Scope["Require broad selectors"]
-  HistoryPlan["Future historical jobs · paused"] -.-> Scope
+  HistoryPlan["Nov 18 first hour complete · further scans unscheduled"] --> Scope
   Scope --> Scan
   Scan["Bounded memo log search across token emitters"] --> Save["Preserve candidate evidence and observed gaps"]
   Save --> PendingBroad["Preserve unverified candidates for later work"]
@@ -21,6 +23,10 @@ flowchart TD
   Archive["Retained targeted manifests · no new discovery"] --> Batch
   Batch --> Replay["Replay receipt, block and discovery evidence"]
   Replay --> Supplement["Private supplement · separate from warehouse"]
+  Supplement --> Check["Offline receipt reconciliation"]
+  Verify --> Prefix["Original manifest and warehouse prefix"]
+  Prefix --> Check
+  Check -.-> Projection["Proposed broad projection and provisional release"]
   Batch -->|Provider congestion| Cooldown["Save cooldown and reduce request rate"]
   Cooldown -->|Resume when eligible| Batch
   Batch --> Retry["Retry failures singly · keep quarantine pending"]

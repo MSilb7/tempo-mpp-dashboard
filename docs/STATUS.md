@@ -1,5 +1,9 @@
 # Current state
 
+## Release readiness · December 15, 2026
+
+[Replay and release checklist](BROAD_REPLAY.md). At 05:50 UTC both private verification queues were clear. For the nine consecutive broad hours ending 05:00 UTC, 5,236 receipts replayed, 108 in original warehouse publications and 5,128 supplemental. The hosted JSON still matches the November 18–22 release. Next, build a separate recent broad projection with receipt-level reconciliation and provisional interval support.
+
 ## Broad restart · December 15, 2026
 
 Both existing queues cleared. The [first broad historical hour](EVIDENCE.md#broad-restart--december-15-2026) completed privately. The separate cursor in ignored `.local/broad-history-nov18-30` points to November 18 at 01:00 UTC. Its original manifest reports 12 verified. The adjacent supplement and replay log account for all 450. Keep the hourly worker running. No recurring historical scan or release was enabled.

@@ -1,5 +1,7 @@
 # Pipeline data dictionary
 
+The [broad replay report](BROAD_REPLAY.md) has one row per UTC hour. For a successful replay, discovered transactions equal original warehouse receipts plus supplemental receipts. Eligible movements count positive non-self MPP-v1 transfer events independently. This is an offline diagnostic, outside the serving schema.
+
 ## Private verification supplement
 
 - `pace.json` stores the next pass attempt cap (`groupLimit`), pre-request delay in milliseconds, congestion strikes and earliest resume time in epoch milliseconds. Status includes the same fields under `pace`.

@@ -1,5 +1,7 @@
 # Technical design
 
+The [read-only broad reconciliation](BROAD_REPLAY.md) compares the original warehouse publication with independently replayed supplemental receipts over explicit contiguous UTC hours. It never changes the source manifest or a serving file. See the proposed separate projection and promotion gates there.
+
 ## Historical overlap replay · December 15, 2026
 
 The first historical shard used a private, single-hour adaptation of the verifier with independent snapshot references and index, sharing the free budget, pause, pacing and writer lock. Replay the original raw receipts with broad token selection and require exact candidate evidence before reusing a hash. Preserve original source digests. The historical supplement has no warehouse or serving side effects.

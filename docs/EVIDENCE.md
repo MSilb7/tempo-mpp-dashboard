@@ -1,5 +1,9 @@
 # Research basis
 
+## Broad readiness · December 15, 2026
+
+[Offline commands and scope](BROAD_REPLAY.md). The nine broad hourly publications ending at 05:00 UTC each included 12 receipts. Read-only counts from raw.receipt_evidence in all nine DuckDB files independently confirmed 108. Full replay found 5,236 eligible movements in 5,236 transactions. The newest hour had 402, of which 390 were supplemental. The November restart separately replayed 450, including 438 supplemental. The hosted JSON SHA-256 matched the [approved release](PUBLIC_DEPLOYMENT.md). The synthetic check rejects missing hours, missing supplemental coverage and changed artifacts. All 107 Node tests and the generated schema comparison passed.
+
 ## Broad restart · December 15, 2026
 
 Offline replay at 05:28 UTC cleared 6,750 transactions across 12 hourly inputs and 37,610 across the ten retained November campaigns. Both ranges were contiguous with complete windows, no quarantine and zero pending. The last three broad hours reached full discovered coverage within 23 minutes of close. The newest contained 402 transactions.

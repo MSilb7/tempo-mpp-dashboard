@@ -11,6 +11,8 @@
 
 ## Active work and blockers
 
+**Release gap.** [Reproduce the broad restart and check readiness](BROAD_REPLAY.md). The nine-hour replay through 05:00 UTC verified 5,236 transactions, only 108 of which appear in the original warehouse publications. Build a separate broad projection before public promotion.
+
 **Broad historical discovery resumed for one hour.** Both original queues drained. The [November 18 replay](EVIDENCE.md#broad-restart--december-15-2026) verified all 450 discovered transactions from 00:00–01:00 UTC. No recurring history trigger is installed.
 
 1. **Next historical hour.** Start at 01:00 UTC only after rechecking [fresh priority and overlap handling](FREE_VERIFICATION.md#resume-history). Extend the single-hour replay procedure for new shards before scheduling. Preserve prior budgets and the free-only policy.
