@@ -20,6 +20,8 @@ The [Usage map](ARCHITECTURE.md) follows acquisition through the hosted v5 graph
 
 ## Activity breakdowns
 
+The shared display clock also formats the broad snapshot headline. Explicit UTC dates still select precomputed periods. The browser uses existing identity statuses for explanations without changing registry data.
+
 The public chart uses filtered daily graph rows for calendar comparisons and existing service breakdowns for minutes and hours. The graph has no intraday app dimension. Distinct counts stay in Total. Rank the ten largest resolved groups across the selection by the chosen measure, keeping separate unmatched, missing and shared groups. Fold the remaining resolved tail into Other using integer arithmetic. Break lines at missing observations. Dense views above 500 observed buckets use lines.
 
 ### Proposed mapping updates

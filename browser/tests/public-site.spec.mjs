@@ -59,6 +59,7 @@ test('public BI synchronizes chart, precomputed counts, sorting and window filte
 
   await expect(page.locator('#acquisition-panel')).toBeHidden();
   await expect(page.locator('#amount')).toHaveText('11.5 SYN');
+  await expect(page.locator('#chart-zone')).toBeHidden();
   await expect(page.locator('#payment-count')).toHaveText('4');
   await expect(page.locator('#tx-count')).toHaveText('3');
   await expect(page.locator('#payer-count')).toHaveText('1');
@@ -771,4 +772,30 @@ test('dense grouped lines support keyboard inspection',async({page,previewURL})=
   await expect(page.locator('#activity-chart [role=tooltip]')).toContainText('00:01 UTC');
   await slider.press('Escape');
   await expect(page.locator('#activity-chart [role=tooltip]')).toBeHidden();
+});
+
+test('shared time filter switches the coverage clock and hourly labels without changing UTC dates',async({page,previewURL},info)=>{
+  const source=usageData({days:1});
+  source.schemaVersion=6;
+  source.release='public-broad-usage-v6';
+  const acquisition=acquisitionData().coverage.acquisition;
+  source.coverage.acquisition={...acquisition,schemaVersion:3,method:'broad-hourly-v1',
+    scope:'native-mpp-v1-all-fingerprints',requestedDays:[{...acquisition.requestedDays[0],
+      status:'provisional',fromUtc:'2026-01-05T00:00:00Z',untilUtc:'2026-01-05T02:00:00Z'}]};
+  await openPublic(page,previewURL,source);
+  const zone=page.locator('#filter-panel').getByLabel('Time zone');
+  await expect(zone).toHaveValue('utc');
+  expect((await zone.boundingBox()).y).toBe((await page.locator('#cadence').boundingBox()).y);
+  await zone.selectOption('local');
+  await expect(page.locator('#coverage-summary')).toContainText('Jan 4, 2026, 19:00 GMT-5');
+  await expect(page.locator('#cadence option:checked')).toHaveText('Hour (local)');
+  await expect(page.locator('#from')).toHaveValue('2026-01-05');
+  await page.locator('#filter-panel').screenshot({path:info.outputPath('time-filter.png')});
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#filter-panel summary').click();
+  await expect(zone).toHaveValue('local');
+  await zone.selectOption('utc');
+  await expect(page.locator('#coverage-summary')).toContainText('Jan 5, 2026, 00:00:00 UTC');
+  await expect(page.locator('#payment-count')).toHaveText('4');
+  expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
 });
