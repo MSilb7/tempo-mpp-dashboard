@@ -1,5 +1,7 @@
 # Daily production refresh plan
 
+The [free verification supplement](FREE_VERIFICATION.md) runs privately on the local hourly inputs. Its schedule and recovery procedure are independent of the proposed daily publication plan below.
+
 Assessment: December 11, 2026. Daily refresh is the recommended starting cadence. This is an implementation plan, not an enabled schedule or authorization for paid services. Preserve the selected MotherDuck Lite direction and local DuckDB development. The live site remains the verified frozen five-day release.
 
 ## Target behavior

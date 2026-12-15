@@ -1,5 +1,25 @@
 # Research basis
 
+## Broad readiness · December 15, 2026
+
+[Offline commands and scope](BROAD_REPLAY.md). The nine broad hourly publications ending at 05:00 UTC each included 12 receipts. Read-only counts from raw.receipt_evidence in all nine DuckDB files independently confirmed 108. Full replay found 5,236 eligible movements in 5,236 transactions. The newest hour had 402, of which 390 were supplemental. The November restart separately replayed 450, including 438 supplemental. The hosted JSON SHA-256 matched the [approved release](PUBLIC_DEPLOYMENT.md). The synthetic check rejects missing hours, missing supplemental coverage and changed artifacts. All 107 Node tests and the generated schema comparison passed.
+
+## Broad restart · December 15, 2026
+
+Offline replay at 05:28 UTC cleared 6,750 transactions across 12 hourly inputs and 37,610 across the ten retained November campaigns. Both ranges were contiguous with complete windows, no quarantine and zero pending. The last three broad hours reached full discovered coverage within 23 minutes of close. The newest contained 402 transactions.
+
+A separate November 18 00:00–01:00 UTC broad scan queried four of four windows. Of 450 transaction hashes, 119 overlapped the targeted campaign. One overlap was in the 12 newly verified prefix receipts. Replaying 118 additional stored receipts under broad selectors and verifying 320 more through the shared free ledger closed the remaining 438. The supplemental pass took 82 HTTP requests and 1,003 logical calls. Offline replay at 05:30 UTC confirmed no gap in this shard. The 331 additional hashes are transactions, not a payment count or chain completeness estimate.
+
+## Adaptive verification · December 14, 2026 ET
+
+The pilot guard held 672 of 684 newest receipts pending. The first adaptive run completed 1,000 attempts in 69.5 seconds with 250 HTTP requests and 2,911 logical calls. It closed that hour and raised the next limit to 2,000 with a 150 ms delay. No provider throttle was seen in this run. Offline tests cover HTTP and JSON-RPC throttles, payment challenges, Retry-After dates and seconds, persistence of the cooldown and clean recovery. All 106 Node tests and the generated schema check passed.
+
+## Free RPC batch validation · December 14, 2026
+
+An anonymous two-method probe returned both results. Four staged runs verified 100, 250, 500 and 1,150 retained transactions in approximately 5.0, 15.6, 24.8 and 50.4 seconds of worker time. Across 83 groups, 534 HTTP requests carried 6,079 logical calls against 6,415 reserved. All 2,000 receipts replayed offline. The first scheduled invocation respected the rolling ceiling without dispatch. This measures a short burst at one public endpoint. It establishes neither sustained capacity nor complete discovery. No new public data was released.
+
+The same evening, offline replay found 5,150 candidates in nine hourly inputs with 3,042 still pending. The November 18–30 targeted campaigns held 37,610 candidates and 3,592 verified transactions. Four additional November 23 pilot receipts matched pending hashes and passed replay against the daily evidence. This left 34,014 historical and 37,056 combined pending. All counts are transactions. The hourly and daily inputs passed disjoint hash checks. The targeted days still require broad rescans.
+
 ## Dashboard address drilldowns
 
 All three final-head CI gates passed for [PR #58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58). Desktop and mobile checks verified the hosted recipient drilldown, separate attribution and comparison disclosures, largest payer share and Gini. The private payer route returned 404 publicly. The explicit loopback view passed app and tool payer acceptance against the audited five-day data. The public JSON digest matched the prior release byte-for-byte. The [release record](PUBLIC_DEPLOYMENT.md) documents deployment and rollback.

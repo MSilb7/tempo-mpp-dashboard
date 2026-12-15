@@ -1,19 +1,21 @@
 # Start here · Tempo MPP
 
-**Checked December 14, 2026** against [main at 19fb258](https://github.com/MSilb7/tempo-mpp-dashboard/commit/19fb25843d97aaeef64d48970e3c8705e1bf7c9d). In GitHub, select **main** and check [newer commits](https://github.com/MSilb7/tempo-mpp-dashboard/commits/main/) before relying on this snapshot. The November wallet checkpoint describes an older prototype.
+**Checked December 15, 2026** against [main at 3bed0e4](https://github.com/MSilb7/tempo-mpp-dashboard/commit/3bed0e4b20375f2d2bf96a0eddbec9986010fdaa). In GitHub, select **main** and check [newer commits](https://github.com/MSilb7/tempo-mpp-dashboard/commits/main/) before relying on this snapshot. The November wallet checkpoint describes an older prototype.
 
 **Goal** — Show how payment activity on Tempo varies by app, tool and time, and how much of that activity we can reliably identify. Start with [Usage and its measurement limits](ARCHITECTURE.md). Growth and Funding follow Usage validation. See the [product decisions](PRD.md) and [technical design](TECHNICAL_DESIGN.md).
 
 ## What the screen shows
 
 - **Public** — Open the [dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/) and check the date range. The [last verified release](PUBLIC_DEPLOYMENT.md) covers November 18–22 only, a targeted sample with recipient drilldowns ([#58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58)). Refresh is manual. Payer rankings stay private. The [local preview](DASHBOARD_TESTING.md) defaults to invented data.
-- **Private** — [December 14 evidence](EVIDENCE.md#search-scope-checks--december-14-2026) records a manually triggered 20:00 UTC hour. All four windows were queried. Of 603 candidates, 12 were verified and 591 remained pending. Continuing scheduler health and later counts are unverified. Use the newest dated [status entries](STATUS.md) over older planning notes about scheduling.
+- **Private** — [Adaptive free verification](FREE_VERIFICATION.md#adaptive-rate-control) cleared all 684 candidates for the hour ending December 15 at 03:00 UTC. See [measured throughput](EVIDENCE.md#adaptive-verification--december-14-2026-et) and check the current runner status. The supplement remains separate from the warehouse and release.
 
 ## Active work and blockers
 
-**Historical backfill is paused until explicitly resumed.** Broad discovery now searches native MPP-v1 across tokens and fingerprints. A completed targeted search still misses candidates. November 23–30 had only 192 of 20,138 candidates verified. Neither sample supports chain-wide adoption claims.
+**Release gap.** [Reproduce the broad restart and check readiness](BROAD_REPLAY.md). The nine-hour replay through 05:00 UTC verified 5,236 transactions, only 108 of which appear in the original warehouse publications. Build a separate broad projection before public promotion.
 
-1. **Next, assess capacity.** Compare pending receipts with existing limits using the [refresh plan](PRODUCTION_REFRESH.md). Preserve pending work and consumed budgets. No paid calls, cap increases or deployment follow from this handoff.
+**Broad historical discovery resumed for one hour.** Both original queues drained. The [November 18 replay](EVIDENCE.md#broad-restart--december-15-2026) verified all 450 discovered transactions from 00:00–01:00 UTC. No recurring history trigger is installed.
+
+1. **Next historical hour.** Start at 01:00 UTC only after rechecking [fresh priority and overlap handling](FREE_VERIFICATION.md#resume-history). Extend the single-hour replay procedure for new shards before scheduling. Preserve prior budgets and the free-only policy.
 2. **Plan a separate comparison.** Inventory [search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) for November 18–30 and include every targeted day in a future broad rescan. Keep the frozen release intact. Require verified coverage disclosures and review before promotion.
 
 Keep facts, operator claims and inference separate. Addresses can be shared, settlement cannot prove delivery, and transfer volume cannot establish revenue. Keep unknowns visible and raw evidence, credentials and private identifiers out of Git.

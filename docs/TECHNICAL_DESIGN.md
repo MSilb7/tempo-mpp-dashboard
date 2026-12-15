@@ -1,5 +1,13 @@
 # Technical design
 
+The [read-only broad reconciliation](BROAD_REPLAY.md) compares the original warehouse publication with independently replayed supplemental receipts over explicit contiguous UTC hours. It never changes the source manifest or a serving file. See the proposed separate projection and promotion gates there.
+
+## Historical overlap replay · December 15, 2026
+
+The first historical shard used a private, single-hour adaptation of the verifier with independent snapshot references and index, sharing the free budget, pause, pacing and writer lock. Replay the original raw receipts with broad token selection and require exact candidate evidence before reusing a hash. Preserve original source digests. The historical supplement has no warehouse or serving side effects.
+
+The [private verifier](FREE_VERIFICATION.md) supplements hourly manifests by digest with replayable snapshots. A rolling budget reserves the worst case before batched requests. [Adaptive pacing](FREE_VERIFICATION.md#adaptive-rate-control) persists provider cooldowns separately from per-hash failures. Match JSON-RPC IDs independently of response order. Validate receipts, membership, finality, canonical blocks, original log evidence, UTC placement and both acquisition anchors. Preserve the original coordinator state and serving boundary.
+
 [Search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) is derived from validated campaign selectors. The CLI flag asserts expected breadth before acquisition. The label is redundant evidence, outside the campaign identity hash. Older records remain readable and declared mismatches fail closed.
 
 [Broad acquisition](CAMPAIGN_INGESTION.md#broad-mpp-discovery) uses paired explicit selectors, receipt-local token discovery and canonical offline replay. It separates a private metadata/version report from payment facts. Unknown version observations cannot assign labels, valuation or payment eligibility. Targeted campaigns retain their previous hashes and selection contract.

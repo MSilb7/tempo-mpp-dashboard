@@ -1,5 +1,15 @@
 # Pipeline data dictionary
 
+The [broad replay report](BROAD_REPLAY.md) has one row per UTC hour. For a successful replay, discovered transactions equal original warehouse receipts plus supplemental receipts. Eligible movements count positive non-self MPP-v1 transfer events independently. This is an offline diagnostic, outside the serving schema.
+
+## Private verification supplement
+
+- `pace.json` stores the next pass attempt cap (`groupLimit`), pre-request delay in milliseconds, congestion strikes and earliest resume time in epoch milliseconds. Status includes the same fields under `pace`.
+- `budget.json` has one rolling reservation per group with epoch milliseconds, logical RPC maximum and receipt attempts.
+- `index.json` keys work by original manifest SHA-256. Each entry retains the UTC hour, search scope, immutable snapshot references and per-hash retry count, reason and next eligible time. Each snapshot covers up to 25 transaction hashes and uses the existing ingestion schema.
+- `retained.json` pins daily campaign paths and digests, optionally with a replayable overlap source.
+- `status.json` records the latest pass and per-hour and retained campaign discovered, pending, quarantined and window completion fields. Quarantine is a subset of pending. Verified equals discovered less pending after replay of both sources. The latest pass counts are not lifetime counts. See [recovery and coverage](FREE_VERIFICATION.md).
+
 ## Broad campaign artifacts
 
 Private campaign checkpoint runs, manifests and new cursor coverage records expose `searchScope`. The [offline inspection command](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) reconstructs broad versus targeted from legacy selectors as well. Campaign identity, public acquisition summaries and SQL columns are unchanged.

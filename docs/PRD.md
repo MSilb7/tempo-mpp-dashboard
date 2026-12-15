@@ -1,5 +1,15 @@
 # Product brief
 
+A [provisional recent window](BROAD_REPLAY.md#shortest-path-to-a-live-ish-dashboard) can be evaluated independently of November catch-up. Require audited coverage and a separate comparison release. Never present missing hours as zero or targeted and broad selection as one continuous population.
+
+## Historical coverage · December 15, 2026
+
+The first broad restart hour passed the verification gate. Maintain the gate for subsequent historical work. Count each transaction once across overlapping discovery scopes and preserve log identity for payments.
+
+## Verification target
+
+Verify every discovered candidate within the next hour using free RPC only. Prioritize new hours, drain retained work with spare capacity and defer broad history until both gates pass. Ramp free-only throughput after clean runs and automatically slow down on provider congestion. Keep payment challenges blocked. Retry transient failures and report persistent exceptions as pending coverage gaps. Never infer chain completeness from the verified share.
+
 Future Usage backfill must cover all native MPP-v1 tokens and any client or server. Each job should expose [search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) separately from hour/day, query size and verification progress. A completed targeted search cannot satisfy broad coverage.
 
 ## Discovery priority · December 14, 2026
