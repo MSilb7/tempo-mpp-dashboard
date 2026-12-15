@@ -21,6 +21,8 @@ flowchart TD
   Archive["Retained targeted manifests · no new discovery"] --> Batch
   Batch --> Replay["Replay receipt, block and discovery evidence"]
   Replay --> Supplement["Private supplement · separate from warehouse"]
+  Batch -->|Provider congestion| Cooldown["Save cooldown and reduce request rate"]
+  Cooldown -->|Resume when eligible| Batch
   Batch --> Retry["Retry failures singly · keep quarantine pending"]
   Save --> Versions["Review unknown versions outside v1 totals"]
   Save --> Verify["Check native token identity, receipt and movement"]

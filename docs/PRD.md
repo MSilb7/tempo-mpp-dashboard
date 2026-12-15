@@ -2,7 +2,7 @@
 
 ## Verification target
 
-Verify every discovered candidate within the next hour using free RPC only. Prioritize new hours, drain retained work with spare capacity and defer broad history until both gates pass. Retry transient failures and report persistent exceptions as pending coverage gaps. Never infer chain completeness from the verified share.
+Verify every discovered candidate within the next hour using free RPC only. Prioritize new hours, drain retained work with spare capacity and defer broad history until both gates pass. Ramp free-only throughput after clean runs and automatically slow down on provider congestion. Keep payment challenges blocked. Retry transient failures and report persistent exceptions as pending coverage gaps. Never infer chain completeness from the verified share.
 
 Future Usage backfill must cover all native MPP-v1 tokens and any client or server. Each job should expose [search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) separately from hour/day, query size and verification progress. A completed targeted search cannot satisfy broad coverage.
 

@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { atomicMemoWrite as save } from '../lib/memo-discover.mjs';
 import { validateCampaignManifest, validateSnapshots, campaignSearch } from '../lib/memo-campaign.mjs';
 import { ingest } from '../lib/ingest.mjs';
-import { endpoint, freeRpc, reserve, limits } from '../lib/free-rpc.mjs';
+import { endpoint, freeRpc, reserve, limits, initialPace, speedUp, slowDown, Congestion } from '../lib/free-rpc.mjs';
 
 process.umask(0o077);
 const [mode, path, ...roots] = process.argv.slice(2);
@@ -23,8 +23,9 @@ if (mode === 'init') {
   await save(indexFile, {});
   process.exit(0);
 }
-const limit = Number(process.env.VERIFY_LIMIT || 2000);
-if (!Number.isInteger(limit) || limit < 1 || limit > 2000) throw new Error('Invalid run size');
+const paceFile = join(home,'pace.json');
+const maxRun = Number(process.env.VERIFY_LIMIT || 4000);
+if (!Number.isInteger(maxRun) || maxRun < 1 || maxRun > 4000) throw new Error('Invalid run size');
 
 async function sources(index) {
   const jobs = [];
@@ -99,12 +100,21 @@ async function sources(index) {
 }
 
 async function run() {
+  let pace = (await readdir(home)).includes('pace.json') ? await read(paceFile) : initialPace;
+  if (![pace.groupLimit,pace.delayMs,pace.strikes,pace.resumeAt].every(n => Number.isSafeInteger(n) && n >= 0) ||
+      pace.groupLimit < 25 || pace.groupLimit > 4000 || pace.delayMs < 100 || pace.delayMs > 2000)
+    throw new Error('Invalid pace');
+  const limit = Math.min(maxRun,pace.groupLimit);
   let ledger = await read(ledgerFile);
   const index = await read(indexFile);
   const {jobs,unavailable} = await sources(index);
   const start = Date.now();
   let attempted = 0, verified = 0, http = 0, rpc = 0;
   const status = async reason => {
+    if (['run bound','queue scanned','rolling hour budget'].includes(reason) && verified > 0) {
+      pace = speedUp(pace,verified);
+      await save(paceFile,pace);
+    }
     const coverage = jobs.map(({hour,searchScope,m,pending,record,segmentUnit}) => ({
       hour,endUtc:m.config.segments.at(-1).endUtc,segmentUnit,searchScope,windowsComplete:m.windows.every(w => w.queryCompleted),
       discovered:m.windows.reduce((n,w) => n + w.candidateHashes.length,0),
@@ -112,11 +122,12 @@ async function run() {
     }));
     const hours = coverage.filter(c => c.segmentUnit === 'hour');
     const retained = coverage.filter(c => c.segmentUnit === 'day');
-    const summary = {at:new Date().toISOString(),reason,attempted,verified,http,rpc,ms:Date.now()-start,unavailable,hours,retained};
+    const summary = {at:new Date().toISOString(),reason,pace,attempted,verified,http,rpc,ms:Date.now()-start,unavailable,hours,retained};
     await save(join(home,'status.json'),summary);
     console.log(JSON.stringify(summary));
   };
   if (mode === 'audit') return status('offline replay');
+  if (Date.now() < pace.resumeAt) return status('cooldown');
   for (const {m,record,pending,candidates} of jobs) {
     if (!pending.length) continue;
     const ready = pending.filter(h => !record.failures[h]);
@@ -139,7 +150,7 @@ async function run() {
       if (!ledger) throw new Error('Budget denied');
       await save(ledgerFile,ledger);
       attempted += hashes.length;
-      const request = freeRpc(stats);
+      const request = freeRpc(stats,25,fetch,pace.delayMs);
       let ref;
       try {
         const snapshot = await ingest({chainId:'4217',tokens:m.config.tokens,transactionHashes:hashes},
@@ -155,8 +166,13 @@ async function run() {
       } catch (err) {
         http += stats.http;
         rpc += stats.rpc;
+        if (err instanceof Congestion || err.name === 'TimeoutError') {
+          pace = slowDown(pace,err);
+          await save(paceFile,pace);
+          return status(err instanceof Congestion ? err.message : 'Timeout');
+        }
         const reason = /^HTTP \d+$/.test(err.message) ? err.message : err.name;
-        if (reason === 'HTTP 402' || reason === 'HTTP 429' || err.message === 'Campaign anchor changed') {
+        if (reason === 'HTTP 402' || err.message === 'Campaign anchor changed') {
           await save(join(home,'paused.json'),{reason,at:Date.now()});
         } else {
           for (const h of hashes) {

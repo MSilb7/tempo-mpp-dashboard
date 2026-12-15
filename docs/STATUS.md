@@ -1,5 +1,9 @@
 # Current state
 
+## Adaptive drain · December 14, 2026 ET
+
+The [free worker](FREE_VERIFICATION.md#adaptive-rate-control) now ramps up after clean passes and backs off on provider congestion. The first adaptive pass completed 1,000 receipts, including the remaining 672 of the newest 684. Through 03:00 UTC December 15, 2,714 hourly and 34,014 retained transactions remained pending after this pass. Read current status before acting. Keep new historical discovery paused until both queues and freshness checks pass.
+
 ## Free verification · December 14, 2026
 
 The [supplemental worker](FREE_VERIFICATION.md) is active locally every five minutes. The first four staged runs verified 2,000 pending receipts. Offline replay through the 01:00 UTC December 15 hour found four consecutive broad hours at 100% of discovered transactions. Across the pilot and eight cursor hours 3,042 remained pending. The ten retained November campaigns add 34,014 pending after overlap replay. All 37,056 are queued for verification. These are point-in-time counts. Inspect the private status for current coverage. Keep historical discovery paused until the [resumption checks](FREE_VERIFICATION.md#resume-history) pass. The five-day public release and original campaign budgets remain unchanged.

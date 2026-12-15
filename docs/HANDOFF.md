@@ -7,11 +7,11 @@
 ## What the screen shows
 
 - **Public** — Open the [dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/) and check the date range. The [last verified release](PUBLIC_DEPLOYMENT.md) covers November 18–22 only, a targeted sample with recipient drilldowns ([#58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58)). Refresh is manual. Payer rankings stay private. The [local preview](DASHBOARD_TESTING.md) defaults to invented data.
-- **Private** — [Free batch verification](EVIDENCE.md#free-rpc-batch-validation--december-14-2026) completed 2,000 more receipts. Replay through December 15 at 02:00 UTC showed all 1,814 candidates verified across the last four hours. Check the [live status procedure](FREE_VERIFICATION.md) for newer progress. The supplement is separate from the original warehouse and release.
+- **Private** — [Adaptive free verification](FREE_VERIFICATION.md#adaptive-rate-control) cleared all 684 candidates for the hour ending December 15 at 03:00 UTC. See [measured throughput](EVIDENCE.md#adaptive-verification--december-14-2026-et) and check the current runner status. The supplement remains separate from the warehouse and release.
 
 ## Active work and blockers
 
-**New historical discovery is paused while verification catches up.** The retained hourly queue and targeted November campaigns had 37,056 outstanding transactions after replay. The worker prioritizes new hours and spends spare free capacity on older receipts. Broad discovery searches native MPP-v1 across tokens and fingerprints. A completed targeted search still misses candidates.
+**New historical discovery is paused while verification catches up.** The retained hourly queue and targeted November campaigns had 36,728 outstanding transactions after the first adaptive run. The worker prioritizes new hours and spends spare free capacity on older receipts. Broad discovery searches native MPP-v1 across tokens and fingerprints. A completed targeted search still misses candidates.
 
 1. **Check catch-up.** Require healthy fresh verification and zero outstanding receipts across both queues before resuming [broad history](FREE_VERIFICATION.md#resume-history). Preserve prior budgets and the free-only policy.
 2. **Plan a separate comparison.** Inventory [search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) for November 18–30 and include every targeted day in a future broad rescan. Keep the frozen release intact. Require verified coverage disclosures and review before promotion.

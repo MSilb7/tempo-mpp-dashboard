@@ -2,6 +2,7 @@
 
 ## Private verification supplement
 
+- `pace.json` stores the next pass attempt cap (`groupLimit`), pre-request delay in milliseconds, congestion strikes and earliest resume time in epoch milliseconds. Status includes the same fields under `pace`.
 - `budget.json` has one rolling reservation per group with epoch milliseconds, logical RPC maximum and receipt attempts.
 - `index.json` keys work by original manifest SHA-256. Each entry retains the UTC hour, search scope, immutable snapshot references and per-hash retry count, reason and next eligible time. Each snapshot covers up to 25 transaction hashes and uses the existing ingestion schema.
 - `retained.json` pins daily campaign paths and digests, optionally with a replayable overlap source.

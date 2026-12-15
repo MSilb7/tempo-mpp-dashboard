@@ -1,5 +1,9 @@
 # Research basis
 
+## Adaptive verification · December 14, 2026 ET
+
+The pilot guard held 672 of 684 newest receipts pending. The first adaptive run completed 1,000 attempts in 69.5 seconds with 250 HTTP requests and 2,911 logical calls. It closed that hour and raised the next limit to 2,000 with a 150 ms delay. No provider throttle was seen in this run. Offline tests cover HTTP and JSON-RPC throttles, payment challenges, Retry-After dates and seconds, persistence of the cooldown and clean recovery. All 106 Node tests and the generated schema check passed.
+
 ## Free RPC batch validation · December 14, 2026
 
 An anonymous two-method probe returned both results. Four staged runs verified 100, 250, 500 and 1,150 retained transactions in approximately 5.0, 15.6, 24.8 and 50.4 seconds of worker time. Across 83 groups, 534 HTTP requests carried 6,079 logical calls against 6,415 reserved. All 2,000 receipts replayed offline. The first scheduled invocation respected the rolling ceiling without dispatch. This measures a short burst at one public endpoint. It establishes neither sustained capacity nor complete discovery. No new public data was released.

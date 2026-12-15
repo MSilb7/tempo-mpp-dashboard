@@ -1,6 +1,6 @@
 # Technical design
 
-The [private verifier](FREE_VERIFICATION.md) supplements hourly manifests by digest with replayable snapshots. A rolling budget reserves the worst case before batched requests. Match JSON-RPC IDs independently of response order. Validate receipts, membership, finality, canonical blocks, original log evidence, UTC placement and both acquisition anchors. Preserve the original coordinator state and serving boundary.
+The [private verifier](FREE_VERIFICATION.md) supplements hourly manifests by digest with replayable snapshots. A rolling budget reserves the worst case before batched requests. [Adaptive pacing](FREE_VERIFICATION.md#adaptive-rate-control) persists provider cooldowns separately from per-hash failures. Match JSON-RPC IDs independently of response order. Validate receipts, membership, finality, canonical blocks, original log evidence, UTC placement and both acquisition anchors. Preserve the original coordinator state and serving boundary.
 
 [Search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) is derived from validated campaign selectors. The CLI flag asserts expected breadth before acquisition. The label is redundant evidence, outside the campaign identity hash. Older records remain readable and declared mismatches fail closed.
 
