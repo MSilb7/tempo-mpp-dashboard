@@ -12,7 +12,7 @@ Check all four local jobs, the hourly publication task, queue headroom, review.j
 
 Keep facts, operator claims and inference separate. Addresses can be shared, settlement cannot prove delivery, and transfer volume cannot establish revenue. Keep unknowns visible and raw evidence, credentials and private identifiers out of Git.
 
-**Activity over time · December 15, 2026** — See [chart scope and mapping priorities](STATUS.md#activity-over-time). The UI reads existing aggregates. Verify the active hourly release before promotion.
+**Activity over time · December 15, 2026** — See [chart scope and mapping priorities](STATUS.md#activity-over-time). The UI reads existing aggregates. The [chart release](PUBLIC_DEPLOYMENT.md#activity-charts) passed hosted checks. Verify the next hourly promotion retains these controls.
 
 ## Find the discussion
 

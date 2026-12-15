@@ -10,6 +10,12 @@ The raw import for 05:00–06:00 UTC recorded 634 candidates, 12 verified and 62
 
 The first central load recorded 44,810 candidate observations, 44,691 distinct transactions, 7,137 broad and 37,673 targeted observations. The difference is 119 overlapping hashes. SQLMesh classified 6,706 non-v1 movements separately. The nine hours ending at 05:00 UTC reconcile to 5,236 payments and 76,681,683 nominal micro-USD. The reviewed directory refresh added two active services without changing existing entries or matching these payments. Full restatement reproduced the totals. The synthetic integration test covers pending-to-verified promotion, privacy, coverage gaps, a missing receipt regression and mode isolation.
 
+## Activity chart release acceptance
+
+December 15, 2026 · [Verified deployment](PUBLIC_DEPLOYMENT.md#activity-charts). All three checks passed on 111d585, with an identical merged tree. The 62 local browser cases passed. All 3,688 grouped movement and amount comparisons matched the 13-hour publication. Hosted readback checked eight file hashes, headers, private route exclusions, coverage, totals and filters. Daily app stacks, hourly service lines, New York labels, keyboard inspection and dismissal passed at 390 and 1,280 pixels.
+
+The 13-hour sample starting December 14 at 17:00 UTC includes 8,333 USDC.e and 372 OUSD movements. Client observations comprise 7,739 absent, 380 unmatched and 586 resolved. Five of 17 unmatched client fingerprints cover 368 movements. Five of 23 unmatched server fingerprints cover 6,195 of 6,706 unresolved movements. The sample extends the earlier window below, so never add them together. Prioritize the largest unresolved services and preserve missing clients separately.
+
 ## Activity identity coverage
 
 December 15, 2026 · For the saved broad window from December 14 at 20:00 UTC through December 15 at 06:00 UTC exclusive, the release contained 5,870 movements, including 5,618 USDC.e and 252 OUSD. Grouping SQLMesh public payment facts by client status and joining raw server fingerprints by distinct transfer ID reconciled to the release. Of 5,114 missing, 251 unmatched and 505 resolved client observations, only the unmatched observations have a fingerprint needing a lookup. Five of 17 unmatched client fingerprints cover 239 movements. Five of 17 unmatched service fingerprints cover 3,905 of 4,228 unresolved movements. These counts describe one provisional sample. Token identity alone cannot classify spam or establish service delivery.
