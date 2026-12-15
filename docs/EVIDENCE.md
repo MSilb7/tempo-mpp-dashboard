@@ -1,5 +1,11 @@
 # Research basis
 
+## Free RPC batch validation · December 14, 2026
+
+An anonymous two-method probe returned both results. Four staged runs verified 100, 250, 500 and 1,150 retained transactions in approximately 5.0, 15.6, 24.8 and 50.4 seconds of worker time. Across 83 groups, 534 HTTP requests carried 6,079 logical calls against 6,415 reserved. All 2,000 receipts replayed offline. The first scheduled invocation respected the rolling ceiling without dispatch. This measures a short burst at one public endpoint. It establishes neither sustained capacity nor complete discovery. No new public data was released.
+
+The same evening, offline replay found 5,150 candidates in nine hourly inputs with 3,042 still pending. The November 18–30 targeted campaigns held 37,610 candidates and 3,592 verified transactions. Four additional November 23 pilot receipts matched pending hashes and passed replay against the daily evidence. This left 34,014 historical and 37,056 combined pending. All counts are transactions. The hourly and daily inputs passed disjoint hash checks. The targeted days still require broad rescans.
+
 ## Dashboard address drilldowns
 
 All three final-head CI gates passed for [PR #58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58). Desktop and mobile checks verified the hosted recipient drilldown, separate attribution and comparison disclosures, largest payer share and Gini. The private payer route returned 404 publicly. The explicit loopback view passed app and tool payer acceptance against the audited five-day data. The public JSON digest matched the prior release byte-for-byte. The [release record](PUBLIC_DEPLOYMENT.md) documents deployment and rollback.

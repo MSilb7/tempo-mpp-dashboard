@@ -17,6 +17,11 @@ flowchart TD
   Scope --> Scan
   Scan["Bounded memo log search across token emitters"] --> Save["Preserve candidate evidence and observed gaps"]
   Save --> PendingBroad["Preserve unverified candidates for later work"]
+  PendingBroad --> Batch["Free RPC batches · latest hours first"]
+  Archive["Retained targeted manifests · no new discovery"] --> Batch
+  Batch --> Replay["Replay receipt, block and discovery evidence"]
+  Replay --> Supplement["Private supplement · separate from warehouse"]
+  Batch --> Retry["Retry failures singly · keep quarantine pending"]
   Save --> Versions["Review unknown versions outside v1 totals"]
   Save --> Verify["Check native token identity, receipt and movement"]
   Verify -->|Unsupported or inconsistent| Hold["Review unsupported emitters or stop on inconsistent evidence"]

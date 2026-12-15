@@ -1,5 +1,9 @@
 # Current state
 
+## Free verification · December 14, 2026
+
+The [supplemental worker](FREE_VERIFICATION.md) is active locally every five minutes. The first four staged runs verified 2,000 pending receipts. Offline replay through the 01:00 UTC December 15 hour found four consecutive broad hours at 100% of discovered transactions. Across the pilot and eight cursor hours 3,042 remained pending. The ten retained November campaigns add 34,014 pending after overlap replay. All 37,056 are queued for verification. These are point-in-time counts. Inspect the private status for current coverage. Keep historical discovery paused until the [resumption checks](FREE_VERIFICATION.md#resume-history) pass. The five-day public release and original campaign budgets remain unchanged.
+
 ## Backfill readiness · December 14, 2026
 
 Historical work remains paused. On resumption, [inspect each manifest](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) and include previously targeted windows in the broad scan plan. The November 18–22 public sample and November 23–30 daily campaigns were targeted. Include November 18–30 in the broad rescan plan. The first broad hour after cutover produced 603 candidates, 12 verified and 591 pending. Preserve those candidates separately from the two earlier targeted hours. No new acquisition or public release is part of the scope flag change.
