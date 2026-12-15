@@ -1,5 +1,25 @@
 # System diagrams
 
+## Hourly cloud path
+
+```mermaid
+flowchart LR
+  Cron[Hourly UTC trigger] --> Lock[R2 conditional writer lease]
+  Lock --> RPC[Anonymous finalized Tempo RPC]
+  RPC --> Raw[Private raw candidates and review logs]
+  Raw --> Verify[Free receipt batches and anchor checks]
+  Verify --> Evidence[Private verified evidence]
+  Evidence --> Facts[Bounded hourly payment projection]
+  Policy[Reviewed mapping versions] --> Facts
+  Mesh[SQLMesh reference fixtures and frozen history] --> Parity[Parity tests before release]
+  Parity --> Facts
+  Facts --> Guard[Public field and conservation checks]
+  Guard --> Pointer[Immutable aggregate and current pointer]
+  Pointer --> Public[Read-only aggregate route]
+```
+
+[Operating limits and cutover](EDGE_USAGE.md). The historical reference path below remains available offline. The cloud schedule is independent of the laptop.
+
 ## Central production path
 
 ```mermaid

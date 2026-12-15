@@ -9,6 +9,7 @@ COPY analytics/requirements.lock.txt analytics/requirements-cloud.txt analytics/
 RUN pip install --no-cache-dir -r analytics/requirements-cloud.txt && pip check && node --version
 COPY analytics/ /app/analytics/
 COPY lib/ /app/lib/
+COPY edge/ /app/edge/
 COPY scripts/ /app/scripts/
 COPY test/ /app/test/
 COPY data/token-registry.json data/mach-purchase-rule.json data/client-registry.json /app/data/

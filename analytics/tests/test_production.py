@@ -66,6 +66,15 @@ await writeFile(root+'/verified.json',JSON.stringify({[state.latestManifest.sha2
                     self.assertNotIn('transactionHash',json.dumps(data))
                     with self.assertRaisesRegex(ValueError,'Missing'):
                         projection(db,first,end+timedelta(hours=1))
+                # Execute the same Worker projection against SQLMesh rows in CI.
+                from analytics.edge_policy import policy
+                from analytics.edge_compare import extract
+                release=home/'releases'/'synthetic'
+                release.mkdir(parents=True)
+                (release/'public-data.json').write_bytes(canonical(data))
+                (root/'policy.json').write_bytes(canonical(policy(catalog)))
+                subprocess.run(['node','edge/compare.mjs',str(root/'policy.json')],
+                               input=canonical(extract(home,'synthetic')),cwd=ROOT,check=True)
                 (root/'index.json').write_text('{}')
                 with self.assertRaisesRegex(ValueError,'regressed'):
                     build(home,config)

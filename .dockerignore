@@ -36,3 +36,6 @@
 !deploy/graph-contract.mjs
 !deploy/check-production.mjs
 !deploy/make-bundle.mjs
+
+!edge/
+!edge/*.mjs

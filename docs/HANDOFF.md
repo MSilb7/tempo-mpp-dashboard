@@ -1,5 +1,7 @@
 # Start here · Tempo MPP
 
+**December 15 cloud cutover.** [Hourly Worker operations](EDGE_USAGE.md) supersedes the earlier device schedules. Local discovery, verification, history, refresh and publication remain paused. Keep free RPC, all-native discovery and the SQLMesh parity gate. The private schedule and public promotion have separate acceptance checks. Inspect control.json and the actual hosted UTC range for current status.
+
 **Verified at 14:10 UTC, December 15.** [Recipient and time controls](PUBLIC_DEPLOYMENT.md#recipient-and-time-controls) are live. The UI release preserved the snapshot ending at 06:00 UTC. Local acquisition and automatic publishing were paused separately. Reconcile release state before any restart. Earlier job activation notes below describe the prior state.
 
 **Earlier activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.

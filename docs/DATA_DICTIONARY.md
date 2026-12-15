@@ -1,5 +1,9 @@
 # Pipeline data dictionary
 
+## Private cloud objects
+
+[Hourly Worker](EDGE_USAGE.md) control.json owns a single writer lease, cumulative reserved bytes, attempt ledger, cooldown, stop and next UTC hour. Each hours/epoch-ms prefix holds discovery.gz (one campaign with pending candidates and version reviews), numbered verified batches keyed by first candidate offset and facts.gz (private eligible movement rows plus coverage). Each releases/SHA256.gz is an immutable compressed public aggregate keyed by uncompressed bytes. current.json identifies the accepted release, exclusive end and payment count. These objects add no SQL columns.
+
 ## Central raw tables
 
 `usage_mode` pins the warehouse to one synthetic flag. `usage_sources` records one revision per manifest. `usage_windows` records an inclusive block range with half-open UTC bounds, search scope and unknown-version evidence. Candidates and receipts key by manifest and transaction on Tempo 4217. Blocks key by manifest and height. Movements key by manifest and canonical transfer identity. A receipt can be absent while its candidate remains present. Targeted and broad observations can overlap. Only broad movements flow to the new public fact input.
