@@ -15,7 +15,14 @@ flowchart LR
   Facts --> Release[Reconciled aggregate v6]
   Coverage --> Release
   Release --> Guard[Privacy and browser acceptance]
-  Guard --> Hosted[Cloudflare static release]
+  Guard --> Accepted[Immutable accepted bundle]
+  Accepted --> Check{Hourly predecessor and freshness checks}
+  Check -->|Pass| Hosted[Cloudflare static release]
+  Check -->|Fail| Retain[Keep previous release]
+  Hosted --> Verify[Hosted bytes and browser checks]
+  Verify -->|Pass| Record[Archive receipt and advance hosted pointer]
+  Verify -->|Defect| Rollback[Verify ownership and restore predecessor]
+  Facts --> Review[Private mapping and token review by population]
 ```
 
 See [production operation and rollback](PRODUCTION_USAGE.md). Earlier diagrams retain the separate coordinator history.
@@ -24,7 +31,7 @@ See [production operation and rollback](PRODUCTION_USAGE.md). Earlier diagrams r
 
 **One payment is one positive, non-self, ordinary MPP-v1 transfer in a verified, selected receipt.** A transaction can contain several payments. The dashboard measures gross settlement in this sample. It cannot estimate ecosystem adoption from this sample alone.
 
-[Hosted data](https://tempo-mpp-observatory.msilb7.workers.dev/public-data.json) · [release evidence](PUBLIC_DEPLOYMENT.md#five-day-composition-release--2026-12-11) · [private backfill status](STATUS.md) · [record relationships](DATA_DICTIONARY.md) · [columns and SQL lineage](DATA_SCHEMA.md) · [maintenance](PIPELINE_MAINTENANCE.md)
+[Hosted data](https://tempo-mpp-observatory.msilb7.workers.dev/public-data.json) · [release evidence](PUBLIC_DEPLOYMENT.md) · [private backfill status](STATUS.md) · [record relationships](DATA_DICTIONARY.md) · [columns and SQL lineage](DATA_SCHEMA.md) · [maintenance](PIPELINE_MAINTENANCE.md)
 
 ### How should we broaden coverage?
 
@@ -35,14 +42,14 @@ See [production operation and rollback](PRODUCTION_USAGE.md). Earlier diagrams r
 ```mermaid
 flowchart TD
   Hour["Private hourly cursor from Dec 14 at 20:00 UTC"] --> Scope["Require broad selectors"]
-  HistoryPlan["Nov 18 first hour complete · further scans unscheduled"] --> Scope
+  HistoryPlan["Nov 18 onward · one historical hour per eligible tick"] --> Scope
   Scope --> Scan
   Scan["Bounded memo log search across token emitters"] --> Save["Preserve candidate evidence and observed gaps"]
   Save --> PendingBroad["Preserve unverified candidates for later work"]
   PendingBroad --> Batch["Free RPC batches · latest hours first"]
   Archive["Retained targeted manifests · no new discovery"] --> Batch
   Batch --> Replay["Replay receipt, block and discovery evidence"]
-  Replay --> Supplement["Private supplement · separate from warehouse"]
+  Replay --> Supplement["Private journal feeds central raw receipts"]
   Supplement --> Check["Offline receipt reconciliation"]
   Verify --> Prefix["Original manifest and warehouse prefix"]
   Prefix --> Check
@@ -65,7 +72,7 @@ The broad token policy keeps original evidence so downstream filters can change 
 
 **Release policy confirmed December 14.** Audited partial days may appear as **Provisional** with observed coverage. Keep them out of like-for-like growth by default. Approved mappings restate historical labels while retaining the original release for comparison. These are release requirements. The current UI says Partial and the existing private index does not promote new days by itself.
 
-### From a targeted window to the current public chart
+### How the earlier targeted comparison was built
 
 ```mermaid
 flowchart TD
@@ -101,7 +108,7 @@ flowchart TD
 | What survives verification? | [Receipt normalization](../lib/tempo.mjs) pairs an adjacent matching Transfer and TransferWithMemo once. The Transfer log index distinguishes repeated equal payments within a chain and transaction. [Import](../analytics/snapshots.py) rejects conflicting overlap and retains all decoded in-scope movements. Mints, burns, zero amounts and other memo types stay outside eligible transfers. |
 | Does every payment have to match the search? | No. A matching movement can bring another independently tagged movement into the same receipt. Each retains its own labels. An untagged sibling inherits neither label and contributes no Usage. [Cardinality test](../test/payment-cardinality.test.mjs). |
 | How do totals reach charts? | [Public facts](../analytics/models/public_payment_facts.sql) join transfer context, exclude self transfers and attach maps. [Export](../analytics/public_site.py) derives exact window totals from audited evidence. Sum atomic units within token. Nominal USD uses reviewed assumptions and reports unvalued activity. Never add distinct payers or transactions across days, tokens or edges. Unsupported custom-range distincts remain unavailable. |
-| What can leave the warehouse? | The [v5 guard](../deploy/graph-contract.mjs) checks the app/tool graph. Public recipient aggregates are allowed. Payer sets, transaction rows, raw fingerprints, private assertions and job links stay private. The site reads a static release, with no warehouse connection. |
+| What can leave the warehouse? | The [graph guard](../deploy/graph-contract.mjs) checks the app/tool graph. Public recipient aggregates are allowed. Payer sets, transaction rows, raw fingerprints, private assertions and job links stay private. The site reads a static release, with no warehouse connection. |
 
 ### How do we name each end of a payment?
 
@@ -179,7 +186,7 @@ flowchart LR
     Publications --> Recovery
 ```
 
-Checkpoints and catalog snapshots have their own storage lifecycles. The local recovery bundle covers the analytical home, not the external campaign request ledger, catalog store or remote state. Follow [recovery](RECOVERY.md) and [the rollout plan](PIPELINE_ROLLOUT.md) before relying on a cloud backup. The deployed dashboard serves a frozen approved export; code changes and catalog refreshes do not update that export automatically.
+Checkpoints and catalog snapshots have their own storage lifecycles. The local recovery bundle covers the analytical home, not the external campaign request ledger, catalog store or remote state. Follow [recovery](RECOVERY.md) and [the rollout plan](PIPELINE_ROLLOUT.md) before relying on a cloud backup. The hourly release task checks the accepted export and predecessor before changing the static dashboard.
 
 ## Acquisition, modeling and serving boundary
 
@@ -216,7 +223,7 @@ flowchart TD
     PREVIEW --> UI[Evidence-aware browser filters and charts]
 ```
 
-The public release discards payment and payer identities, private assertions and private provenance references before upload. Opt-in v4 and v5 retain public chain/recipient addresses only in aggregate service window/day rows for concentration and mapping-priority drilldowns; default v3 still discards them. The deployed v5 graph adds app, tool and pair aggregates with public attribution evidence. The serving contract supports precomputed per-token and cross-token USD-equivalent cells, bounded intraday buckets and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
+The public release discards payment and payer identities, private assertions and private provenance references before upload. Opt-in v4 and v5 retain public chain/recipient addresses only in aggregate service window/day rows for concentration and mapping-priority drilldowns; default v3 still discards them. The v5 graph retained in v6 adds app, tool and pair aggregates with public attribution evidence. The serving contract supports precomputed per-token and cross-token USD-equivalent cells, bounded intraday buckets and explicit sample coverage; no pipeline or warehouse runs in Cloudflare. See [public deployment](PUBLIC_DEPLOYMENT.md).
 
 The private browser receives a minimized projection through the local preview, with an explicit private opt-in for live data. Full publications and raw evidence are not served. Node checks as-acquired finality and receipt/block consistency. Replay checks that saved derived data agrees with saved evidence; neither step supplies cryptographic proofs or complete-chain coverage. A separate warehouse per source mode prevents live/synthetic mixing.
 
@@ -308,7 +315,7 @@ flowchart LR
     API -.-> DASH[Dashboard]
 ```
 
-MotherDuck Lite is the selected v1 analytical backend. Its connection adapter and portable container definition are implemented, and image build/offline execution passed CI; remote connectivity remains unverified; see [runner runbook](RUNNER.md). [Backend decision](BACKEND_DECISION.md) defines its benchmark and portability gates. R2, an optional D1 serving database and a Worker API/orchestration runtime remain proposed surrounding components. The existing static-assets Worker is deployed; it has no analytical database or pipeline bindings. Production compute, scheduling, distributed locking and remote state/backup acceptance remain outstanding. Local warehouse backup/restore is implemented; R2 transport has an offline-tested adapter; real bucket acceptance and a verified whole-pipeline recovery path remain outstanding. Do not treat an object-store DuckDB file as a shared writable database. Full local publications include evidence; a separate approved public projection is required before publishing. See [Cloudflare readiness](CLOUDFLARE.md).
+MotherDuck Lite is the selected v1 analytical backend. Its connection adapter and portable container definition are implemented, and image build/offline execution passed CI; remote connectivity remains unverified; see [runner runbook](RUNNER.md). [Backend decision](BACKEND_DECISION.md) defines its benchmark and portability gates. R2, an optional D1 serving database and a Worker API/orchestration runtime remain proposed surrounding components. The existing static-assets Worker is deployed; it has no analytical database or pipeline bindings. Cloud compute, remote scheduling, distributed locking and remote state recovery remain outstanding. Local warehouse backup/restore is implemented; R2 transport has an offline-tested adapter; real bucket acceptance and a verified whole-pipeline recovery path remain outstanding. Do not treat an object-store DuckDB file as a shared writable database. Full local publications include evidence; a separate approved public projection is required before publishing. See [Cloudflare readiness](CLOUDFLARE.md).
 
 ## Implemented portable execution boundary
 
@@ -363,7 +370,7 @@ flowchart LR
   G --> U[BI services and attribution coverage]
 ```
 
-The daily runner is intended to stage catalog versions; it does not automatically publish them. The discovery checkpoint records requested and pending windows separately from the receipt publication. Shared gateways and unknown services remain explicit, current directory observations do not prove historical identities, and neither memo fingerprints nor public service names establish private workflow relationships.
+The local refresh stages catalog changes for review. Only equivalent directory observations renew automatically. The discovery checkpoint records requested and pending windows separately from the receipt publication. Shared gateways and unknown services remain explicit, current directory observations do not prove historical identities, and neither memo fingerprints nor public service names establish private workflow relationships.
 
 ## Campaign continuation and publication gate
 

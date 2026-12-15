@@ -4,18 +4,24 @@ import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { atomicMemoWrite as save } from '../lib/memo-discover.mjs';
 import { validateCampaignManifest, validateSnapshots, campaignSearch } from '../lib/memo-campaign.mjs';
+import { seedHistory } from '../lib/history-replay.mjs';
 import { ingest } from '../lib/ingest.mjs';
 import { endpoint, freeRpc, reserve, limits, initialPace, speedUp, slowDown, Congestion } from '../lib/free-rpc.mjs';
 
 process.umask(0o077);
-const [mode, path, ...roots] = process.argv.slice(2);
+const [action, path, ...roots] = process.argv.slice(2);
+const history = action==='history';
+const mode = history ? 'run' : action;
+if (history && (roots.length!==1 || !/\d{4}-\d\d-\d\dT\d\d-campaign$/.test(roots[0])))
+  throw Error('Expected one historical campaign directory');
 if (!['init','audit','run'].includes(mode) || !path || !roots.length) throw new Error('Expected init|audit|run store sources...');
-const home = resolve(path);
+const shared = resolve(path);
+const home = history ? resolve(roots[0]+'-supplement') : shared;
 const read = async path => JSON.parse(await readFile(path, 'utf8'));
 const digest = data => createHash('sha256').update(data).digest('hex');
-const ledgerFile = join(home,'budget.json');
+const ledgerFile = join(shared,'budget.json');
 const indexFile = join(home,'index.json');
-const lock = join(home,'lock');
+const lock = join(shared,'lock');
 if (mode === 'init') {
   await mkdir(home);
   await mkdir(join(home,'snapshots'));
@@ -23,7 +29,7 @@ if (mode === 'init') {
   await save(indexFile, {});
   process.exit(0);
 }
-const paceFile = join(home,'pace.json');
+const paceFile = join(shared,'pace.json');
 const maxRun = Number(process.env.VERIFY_LIMIT || 4000);
 if (!Number.isInteger(maxRun) || maxRun < 1 || maxRun > 4000) throw new Error('Invalid run size');
 
@@ -32,7 +38,8 @@ async function sources(index) {
   const hours = new Set();
   const unavailable = [];
   const inputs = [];
-  for (const root of roots) {
+  if (history) inputs.push({dir:roots[0]});
+  else for (const root of roots) {
     for (const folder of (await readdir(root)).filter(name => /^\d{4}-\d\d-\d\dT\d\d-campaign$/.test(name)))
       inputs.push({dir:join(root,folder)});
   }
@@ -71,6 +78,13 @@ async function sources(index) {
         if (!done.has(c.transactionHash)) candidates.set(c.transactionHash,{...c,segmentId:w.segmentId});
       }
     }
+    if (history && (!state.authorityId || searchScope!=='broad' || !m.windows.every(w=>w.queryCompleted)))
+      throw Error('Unmetered or incomplete historical discovery');
+    if (history && !index[key]) {
+      if (Object.keys(index).length) throw Error('Historical manifest changed');
+      index[key]={hour,searchScope,refs:await seedHistory(shared,home,m,candidates),failures:{}};
+      await save(indexFile,index);
+    }
     const record = index[key] ??= {hour,searchScope,refs:[],failures:{}};
     const checked = await validateSnapshots(record.refs,candidates,home,m.config,false);
     if (reuse) {
@@ -100,7 +114,7 @@ async function sources(index) {
 }
 
 async function run() {
-  let pace = (await readdir(home)).includes('pace.json') ? await read(paceFile) : initialPace;
+  let pace = (await readdir(shared)).includes('pace.json') ? await read(paceFile) : initialPace;
   if (![pace.groupLimit,pace.delayMs,pace.strikes,pace.resumeAt].every(n => Number.isSafeInteger(n) && n >= 0) ||
       pace.groupLimit < 25 || pace.groupLimit > 4000 || pace.delayMs < 100 || pace.delayMs > 2000)
     throw new Error('Invalid pace');
@@ -137,6 +151,9 @@ async function run() {
       const available = reserve(ledger,0,0);
       const room = Math.min(limits.receipts-available.reduce((n,r)=>n+r.receipts,0),
         Math.floor((limits.rpc-5-available.reduce((n,r)=>n+r.rpc,0))/3));
+      if (history && (room < 1 || available.reduce((n,r)=>n+r.receipts,0)>=35000 ||
+          available.reduce((n,r)=>n+r.rpc,0)>=120000 || Date.now()-start>100000 ||
+          new Date().getUTCMinutes()>=58)) return status('fresh reserve');
       if (room < 1) return status('rolling hour budget');
       const segment = candidates.get(ready[0] ?? retries[0]).segmentId;
       const anchor = m.anchors.find(a => a.id === segment);
@@ -173,7 +190,7 @@ async function run() {
         }
         const reason = /^HTTP \d+$/.test(err.message) ? err.message : err.name;
         if (reason === 'HTTP 402' || err.message === 'Campaign anchor changed') {
-          await save(join(home,'paused.json'),{reason,at:Date.now()});
+          await save(join(shared,'paused.json'),{reason,at:Date.now()});
         } else {
           for (const h of hashes) {
             const count = (record.failures[h]?.count ?? 0)+1;
@@ -201,6 +218,17 @@ async function run() {
 }
 await mkdir(lock);
 try {
-  if (mode === 'run' && (await readdir(home)).includes('paused.json')) throw new Error('Operator review required');
+  if (mode === 'run' && (await readdir(shared)).includes('paused.json')) throw new Error('Operator review required');
+  if (history) {
+    const fresh=await read(join(shared,'status.json'));
+    if (fresh.unavailable.length || [...fresh.hours,...fresh.retained].some(h=>h.pending || !h.windowsComplete || h.quarantined) ||
+        Date.parse(fresh.hours[0].endUtc)!==Math.floor(Date.now()/3600000)*3600000 ||
+        fresh.hours[0].searchScope!=='broad') throw Error('Fresh priority');
+    if (!(await readdir(resolve(home,'..'))).includes(home.split('/').at(-1))) {
+      await mkdir(home);
+      await mkdir(join(home,'snapshots'));
+      await save(indexFile,{});
+    }
+  }
   await run();
 } finally { await rmdir(lock); }

@@ -1,5 +1,11 @@
 # Research basis
 
+**Activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.
+
+## First hosted broad release and recovery of the cutover gap · December 15, 2026
+
+The raw import for 05:00–06:00 UTC recorded 634 candidates, 12 verified and 622 pending. The shared free worker finished those 622 in about 30 seconds. SQLMesh and independent replay agreed on 5,870 payments and 82,084,003 nominal micro-USD across ten hours. [Hosted checks passed](PUBLIC_DEPLOYMENT.md). Two subsequent all-native rescans of 18:00 and 19:00 UTC recovered 630 and 754 candidates respectively. With the 1,451 pilot transactions this gave a continuous 13-hour local release of 8,705 payments and 106,124,103 nominal micro-USD. The 27-manifest review covered 9,600 broad payments including two November hours, all valued across two tokens and zero version reviews. Targeted observations stayed outside Usage. November hour two verified 445 with 12 initial, 71 replayed and 362 additional receipts. None of these counts establish complete chain coverage.
+
 ## Central warehouse acceptance · December 15, 2026
 
 The first central load recorded 44,810 candidate observations, 44,691 distinct transactions, 7,137 broad and 37,673 targeted observations. The difference is 119 overlapping hashes. SQLMesh classified 6,706 non-v1 movements separately. The nine hours ending at 05:00 UTC reconcile to 5,236 payments and 76,681,683 nominal micro-USD. The reviewed directory refresh added two active services without changing existing entries or matching these payments. Full restatement reproduced the totals. The synthetic integration test covers pending-to-verified promotion, privacy, coverage gaps, a missing receipt regression and mode isolation.

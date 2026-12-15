@@ -10,7 +10,7 @@ Read this guide, then [system diagrams](ARCHITECTURE.md), the [data dictionary](
 
 The [address drilldown previews](CLIENT_SERVER_ANALYTICS.md#approved-address-drilldown-preview) exercise the approved public/private split with invented data.
 
-For new public data files, follow the [public JSON publication checklist](PUBLIC_DEPLOYMENT.md#public-json-publication-checklist).
+For [hourly broad production operations](PRODUCTION_USAGE.md) verify accepted and hosted versions independently. For new public data files, follow the [public JSON publication checklist](PUBLIC_DEPLOYMENT.md#public-json-publication-checklist).
 
 Ongoing maintenance follows the [zero-discrepancies loop](CONTINUOUS_QUALITY.md), with a shared improvement queue, daily synthetic checks and bounded fixes through review.
 

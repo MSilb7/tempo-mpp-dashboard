@@ -1,24 +1,14 @@
 # Start here · Tempo MPP
 
+**Activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.
+
 Start with [production Usage operations](PRODUCTION_USAGE.md). The central raw warehouse and SQLMesh release candidate supersede the prefix-only numbers below. Check hosted identity separately. See STATUS for the latest release gate.
 
-**Checked December 15, 2026** against [main at 3bed0e4](https://github.com/MSilb7/tempo-mpp-dashboard/commit/3bed0e4b20375f2d2bf96a0eddbec9986010fdaa). In GitHub, select **main** and check [newer commits](https://github.com/MSilb7/tempo-mpp-dashboard/commits/main/) before relying on this snapshot. The November wallet checkpoint describes an older prototype.
+## Current operation · December 15, 2026
 
-**Goal** — Show how payment activity on Tempo varies by app, tool and time, and how much of that activity we can reliably identify. Start with [Usage and its measurement limits](ARCHITECTURE.md). Growth and Funding follow Usage validation. See the [product decisions](PRD.md) and [technical design](TECHNICAL_DESIGN.md).
+[Public Usage](https://tempo-mpp-observatory.msilb7.workers.dev/) now serves broad v6 aggregates from SQLMesh. The first [hosted release](PUBLIC_DEPLOYMENT.md) verified 5,870 payments through 06:00 UTC. The next local candidate covers 13 hours. Inspect hosted.json and hosted bytes for current coverage. The earlier targeted release is a separate rollback and comparison. Keep payer rankings private.
 
-## What the screen shows
-
-- **Public** — Open the [dashboard](https://tempo-mpp-observatory.msilb7.workers.dev/) and check the date range. The [last verified release](PUBLIC_DEPLOYMENT.md) covers November 18–22 only, a targeted sample with recipient drilldowns ([#58](https://github.com/MSilb7/tempo-mpp-dashboard/pull/58)). Refresh is manual. Payer rankings stay private. The [local preview](DASHBOARD_TESTING.md) defaults to invented data.
-- **Private** — [Adaptive free verification](FREE_VERIFICATION.md#adaptive-rate-control) cleared all 684 candidates for the hour ending December 15 at 03:00 UTC. See [measured throughput](EVIDENCE.md#adaptive-verification--december-14-2026-et) and check the current runner status. The supplement remains separate from the warehouse and release.
-
-## Active work and blockers
-
-**Release gap.** [Reproduce the broad restart and check readiness](BROAD_REPLAY.md). The nine-hour replay through 05:00 UTC verified 5,236 transactions, only 108 of which appear in the original warehouse publications. Build a separate broad projection before public promotion.
-
-**Broad historical discovery resumed for one hour.** Both original queues drained. The [November 18 replay](EVIDENCE.md#broad-restart--december-15-2026) verified all 450 discovered transactions from 00:00–01:00 UTC. No recurring history trigger is installed.
-
-1. **Next historical hour.** Start at 01:00 UTC only after rechecking [fresh priority and overlap handling](FREE_VERIFICATION.md#resume-history). Extend the single-hour replay procedure for new shards before scheduling. Preserve prior budgets and the free-only policy.
-2. **Plan a separate comparison.** Inventory [search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) for November 18–30 and include every targeted day in a future broad rescan. Keep the frozen release intact. Require verified coverage disclosures and review before promotion.
+Check all four local jobs, the hourly publication task, queue headroom, review.json and November cursor using the [operations guide](PRODUCTION_USAGE.md). Keep the runner checkout and dependent evidence roots intact. Full historical discovery is ongoing. The separate December gap was rescanned. Review changed service identities, unmatched tokens and future memo versions before changing mappings. Keep prior releases and compare equal populations.
 
 Keep facts, operator claims and inference separate. Addresses can be shared, settlement cannot prove delivery, and transfer volume cannot establish revenue. Keep unknowns visible and raw evidence, credentials and private identifiers out of Git.
 

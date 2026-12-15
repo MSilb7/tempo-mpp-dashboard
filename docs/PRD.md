@@ -1,5 +1,7 @@
 # Product brief
 
+Hourly publication targets the latest closed UTC hour. Retain the last good version on failure, indicate staleness after two hours and keep the full private history independent of the bounded public window.
+
 Production Usage starts with all native MPP v1 candidates. Record pending observations in raw storage. Build the recent broad view from audited SQLMesh facts across consecutive hours. Preserve provisional days, unknown labels, separate targeted history, unvalued movement counts and immutable comparison releases.
 
 A [provisional recent window](BROAD_REPLAY.md#shortest-path-to-a-live-ish-dashboard) can be evaluated independently of November catch-up. Require audited coverage and a separate comparison release. Never present missing hours as zero or targeted and broad selection as one continuous population.

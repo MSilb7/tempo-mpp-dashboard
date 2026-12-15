@@ -1,5 +1,11 @@
 # Current state
 
+**Activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.
+
+## Broad Usage is live · December 15, 2026
+
+[First hosted v6 release](PUBLIC_DEPLOYMENT.md) verified through 06:00 UTC. The local 13-hour expansion passed after both missing hours were rescanned. [Operations](PRODUCTION_USAGE.md) covers jobs, private review reports, accepted versus hosted pointers and rollback. Read the following entries as earlier checkpoints.
+
 ## Production warehouse · December 15, 2026
 
 The [central warehouse](PRODUCTION_USAGE.md) loaded 23 manifests and reconciled the first recent nine hours to all 5,236 eligible movements. The v6 candidate passed the offline guard and mobile and desktop loopback checks. Publication and scheduling are separate gates. The older prefix gap applies to the original source warehouses only.
