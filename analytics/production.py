@@ -1,7 +1,6 @@
 """Private Usage warehouse. Replay discovery before SQLMesh, never fetch RPC here."""
 import argparse
 from datetime import datetime, timedelta, timezone
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -30,6 +29,8 @@ def inventory(config):
         sources = []
         for root in group['roots']:
             for directory in sorted(Path(root).glob('????-??-??T??-campaign')):
+                if group.get('only') and directory.name!=group['only']:
+                    continue
                 state = read(directory/'checkpoint.json')
                 if not state['servingValid'] or not state['latestManifest']:
                     raise ValueError('Unfinished discovery hour')
@@ -46,6 +47,26 @@ def inventory(config):
                                revision=sha(canonical([key,refs,reuse and reuse['sha256']])))
         if set(index)-inputs.keys():
             raise ValueError('Missing indexed source')
+    if config.get('history'):
+        history=Path(config['history']['root'])
+        for directory in sorted(history.glob('????-??-??T??-campaign')):
+            # The pilot supplement predates per-hour stores and is pinned separately.
+            if directory.name==config['history']['pilot']:
+                continue
+            checkpoint=directory/'checkpoint.json'
+            if not checkpoint.exists():
+                continue
+            state=read(checkpoint)
+            if not state.get('servingValid') or not state.get('latestManifest'):
+                continue
+            key=state['latestManifest']['sha256']
+            store=directory.with_name(directory.name+'-supplement')
+            lookup=store/'index.json'
+            refs=read(lookup).get(key,{}).get('refs',[]) if lookup.exists() else []
+            if key in inputs:
+                raise ValueError('Duplicate historical shard')
+            inputs[key]=dict(dir=str(directory),key=key,store=str(store),refs=refs,
+                             revision=sha(canonical([key,refs,None])))
     if not inputs:
         raise ValueError('No source manifests')
     return inputs
