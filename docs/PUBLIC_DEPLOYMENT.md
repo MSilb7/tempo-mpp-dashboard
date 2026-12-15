@@ -1,5 +1,11 @@
 # Public aggregate dashboard
 
+## Activity charts
+
+[PR #74](https://github.com/MSilb7/tempo-mpp-dashboard/pull/74) deployed December 15, 2026 from 9eabd28 after [CI](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/49480808564). Deployment b1cce48a-db72-4511-9ecb-e7c6bf490709 served version 3c78d8e7-ab5c-46c7-9143-fda3212a3486 at 100%. The UI preserved the 13-hour release ending 06:00 UTC with 8,705 movements and JSON SHA-256 639601423f2ef2a76ec2030f9692436d34e23dfd453412697d354aea54b083dc. Previous version 89e33646-6786-442b-9df5-300e33cceb2e and its matching assets were retained for rollback under the ignored production directory in rollback-chart-74. The hourly checkout and runtime pin now include the four reviewed UI changes. Job definitions stayed unchanged. Verify the current deployment and hosted pointer before future changes.
+
+## Earlier releases
+
 First broad release on December 15, 2026 from [#72](https://github.com/MSilb7/tempo-mpp-dashboard/pull/72) at `ccdf715`. Deployment `6d49d439-3c9f-42b0-bd32-e256be9620be` served version `cc6a3306-f00c-46ef-9eb7-8d364a8c2b64` at 100%. Public JSON SHA-256 `df085fcbbe0c9daa841e2f110aa2992525f84bb5d672b585692dc2e0cf9f02f9`. All eight assets, headers, private-route exclusions and both viewport checks passed. Retained the verified v5 rollback bundle privately. For subsequent [hourly releases](PRODUCTION_USAGE.md#hourly-hosted-promotion) check hosted.json against actual hosted bytes.
 
 The [v6 release procedure](PRODUCTION_USAGE.md) uses reconciled SQLMesh facts and exact UTC coverage. Keep the last verified v5 snapshot as a separate comparison. A staged bundle alone does not change this deployment record.

@@ -12,7 +12,7 @@ The [central warehouse](PRODUCTION_USAGE.md) loaded 23 manifests and reconciled 
 
 ## Activity over time
 
-December 15, 2026 · The serving UI supports totals, apps and tools with bars or lines. Local time applies to intraday labels. Calendar selections retain UTC boundaries. This source change requires separate hosted verification. Coordinate promotion with [hourly operations](https://github.com/MSilb7/tempo-mpp-dashboard/pull/73).
+December 15, 2026 · The serving UI supports totals, apps and tools with bars or lines. Local time applies to intraday labels. Calendar selections retain UTC boundaries. [Deployed and verified](PUBLIC_DEPLOYMENT.md#activity-charts) at desktop and phone widths on the 13-hour release. Choose Day in Filters to enable app grouping on short releases. Coordinate promotion with [hourly operations](https://github.com/MSilb7/tempo-mpp-dashboard/pull/73).
 
 Next, review the five highest-volume unresolved server fingerprints and the five most frequent unmatched client fingerprints by movement count. Separate absent identifiers from registry gaps. See [sample evidence](EVIDENCE.md#activity-identity-coverage) and [proposed mapping updates](TECHNICAL_DESIGN.md#activity-breakdowns).
 
