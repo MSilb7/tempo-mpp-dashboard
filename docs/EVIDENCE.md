@@ -1,5 +1,11 @@
 # Research basis
 
+## Broad restart · December 15, 2026
+
+Offline replay at 05:28 UTC cleared 6,750 transactions across 12 hourly inputs and 37,610 across the ten retained November campaigns. Both ranges were contiguous with complete windows, no quarantine and zero pending. The last three broad hours reached full discovered coverage within 23 minutes of close. The newest contained 402 transactions.
+
+A separate November 18 00:00–01:00 UTC broad scan queried four of four windows. Of 450 transaction hashes, 119 overlapped the targeted campaign. One overlap was in the 12 newly verified prefix receipts. Replaying 118 additional stored receipts under broad selectors and verifying 320 more through the shared free ledger closed the remaining 438. The supplemental pass took 82 HTTP requests and 1,003 logical calls. Offline replay at 05:30 UTC confirmed no gap in this shard. The 331 additional hashes are transactions, not a payment count or chain completeness estimate.
+
 ## Adaptive verification · December 14, 2026 ET
 
 The pilot guard held 672 of 684 newest receipts pending. The first adaptive run completed 1,000 attempts in 69.5 seconds with 250 HTTP requests and 2,911 logical calls. It closed that hour and raised the next limit to 2,000 with a 150 ms delay. No provider throttle was seen in this run. Offline tests cover HTTP and JSON-RPC throttles, payment challenges, Retry-After dates and seconds, persistence of the cooldown and clean recovery. All 106 Node tests and the generated schema check passed.

@@ -1,5 +1,9 @@
 # Current state
 
+## Broad restart · December 15, 2026
+
+Both existing queues cleared. The [first broad historical hour](EVIDENCE.md#broad-restart--december-15-2026) completed privately. The separate cursor in ignored `.local/broad-history-nov18-30` points to November 18 at 01:00 UTC. Its original manifest reports 12 verified. The adjacent supplement and replay log account for all 450. Keep the hourly worker running. No recurring historical scan or release was enabled.
+
 ## Adaptive drain · December 14, 2026 ET
 
 The [free worker](FREE_VERIFICATION.md#adaptive-rate-control) now ramps up after clean passes and backs off on provider congestion. The first adaptive pass completed 1,000 receipts, including the remaining 672 of the newest 684. Through 03:00 UTC December 15, 2,714 hourly and 34,014 retained transactions remained pending after this pass. Read current status before acting. Keep new historical discovery paused until both queues and freshness checks pass.

@@ -1,6 +1,6 @@
 # Start here · Tempo MPP
 
-**Checked December 14, 2026** against [main at 3bed0e4](https://github.com/MSilb7/tempo-mpp-dashboard/commit/3bed0e4b20375f2d2bf96a0eddbec9986010fdaa). In GitHub, select **main** and check [newer commits](https://github.com/MSilb7/tempo-mpp-dashboard/commits/main/) before relying on this snapshot. The November wallet checkpoint describes an older prototype.
+**Checked December 15, 2026** against [main at 3bed0e4](https://github.com/MSilb7/tempo-mpp-dashboard/commit/3bed0e4b20375f2d2bf96a0eddbec9986010fdaa). In GitHub, select **main** and check [newer commits](https://github.com/MSilb7/tempo-mpp-dashboard/commits/main/) before relying on this snapshot. The November wallet checkpoint describes an older prototype.
 
 **Goal** — Show how payment activity on Tempo varies by app, tool and time, and how much of that activity we can reliably identify. Start with [Usage and its measurement limits](ARCHITECTURE.md). Growth and Funding follow Usage validation. See the [product decisions](PRD.md) and [technical design](TECHNICAL_DESIGN.md).
 
@@ -11,9 +11,9 @@
 
 ## Active work and blockers
 
-**New historical discovery is paused while verification catches up.** The retained hourly queue and targeted November campaigns had 36,728 outstanding transactions after the first adaptive run. The worker prioritizes new hours and spends spare free capacity on older receipts. Broad discovery searches native MPP-v1 across tokens and fingerprints. A completed targeted search still misses candidates.
+**Broad historical discovery resumed for one hour.** Both original queues drained. The [November 18 replay](EVIDENCE.md#broad-restart--december-15-2026) verified all 450 discovered transactions from 00:00–01:00 UTC. No recurring history trigger is installed.
 
-1. **Check catch-up.** Require healthy fresh verification and zero outstanding receipts across both queues before resuming [broad history](FREE_VERIFICATION.md#resume-history). Preserve prior budgets and the free-only policy.
+1. **Next historical hour.** Start at 01:00 UTC only after rechecking [fresh priority and overlap handling](FREE_VERIFICATION.md#resume-history). Extend the single-hour replay procedure for new shards before scheduling. Preserve prior budgets and the free-only policy.
 2. **Plan a separate comparison.** Inventory [search scope](CAMPAIGN_INGESTION.md#check-search-scope-before-backfill) for November 18–30 and include every targeted day in a future broad rescan. Keep the frozen release intact. Require verified coverage disclosures and review before promotion.
 
 Keep facts, operator claims and inference separate. Addresses can be shared, settlement cannot prove delivery, and transfer volume cannot establish revenue. Keep unknowns visible and raw evidence, credentials and private identifiers out of Git.
