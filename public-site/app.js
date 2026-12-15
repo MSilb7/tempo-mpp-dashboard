@@ -570,6 +570,8 @@ async function start() {
   const supported=broad || (data.schemaVersion===5 && data.release==='public-client-server-v5') || (data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2') || (data.schemaVersion===3 && data.release==='public-usage-aggregates-v3') || (data.schemaVersion===4 && data.release==='public-destination-aggregates-v4');
   if(!supported || typeof data.synthetic!=='boolean') throw new Error('Unsupported public snapshot.');
   withLegacyAll(data);
+  // Older releases only contain calendar dates, with no clock to convert.
+  $('chart-zone').closest('label').hidden=data.schemaVersion<3;
   if(hasServices(data)) {
     const a=data.serviceAttribution;
     if(a.schemaVersion!==1 || !['public-catalog-memo-v1','public-catalog-memo-v2'].includes(a.method) || a.evidence!=='model-inferred' || a.confidence!=='unverified-memo' || a.historicalValidity!=='unverified' || !Array.isArray(a.services)) throw new Error('Unsupported service attribution.');

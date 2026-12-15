@@ -100,6 +100,7 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
 
 .campaign-coverage p {overflow-wrap:anywhere;white-space:normal;font-size:11px;color:var(--muted);}
 
+.time-filters:has(label[hidden]) {display:contents}
 .time-filters {display:grid;grid-column:span 2;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .activity-panel .panel-heading,.activity-controls {flex-wrap:wrap}
 .activity-controls {display:flex;gap:8px;align-items:end}

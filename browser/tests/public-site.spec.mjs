@@ -59,6 +59,7 @@ test('public BI synchronizes chart, precomputed counts, sorting and window filte
 
   await expect(page.locator('#acquisition-panel')).toBeHidden();
   await expect(page.locator('#amount')).toHaveText('11.5 SYN');
+  await expect(page.locator('#chart-zone')).toBeHidden();
   await expect(page.locator('#payment-count')).toHaveText('4');
   await expect(page.locator('#tx-count')).toHaveText('3');
   await expect(page.locator('#payer-count')).toHaveText('1');
