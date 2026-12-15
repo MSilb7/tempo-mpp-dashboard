@@ -1,12 +1,14 @@
 # Start here · Tempo MPP
 
+**Activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.
+
 Start with [production Usage operations](PRODUCTION_USAGE.md). The central raw warehouse and SQLMesh release candidate supersede the prefix-only numbers below. Check hosted identity separately. See STATUS for the latest release gate.
 
 ## Current operation · December 15, 2026
 
 [Public Usage](https://tempo-mpp-observatory.msilb7.workers.dev/) now serves broad v6 aggregates from SQLMesh. The first [hosted release](PUBLIC_DEPLOYMENT.md) verified 5,870 payments through 06:00 UTC. The next local candidate covers 13 hours. Inspect hosted.json and hosted bytes for current coverage. The earlier targeted release is a separate rollback and comparison. Keep payer rankings private.
 
-Check all four local jobs, the hourly publication task, queue headroom, review.json and November cursor using the [operations guide](PRODUCTION_USAGE.md). Keep the runner checkout and dependent evidence roots intact. Full historical discovery is ongoing. The first two hours cleared with 895 verified candidates. The separate December gap was rescanned. Review changed service identities, unmatched tokens and future memo versions before changing mappings. Keep prior releases and compare equal populations.
+Check all four local jobs, the hourly publication task, queue headroom, review.json and November cursor using the [operations guide](PRODUCTION_USAGE.md). Keep the runner checkout and dependent evidence roots intact. Full historical discovery is ongoing. The separate December gap was rescanned. Review changed service identities, unmatched tokens and future memo versions before changing mappings. Keep prior releases and compare equal populations.
 
 Keep facts, operator claims and inference separate. Addresses can be shared, settlement cannot prove delivery, and transfer volume cannot establish revenue. Keep unknowns visible and raw evidence, credentials and private identifiers out of Git.
 

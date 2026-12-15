@@ -6,6 +6,11 @@
 
 The [broad replay report](BROAD_REPLAY.md) has one row per UTC hour. For a successful replay, discovered transactions equal original warehouse receipts plus supplemental receipts. Eligible movements count positive non-self MPP-v1 transfer events independently. This is an offline diagnostic, outside the serving schema.
 
+## Private production pointers
+
+- `refresh.json` records a checked source generation, readiness and catalog review state. `review.json` identifies the latest and prior population reports. Each group in reports is a token, client key and status, service key and status and valuation basis with movement count, exact amount, unvalued count and nominal micro-USD.
+- `candidate.json` identifies the most recently guarded bundle. `accepted.json` additionally requires local browser checks. `hosted.json` records the observed Cloudflare version, deployment, revision and verification time. Retain all three boundaries and prior releases. [Operations](PRODUCTION_USAGE.md) explains recovery.
+
 ## Private verification supplement
 
 - `pace.json` stores the next pass attempt cap (`groupLimit`), pre-request delay in milliseconds, congestion strikes and earliest resume time in epoch milliseconds. Status includes the same fields under `pace`.
