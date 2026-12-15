@@ -1,0 +1,209 @@
+import {discoverMemoWindow,verifyDiscoveredLogs} from '../lib/memo-discover.mjs';
+import {ingest} from '../lib/ingest.mjs';
+import {hex,quantity} from '../lib/tempo.mjs';
+import {ordered,endpoint,slowDown,initialPace,Congestion} from '../lib/free-rpc.mjs';
+import {fact,project} from './project.mjs';
+
+const H=3600000,MiB=1048576;
+const encode=value=>new TextEncoder().encode(JSON.stringify(value));
+const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+const get=async(bucket,key)=>(await bucket.get(key))?.json();
+const numberHex=n=>'0x'+n.toString(16);
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+export function network(delay,transport=fetch) {
+  let calls=0,attempts=0,requests=0;
+  async function send(list,batch){
+    if(++requests>950||list.length>25)throw Error('HTTP allowance');
+    const payload=list.map(([method,params])=>{
+      if(!['eth_chainId','eth_getLogs','eth_getBlockByNumber','eth_getTransactionReceipt'].includes(method))throw Error('Method');
+      if(method==='eth_getTransactionReceipt'&&++attempts>4000)throw Error('Receipt allowance');
+      if(++calls>14000)throw Error('Request allowance');
+      return {method,params,id:calls,jsonrpc:'2.0'};
+    });
+    if(batch)await sleep(delay);
+    const res=await transport(endpoint,{method:'POST',redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(20000),
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(batch?payload:payload[0])});
+    if(!res.ok){
+      await res.body?.cancel();
+      if(res.status===429||res.status>=500)throw new Congestion('HTTP throttle',res.headers.get('Retry-After'));
+      throw Error('HTTP '+res.status);
+    }
+    let size=0;
+    const decoder=new TextDecoder(),parts=[];
+    for await(const bytes of res.body){
+      if((size+=bytes.length)>8*MiB)throw Error('Response too large');
+      parts.push(decoder.decode(bytes,{stream:true}));
+    }
+    const data=JSON.parse(parts.join('')+decoder.decode());
+    return ordered(batch?data:[data],payload);
+  }
+  const rpc=async(m,p)=>(await send([[m,p]],false))[0];
+  rpc.batch=async list=>{
+    const result=[];
+    for(let i=0;i<list.length;i+=25)result.push(...await send(list.slice(i,i+25),true));
+    return result;
+  };
+  rpc.stats=()=>({requests,calls,attempts});
+  return rpc;
+}
+
+async function header(rpc,n){
+  const b=await rpc('eth_getBlockByNumber',[n==='finalized'?n:numberHex(n),false]);
+  const height=Number(quantity(b.number));
+  if(!Number.isSafeInteger(height)||n!=='finalized'&&n!==height)throw Error('Wrong height');
+  return {height,hash:hex(b.hash,32),time:Number(quantity(b.timestamp))*1000};
+}
+async function discover(rpc,at){
+  if(quantity(await rpc('eth_chainId',[]))!==4217n)throw Error('Chain');
+  const final=await header(rpc,'finalized');
+  if(final.time<at+H)throw Error('Not finalized');
+  async function bound(target,upper){
+    let lo=0,hi=upper;
+    while(lo<hi){
+      const mid=Math.floor((lo+hi)/2);
+      if((await header(rpc,mid)).time<target)lo=mid+1;
+      else hi=mid;
+    }
+    if((await header(rpc,lo-1)).time>=target||(await header(rpc,lo)).time<target)throw Error('UTC boundary');
+    return lo;
+  }
+  const hi=await bound(at+H,final.height)-1,lo=await bound(at,hi+1);
+  if(hi<lo||hi-lo>=10500)throw Error('Discovery bounds');
+  const first=await header(rpc,lo),last=await header(rpc,hi),windows=[];
+  for(let from=lo;from<=hi;from+=1750){
+    windows.push(await discoverMemoWindow({chainId:'4217',tokens:'all-native',fingerprints:'any',
+      fromBlock:from,toBlock:Math.min(hi,from+1749)},rpc));
+  }
+  return {at,lo,hi,first,last,windows,observed:new Date().toISOString()};
+}
+async function anchors(rpc,d){
+  for(const b of [d.first,d.last])if((await header(rpc,b.height)).hash!==b.hash)throw Error('Anchor changed');
+}
+async function gzip(value) {
+  const stream=new Response(value).body.pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unpack(obj){
+  return new Response(obj.body.pipeThrough(new DecompressionStream('gzip'))).json();
+}
+export async function acquire(bucket,rpc,at,save){
+  const prefix='hours/'+at+'/';
+  const old=await bucket.get(prefix+'discovery.gz');
+  const d=old?await unpack(old):await discover(rpc,at);
+  if(!old)await save(prefix+'discovery.gz',await gzip(encode(d)));
+  const candidates=d.windows.flatMap(w=>w.candidates);
+  if(new Set(candidates.map(c=>c.transactionHash)).size!==candidates.length)throw Error('Overlapping candidates');
+  await anchors(rpc,d);
+  const rows=[],refs=[];
+  for(let i=0;i<candidates.length;i+=100){
+    const group=candidates.slice(i,i+100),key=prefix+i+'.gz',prior=await bucket.get(key);
+    const hashes=group.map(c=>c.transactionHash);
+    const snapshot=prior?await unpack(prior):await ingest({chainId:'4217',tokens:'all-native',transactionHashes:hashes},rpc,{source:endpoint});
+    if(snapshot.synthetic||snapshot.chainId!=='4217'||snapshot.rawEvidence.receipts.length!==group.length)throw Error('Receipt coverage');
+    for(const c of group)verifyDiscoveredLogs(c,snapshot);
+    for(const t of snapshot.transfers){
+      if(!hashes.includes(t.transactionHash)||Math.floor(+t.timestamp/3600)*H!==at)throw Error('Movement outside target');
+      const row=fact(t);
+      if(row)rows.push(row);
+    }
+    const bytes=encode(snapshot);
+    refs.push(await digest(bytes));
+    if(!prior)await save(key,await gzip(bytes));
+  }
+  await anchors(rpc,d);
+  const summary={at,lo:d.lo,hi:d.hi,windows:d.windows.length,count:candidates.length,
+    review:d.windows.reduce((n,w)=>n+w.review.length,0),rows,observed:new Date().toISOString(),
+    manifest:await digest(encode([await digest(encode(d)),refs]))};
+  await save(prefix+'facts.gz',await gzip(encode(summary)));
+  return summary;
+}
+
+async function refreshCatalog(bucket,policy,save){
+  const key='catalog/'+policy.catalog.snapshotSha256;
+  const last=await get(bucket,key)??policy.catalog;
+  const age=Date.now()-Date.parse(last.observedAt);
+  if(age<4*86400000)return last;
+  const response=await fetch(last.source,{credentials:'omit',redirect:'manual',signal:AbortSignal.timeout(15000)});
+  if(response.ok){
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength<=8*MiB&&await digest(bytes)===policy.sourceHash){
+      const observedAt=new Date().toISOString();
+      const normalized={...policy.snapshot,observedAt};
+      const renewed={...last,observedAt,snapshotSha256:await digest(encode(normalized))};
+      await save('catalog/observations/'+renewed.snapshotSha256,encode(normalized));
+      await save(key,encode(renewed));
+      return renewed;
+    }
+  }
+  if(age>=7*86400000)throw Error('Mapping review required');
+  return last;
+}
+
+export async function tick(bucket,policy,validate,start,makeRpc=network) {
+  const now=Date.now(),end=Math.floor(now/H)*H;
+  const obj=await bucket.get('control.json');
+  const state=obj?await obj.json():{next:start,spent:0,ledger:[],pace:initialPace};
+  if(!Number.isSafeInteger(state.next)||state.next<start||state.next%H)throw Error('Invalid cursor');
+  if(state.stop||state.busy>now||state.pace.resumeAt>now||state.next>=end)return;
+  state.ledger=state.ledger.filter(t=>t>now-H);
+  if(state.ledger.length>=10)return;
+  // Charge before dispatch. A killed invocation retains its complete reservation.
+  const reservation=12*MiB;
+  if(state.spent+reservation>3*1024*MiB)throw Error('Archive budget exhausted');
+  state.busy=now+16*60000;
+  state.spent+=reservation;
+  state.ledger.push(now);
+  const lease=await bucket.put('control.json',JSON.stringify(state),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}});
+  if(!lease)return;
+  let used=0;
+  async function save(key,bytes){
+    if(used+bytes.byteLength>reservation)throw Error('Hour storage allowance');
+    used+=bytes.byteLength;
+    await bucket.put(key,bytes);
+  }
+  const rpc=makeRpc(state.pace.delayMs);
+  try{
+    // After a missed wake, recover one prior hour and the next under one shared
+    // request, byte and runtime allowance. Never skip a block range.
+    if(state.next+H<end){
+      await acquire(bucket,rpc,state.next,save);
+      state.next+=H;
+    }
+    const hour=await acquire(bucket,rpc,state.next,save);
+    state.last={at:hour.at,count:hour.count,eligible:hour.rows.length,review:hour.review};
+    if(state.next+H===end){
+      const hours=[hour];
+      for(let i=1;i<24&&state.next-i*H>=start;i++){
+        const prior=await bucket.get('hours/'+(state.next-i*H)+'/facts.gz');
+        if(!prior)throw Error('Missing previous hour');
+        hours.unshift(await unpack(prior));
+      }
+      const catalog=await refreshCatalog(bucket,policy,save);
+      const source=await digest(encode(hours.map(h=>h.manifest)));
+      const data=project(hours,{...policy,catalog},source,false);
+      validate(data);
+      const body=encode(data);
+      if(body.length>8*MiB)throw Error('Public payload allowance');
+      const key='releases/'+await digest(body)+'.gz';
+      await save(key,await gzip(body));
+      await save('current.json',encode({key,end,count:data.windows[0].cells[0].movements}));
+      state.publicEnd=end;
+    }
+    state.next+=H;
+    state.error=null;
+    state.pace={...initialPace,delayMs:Math.max(100,state.pace.delayMs-50)};
+  }catch(e){
+    state.error=String(e.message).slice(0,100);
+    if(state.error.includes('402'))state.error='HTTP 402';
+    if(/402|Anchor changed|Wrong RPC chain/.test(state.error))state.stop=true;
+    else state.pace=slowDown(state.pace,e);
+    throw e;
+  }finally{
+    state.spent-=reservation-used;
+    state.stats=rpc.stats();
+    state.busy=0;
+    state.checked=new Date().toISOString();
+    if(!await bucket.put('control.json',JSON.stringify(state),{onlyIf:{etagMatches:lease.etag}}))throw Error('Lost writer lock');
+  }
+}

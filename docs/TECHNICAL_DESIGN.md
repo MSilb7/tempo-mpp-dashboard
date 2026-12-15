@@ -1,5 +1,7 @@
 # Technical design
 
+**December 15 cloud cutover.** [Hourly Worker operations](EDGE_USAGE.md) supersedes the earlier device schedules. Local discovery, verification, history, refresh and publication remain paused. Keep free RPC, all-native discovery and the SQLMesh parity gate. The private schedule and public promotion have separate acceptance checks. Inspect control.json and the actual hosted UTC range for current status.
+
 [Hourly operations](PRODUCTION_USAGE.md) uses pinned local runners and separate discovery, verification, SQLMesh acceptance and guarded static publication. A review digest binds mapping revisions and exact movement identity to aggregate groups across all broad history.
 
 [Production Usage](PRODUCTION_USAGE.md) binds replayed candidates and receipts in the central DuckDB warehouse. SQLMesh applies transfer, memo, amount and self-payment rules before attribution. The broad aggregate exporter verifies raw evidence against model output. Only the versioned minimized release can cross the public boundary.

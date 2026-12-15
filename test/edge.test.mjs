@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {campaignFixture} from './memo-campaign-fixtures.mjs';
+import {tick,network} from '../edge/hourly.mjs';
+import {classify} from '../edge/project.mjs';
+import {build} from '../edge/build.mjs';
+
+const H=3600000;
+const policy={tokens:{},clients:{},servers:{},unknown:{key:'unknown',label:'Unknown service',status:'unknown'},
+  missing:{key:'missing',label:'Missing app identity',status:'missing',source:null},registryDigest:'b'.repeat(64),
+  catalog:{source:'https://mpp.dev/api/services',observedAt:new Date().toISOString(),snapshotSha256:'c'.repeat(64),maxAgeDays:7}};
+class Bucket{
+  store=new Map();
+  async get(key){
+    const item=this.store.get(key);
+    if(!item)return null;
+    return Object.assign(new Response(item.value),{etag:item.etag});
+  }
+  async put(key,value,{onlyIf}={}){
+    const old=this.store.get(key);
+    if(onlyIf?.etagMatches&&old?.etag!==onlyIf.etagMatches||onlyIf?.etagDoesNotMatch==='*'&&old)return null;
+    const item={value,etag:String(Number(old?.etag??0)+1)};
+    this.store.set(key,item);
+    return item;
+  }
+  async read(key){return (await this.get(key))?.json();}
+}
+function fixture(){
+  const f=campaignFixture({days:1});
+  const start=Math.floor(Date.now()/H)*H-H;
+  const rpc=async(method,args)=>{
+    if(method==='eth_getBlockByNumber'){
+      const n=args[0]==='finalized'?1002:Number(args[0]);
+      const b=f.blocks.get('0x'+Math.max(1000,n).toString(16));
+      return {...b,number:'0x'+n.toString(16),timestamp:'0x'+(start/1000+(n-1001)*3600).toString(16)};
+    }
+    return f.rpc(method,args);
+  };
+  rpc.batch=list=>Promise.all(list.map(([m,p])=>rpc(m,p)));
+  rpc.stats=()=>({});
+  return {start,rpc};
+}
+test('edge release resumes pending evidence after failure and preserves its cursor',async()=>{
+  const b=new Bucket(),{start,rpc}=fixture();
+  const broken=Object.assign(async(...args)=>rpc(...args),rpc,{batch:async()=>{throw Error('HTTP 429');}});
+  await assert.rejects(tick(b,policy,()=>{},start,()=>broken),/429/);
+  assert.ok(await b.get('hours/'+start+'/discovery.gz'));
+  assert.equal(await b.get('current.json'),null);
+  const state=await b.read('control.json');
+  assert.equal(state.next,start);
+  assert.ok(state.pace.resumeAt>Date.now());
+  state.pace.resumeAt=0;
+  await b.put('control.json',JSON.stringify(state));
+  await tick(b,policy,d=>assert.equal(d.windows[0].cells[0].unvaluedMovements,2),start,()=>rpc);
+  assert.equal((await b.read('current.json')).count,2);
+  assert.equal((await b.read('control.json')).next,start+H);
+  await tick(b,policy,()=>assert.fail(),start,()=>assert.fail());
+});
+test('standalone scheduled module validates the complete public payload with no external packages',async()=>{
+  const b=new Bucket(),{start,rpc}=fixture();
+  const script=build(policy,start);
+  const mod=await import('data:text/javascript;base64,'+Buffer.from(script+'\nexport {validate}').toString('base64'));
+  assert.equal(mod.default.fetch,undefined);
+  await tick(b,policy,mod.validate,start,()=>rpc);
+  assert.equal((await b.read('current.json')).count,2);
+});
+test('paid response stops future dispatch and never promotes',async()=>{
+  const b=new Bucket(),{start}=fixture();
+  const make=()=>network(0,async()=>new Response('',{status:402}));
+  await assert.rejects(tick(b,policy,()=>{},start,make),/402/);
+  assert.equal((await b.read('control.json')).stop,true);
+  await tick(b,policy,()=>assert.fail(),start,()=>assert.fail());
+  assert.equal(await b.get('current.json'),null);
+});
+test('ordinary memo eligibility never requires known labels or a valuation',()=>{
+  const t={movement:'transfer',attribution:{status:'mpp-v1'},payer:'a',recipient:'b',amountAtomic:'1'};
+  assert.equal(classify(t),null);
+  assert.equal(classify({...t,recipient:'a'}),'self');
+  assert.equal(classify({...t,amountAtomic:'0'}),'zero-value');
+  assert.equal(classify({...t,movement:'mint'}),'non-transfer');
+  assert.equal(classify({...t,attribution:{status:'unsupported-version'}}),'non-mpp-v1');
+});
+import reader from '../edge/reader.mjs';
+test('public route refuses private keys, query overrides and mutation',async()=>{
+  const b=new Bucket(),env={ARCHIVE:b,ASSETS:{fetch:()=>new Response(null,{status:404})}};
+  const fetch=(path,method='GET')=>reader.fetch(new Request('https://example.org/'+path,{method}),env,{});
+  await b.put('current.json',JSON.stringify({key:'hours/private'}));
+  assert.equal((await fetch('public-data.json')).status,503);
+  assert.equal((await fetch('hours/private')).status,404);
+  assert.equal((await fetch('public-data.json','POST')).status,405);
+  const {start,rpc}=fixture();
+  await tick(b,policy,()=>{},start,()=>rpc);
+  const response=await fetch('public-data.json?key=hours/private');
+  assert.equal(response.headers.get('Cache-Control'),'no-store');
+  assert.equal((await response.json()).windows[0].cells[0].movements,2);
+});
+test('Workers manual redirects fail without following a new origin',async()=>{
+  let calls=0;
+  const rpc=network(0,async(url,opts)=>{
+    assert.equal(opts.redirect,'manual');
+    assert.equal(url,'https://rpc.tempo.xyz');
+    calls++;
+    return new Response('',{status:307,headers:{Location:'https://example.org'}});
+  });
+  await assert.rejects(rpc('eth_chainId',[]),/HTTP 307/);
+  assert.equal(calls,1);
+});

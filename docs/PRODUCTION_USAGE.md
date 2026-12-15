@@ -1,5 +1,7 @@
 # Production Usage operations
 
+**December 15 cloud cutover.** [Hourly Worker operations](EDGE_USAGE.md) supersedes the earlier device schedules. Local discovery, verification, history, refresh and publication remain paused. Keep free RPC, all-native discovery and the SQLMesh parity gate. The private schedule and public promotion have separate acceptance checks. Inspect control.json and the actual hosted UTC range for current status.
+
 ## Boundaries
 
 The collection and SQLMesh jobs use a persistent local DuckDB database and a single logged-in Mac. Cloudflare serves only the guarded static assets. No credentials, private candidate tables, assertions, payer identities or raw responses belong in a bundle. Never enable a second discovery or verification writer over the same scope. See [the free worker](FREE_VERIFICATION.md) and [initial restart](BROAD_REPLAY.md). The earlier 108-receipt observation describes the individual coordinator warehouses. The central warehouse supersedes those prefixes for production reporting.
