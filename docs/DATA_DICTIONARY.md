@@ -1,5 +1,9 @@
 # Pipeline data dictionary
 
+## Central raw tables
+
+`usage_mode` pins the warehouse to one synthetic flag. `usage_sources` records one revision per manifest. `usage_windows` records an inclusive block range with half-open UTC bounds, search scope and unknown-version evidence. Candidates and receipts key by manifest and transaction on Tempo 4217. Blocks key by manifest and height. Movements key by manifest and canonical transfer identity. A receipt can be absent while its candidate remains present. Targeted and broad observations can overlap. Only broad movements flow to the new public fact input.
+
 The [broad replay report](BROAD_REPLAY.md) has one row per UTC hour. For a successful replay, discovered transactions equal original warehouse receipts plus supplemental receipts. Eligible movements count positive non-self MPP-v1 transfer events independently. This is an offline diagnostic, outside the serving schema.
 
 ## Private verification supplement

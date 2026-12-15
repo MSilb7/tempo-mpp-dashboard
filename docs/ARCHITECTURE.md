@@ -1,5 +1,25 @@
 # System diagrams
 
+## Central production path
+
+```mermaid
+flowchart LR
+  Discovery[Candidate logs] --> Raw[Raw windows and candidates]
+  Verifier[Verified snapshots] --> Evidence[Raw receipts, blocks and movements]
+  Raw --> Coverage[SQLMesh usage coverage]
+  Evidence --> Coverage
+  Raw --> Classify[SQLMesh broad movement exclusions]
+  Evidence --> Classify
+  Classify --> Facts[SQLMesh public payment facts]
+  Registry[Approved mapping versions] --> Facts
+  Facts --> Release[Reconciled aggregate v6]
+  Coverage --> Release
+  Release --> Guard[Privacy and browser acceptance]
+  Guard --> Hosted[Cloudflare static release]
+```
+
+See [production operation and rollback](PRODUCTION_USAGE.md). Earlier diagrams retain the separate coordinator history.
+
 ## What does the production dashboard count?
 
 **One payment is one positive, non-self, ordinary MPP-v1 transfer in a verified, selected receipt.** A transaction can contain several payments. The dashboard measures gross settlement in this sample. It cannot estimate ecosystem adoption from this sample alone.
@@ -26,7 +46,7 @@ flowchart TD
   Supplement --> Check["Offline receipt reconciliation"]
   Verify --> Prefix["Original manifest and warehouse prefix"]
   Prefix --> Check
-  Check -.-> Projection["Proposed broad projection and provisional release"]
+  Check --> Projection["Central SQLMesh projection and provisional release"]
   Batch -->|Provider congestion| Cooldown["Save cooldown and reduce request rate"]
   Cooldown -->|Resume when eligible| Batch
   Batch --> Retry["Retry failures singly · keep quarantine pending"]

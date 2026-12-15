@@ -492,6 +492,142 @@ Declared constraints (including engine-implied primary-key nullability):
 | NOT NULL | `NOT NULL` |
 | PRIMARY KEY | `PRIMARY KEY(transfer_id)` |
 
+### `raw.usage_blocks`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `manifest_id` | `VARCHAR` | no | 1 | — |
+| `height` | `VARCHAR` | no | 2 | — |
+| `record` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(manifest_id, height)` |
+
+### `raw.usage_candidates`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `manifest_id` | `VARCHAR` | no | 1 | — |
+| `tx` | `VARCHAR` | no | 2 | — |
+| `from_block` | `BIGINT` | no | — | — |
+| `evidence` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(manifest_id, tx)` |
+
+### `raw.usage_mode`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `synthetic` | `BOOLEAN` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+
+### `raw.usage_movements`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `manifest_id` | `VARCHAR` | no | 1 | — |
+| `transfer_id` | `VARCHAR` | no | 2 | — |
+| `tx` | `VARCHAR` | no | — | — |
+| `record` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(manifest_id, transfer_id)` |
+
+### `raw.usage_receipts`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `manifest_id` | `VARCHAR` | no | 1 | — |
+| `tx` | `VARCHAR` | no | 2 | — |
+| `origin` | `VARCHAR` | no | — | — |
+| `snapshot_id` | `VARCHAR` | no | — | — |
+| `acquired_at` | `TIMESTAMP WITH TIME ZONE` | no | — | — |
+| `record` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(manifest_id, tx)` |
+
+### `raw.usage_sources`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `manifest_id` | `VARCHAR` | no | 1 | — |
+| `revision` | `VARCHAR` | no | — | — |
+| `synthetic` | `BOOLEAN` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(manifest_id)` |
+
+### `raw.usage_windows`
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `manifest_id` | `VARCHAR` | no | 1 | — |
+| `from_block` | `BIGINT` | no | 2 | — |
+| `to_block` | `BIGINT` | no | — | — |
+| `start_utc` | `TIMESTAMP WITH TIME ZONE` | no | — | — |
+| `end_utc` | `TIMESTAMP WITH TIME ZONE` | no | — | — |
+| `scope` | `VARCHAR` | no | — | — |
+| `queried` | `BOOLEAN` | no | — | — |
+| `observed_at` | `TIMESTAMP WITH TIME ZONE` | no | — | — |
+| `version_review` | `VARCHAR` | no | — | — |
+
+Declared constraints (including engine-implied primary-key nullability):
+
+| Constraint type | Definition |
+| --- | --- |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| NOT NULL | `NOT NULL` |
+| PRIMARY KEY | `PRIMARY KEY(manifest_id, from_block)` |
+
 ## SQLMesh model lineage
 
 Edges are parsed SQL dependencies, not asserted relationships between accounts. Checkpoint coordination and non-SQL Python processing are documented in the architecture diagram.
@@ -508,36 +644,52 @@ flowchart LR
   n7["raw.public_valuations"]
   n8["raw.service_labels"]
   n9["raw.transfers"]
-  n10["tempo.allocated_spend"]
-  n11["tempo.daily_metrics"]
-  n12["tempo.daily_spend"]
-  n13["tempo.enriched_transfers"]
-  n14["tempo.payment_facts"]
-  n15["tempo.public_daily_client_metrics"]
-  n16["tempo.public_daily_client_server_metrics"]
-  n17["tempo.public_daily_tool_metrics"]
-  n18["tempo.public_payment_facts"]
-  n19["tempo.rolling_7d"]
-  n1 --> n10
-  n14 --> n10
-  n13 --> n11
-  n14 --> n12
-  n8 --> n13
-  n9 --> n13
-  n2 --> n14
-  n3 --> n14
-  n9 --> n14
-  n18 --> n15
+  n10["raw.usage_candidates"]
+  n11["raw.usage_movements"]
+  n12["raw.usage_receipts"]
+  n13["raw.usage_sources"]
+  n14["raw.usage_windows"]
+  n15["tempo.allocated_spend"]
+  n16["tempo.daily_metrics"]
+  n17["tempo.daily_spend"]
+  n18["tempo.enriched_transfers"]
+  n19["tempo.payment_facts"]
+  n20["tempo.public_daily_client_metrics"]
+  n21["tempo.public_daily_client_server_metrics"]
+  n22["tempo.public_daily_tool_metrics"]
+  n23["tempo.public_payment_facts"]
+  n24["tempo.rolling_7d"]
+  n25["tempo.usage_coverage"]
+  n26["tempo.usage_movements"]
+  n1 --> n15
+  n19 --> n15
   n18 --> n16
-  n18 --> n17
-  n3 --> n18
-  n4 --> n18
-  n5 --> n18
-  n6 --> n18
-  n7 --> n18
+  n19 --> n17
+  n8 --> n18
   n9 --> n18
-  n0 --> n19
-  n13 --> n19
+  n2 --> n19
+  n3 --> n19
+  n9 --> n19
+  n23 --> n20
+  n23 --> n21
+  n23 --> n22
+  n3 --> n23
+  n4 --> n23
+  n5 --> n23
+  n6 --> n23
+  n7 --> n23
+  n9 --> n23
+  n26 --> n23
+  n0 --> n24
+  n18 --> n24
+  n10 --> n25
+  n12 --> n25
+  n14 --> n25
+  n10 --> n26
+  n11 --> n26
+  n12 --> n26
+  n13 --> n26
+  n14 --> n26
 ```
 
 ## SQLMesh model outputs
@@ -743,33 +895,33 @@ Dependencies: `tempo.public_payment_facts`.
 
 Source: [analytics/models/public_payment_facts.sql](../analytics/models/public_payment_facts.sql). Kind: `FULL`. Declared grain: `transfer_id`.
 
-Dependencies: `raw.payment_context`, `raw.public_client_map`, `raw.public_client_state`, `raw.public_service_map`, `raw.public_valuations`, `raw.transfers`.
+Dependencies: `raw.payment_context`, `raw.public_client_map`, `raw.public_client_state`, `raw.public_service_map`, `raw.public_valuations`, `raw.transfers`, `tempo.usage_movements`.
 
 | Column | Type | Nullable | Primary key position | Default |
 | --- | --- | --- | --- | --- |
-| `transfer_id` | `VARCHAR` | no | — | — |
-| `event_date` | `DATE` | no | — | — |
-| `token` | `VARCHAR` | no | — | — |
-| `amount_atomic` | `DECIMAL(38,0)` | no | — | — |
-| `payer` | `VARCHAR` | no | — | — |
-| `recipient` | `VARCHAR` | no | — | — |
-| `transaction_id` | `VARCHAR` | no | — | — |
-| `event_timestamp` | `BIGINT` | no | — | — |
-| `synthetic` | `BOOLEAN` | no | — | — |
+| `transfer_id` | `VARCHAR` | yes | — | — |
+| `event_date` | `DATE` | yes | — | — |
+| `token` | `VARCHAR` | yes | — | — |
+| `amount_atomic` | `DECIMAL(38,0)` | yes | — | — |
+| `payer` | `VARCHAR` | yes | — | — |
+| `recipient` | `VARCHAR` | yes | — | — |
+| `transaction_id` | `VARCHAR` | yes | — | — |
+| `event_timestamp` | `BIGINT` | yes | — | — |
+| `synthetic` | `BOOLEAN` | yes | — | — |
 | `client_fingerprint` | `VARCHAR` | yes | — | — |
 | `client_key` | `VARCHAR` | yes | — | — |
 | `client_name` | `VARCHAR` | yes | — | — |
 | `client_status` | `VARCHAR` | yes | — | — |
 | `client_source` | `VARCHAR` | yes | — | — |
-| `client_registry_digest` | `VARCHAR` | no | — | — |
+| `client_registry_digest` | `VARCHAR` | yes | — | — |
 | `service_key` | `VARCHAR` | yes | — | — |
 | `service_name` | `VARCHAR` | yes | — | — |
 | `attribution_status` | `VARCHAR` | yes | — | — |
-| `catalog_digest` | `VARCHAR` | no | — | — |
+| `catalog_digest` | `VARCHAR` | yes | — | — |
 | `evidence_basis` | `VARCHAR` | yes | — | — |
 | `confidence` | `VARCHAR` | yes | — | — |
 | `historical_validity` | `VARCHAR` | yes | — | — |
-| `usd_basis` | `VARCHAR` | no | — | — |
+| `usd_basis` | `VARCHAR` | yes | — | — |
 | `usd_micro` | `DECIMAL(38,0)` | yes | — | — |
 
 ### `tempo.rolling_7d`
@@ -789,6 +941,49 @@ Dependencies: `raw.calendar`, `tempo.enriched_transfers`.
 | `active_services` | `BIGINT` | yes | — | — |
 | `unknown_interface_payment_count` | `BIGINT` | yes | — | — |
 | `unknown_interface_amount_atomic` | `DECIMAL(38,0)` | yes | — | — |
+
+### `tempo.usage_coverage`
+
+Source: [analytics/models/usage_coverage.sql](../analytics/models/usage_coverage.sql). Kind: `FULL`. Declared grain: `(manifest_id, from_block)`.
+
+Dependencies: `raw.usage_candidates`, `raw.usage_receipts`, `raw.usage_windows`.
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `manifest_id` | `VARCHAR` | yes | — | — |
+| `from_block` | `BIGINT` | yes | — | — |
+| `to_block` | `BIGINT` | yes | — | — |
+| `start_utc` | `TIMESTAMP WITH TIME ZONE` | yes | — | — |
+| `end_utc` | `TIMESTAMP WITH TIME ZONE` | yes | — | — |
+| `scope` | `VARCHAR` | yes | — | — |
+| `queried` | `BOOLEAN` | yes | — | — |
+| `observed_at` | `TIMESTAMP WITH TIME ZONE` | yes | — | — |
+| `last_verified` | `TIMESTAMP WITH TIME ZONE` | yes | — | — |
+| `discovered` | `BIGINT` | yes | — | — |
+| `verified` | `BIGINT` | yes | — | — |
+| `pending` | `BIGINT` | yes | — | — |
+
+### `tempo.usage_movements`
+
+Source: [analytics/models/usage_movements.sql](../analytics/models/usage_movements.sql). Kind: `FULL`. Declared grain: `transfer_id`.
+
+Dependencies: `raw.usage_candidates`, `raw.usage_movements`, `raw.usage_receipts`, `raw.usage_sources`, `raw.usage_windows`.
+
+| Column | Type | Nullable | Primary key position | Default |
+| --- | --- | --- | --- | --- |
+| `transfer_id` | `VARCHAR` | yes | — | — |
+| `transaction_id` | `VARCHAR` | yes | — | — |
+| `synthetic` | `BOOLEAN` | yes | — | — |
+| `start_utc` | `TIMESTAMP WITH TIME ZONE` | yes | — | — |
+| `event_timestamp` | `BIGINT` | yes | — | — |
+| `event_date` | `DATE` | yes | — | — |
+| `payer` | `VARCHAR` | yes | — | — |
+| `recipient` | `VARCHAR` | yes | — | — |
+| `token` | `VARCHAR` | yes | — | — |
+| `service_id` | `VARCHAR` | yes | — | — |
+| `client_fingerprint` | `VARCHAR` | yes | — | — |
+| `amount_atomic` | `DECIMAL(38,0)` | yes | — | — |
+| `exclusion_reason` | `VARCHAR` | yes | — | — |
 
 ## Ingestion checkpoint tables
 

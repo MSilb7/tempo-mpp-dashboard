@@ -12,6 +12,8 @@ EVIDENCE = {'user-reported', 'operator-reported', 'model-inferred'}
 
 
 def ensure_schema(db):
+    from analytics.schema import ensure_usage
+    ensure_usage(db)
     db.execute("""
       CREATE TABLE IF NOT EXISTS raw.payment_context (
         transfer_id VARCHAR PRIMARY KEY, transaction_id VARCHAR NOT NULL,

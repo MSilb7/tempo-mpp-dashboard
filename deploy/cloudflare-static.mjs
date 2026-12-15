@@ -33,7 +33,8 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   const publicBytes = Uint8Array.from(atob(bundle.files['/public-data.json'].base64), c => c.charCodeAt(0));
   require(publicBytes.byteLength<=20*1024*1024);
   const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(publicBytes));
-  const graph = data.schemaVersion===5 && data.release==='public-client-server-v5';
+  const broad = data.schemaVersion===6 && data.release==='public-broad-usage-v6';
+  const graph = broad || data.schemaVersion===5 && data.release==='public-client-server-v5';
   const destinations = graph || data.schemaVersion===4 && data.release==='public-destination-aggregates-v4';
   modern = destinations || data.schemaVersion === 3 && data.release === 'public-usage-aggregates-v3';
   if(destinations) require(Object.hasOwn(data,'serviceAttribution'));
@@ -119,23 +120,27 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
   const acquisition = attributed && Object.hasOwn(data.coverage, 'acquisition') ? data.coverage.acquisition : null;
   keys(data.coverage, ['start','end','completeForDays','acquiredFrom','acquiredThrough', ...(acquisition?['acquisition']:[])]);
   const acquisitionDays = new Map();
+  if (broad) require(acquisition?.schemaVersion===3 && acquisition.method==='broad-hourly-v1');
   if (acquisition) {
     const validateAcquisition=a=>{
     const composed=a.schemaVersion===2;
     const dayMap=new Map();
     keys(a,['schemaVersion','method','manifestSha256','updatedAt','sourceKind','tokenCount','fingerprintCount',
       'scope','selection','completeForDays','chainCompletenessVerified','candidateCountIsLowerBound','requestedDays','totals',...(composed?['campaigns']:[])]);
-    require(((a.schemaVersion===1 && a.method==='bounded-memo-campaign-v1') || (composed && a.method==='bounded-memo-composition-v1')) && /^[0-9a-f]{64}$/.test(a.manifestSha256) &&
+    require((broad || (a.schemaVersion===1 && a.method==='bounded-memo-campaign-v1') || (composed && a.method==='bounded-memo-composition-v1')) && /^[0-9a-f]{64}$/.test(a.manifestSha256) &&
       time(a.updatedAt) && Date.parse(a.updatedAt)<=Date.parse(data.generatedAt) && Date.parse(a.updatedAt)<=Date.now() &&
-      a.sourceKind==='anonymous-public-rpc' && a.scope==='memo-selected-receipts' &&
-      a.selection==='MPP v1 server OR client fingerprint match; unauthenticated declarations, not project membership' &&
+      a.sourceKind==='anonymous-public-rpc' && (broad ?
+      a.scope==='native-mpp-v1-all-fingerprints' && a.selection==='All native Tempo MPP v1 tokens and all fingerprints' :
+      a.scope==='memo-selected-receipts' &&
+      a.selection==='MPP v1 server OR client fingerprint match; unauthenticated declarations, not project membership') &&
       a.completeForDays===false && a.chainCompletenessVerified===false && a.candidateCountIsLowerBound===true);
-    for(const k of ['tokenCount','fingerprintCount']) require(Number.isSafeInteger(a[k]) && a[k]>0 && a[k]<=20);
+    if (broad) require(a.fingerprintCount===0 && a.tokenCount===data.tokens.length-1);
+    else for(const k of ['tokenCount','fingerprintCount']) require(Number.isSafeInteger(a[k]) && a[k]>0 && a[k]<=20);
     const fields=['windowsRequested','windowsQueried','windowsComplete','candidatesDiscovered','receiptsVerified','receiptsPending'];
     const sums=Object.fromEntries(fields.map(k=>[k,0]));
     require(Array.isArray(a.requestedDays) && a.requestedDays.length>0 && a.requestedDays.length<=31);
     for(const [i,d] of a.requestedDays.entries()) {
-      keys(d,['date',...fields,'status']);require(day(d.date) && (i===0 || a.requestedDays[i-1].date<d.date));
+      keys(d,['date',...fields,'status',...(broad?['fromUtc','untilUtc']:[])]);require(day(d.date) && (i===0 || a.requestedDays[i-1].date<d.date));
       for(const k of fields) { require(Number.isSafeInteger(d[k]) && d[k]>=0);sums[k]+=d[k]; }
       require(d.windowsRequested>0 && d.windowsComplete<=d.windowsQueried && d.windowsQueried<=d.windowsRequested &&
         d.receiptsVerified<=d.candidatesDiscovered && d.receiptsPending===d.candidatesDiscovered-d.receiptsVerified);
@@ -144,7 +149,15 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
       if(d.windowsComplete===d.windowsQueried) require(d.receiptsPending===0);
       if(d.windowsComplete===d.windowsRequested) require(d.receiptsPending===0);
       const status=d.windowsComplete===d.windowsRequested?'complete':d.windowsQueried===0?'pending':'partial';
-      require(d.status===status);dayMap.set(d.date,d);
+      if (broad) {
+        const begin=Date.parse(d.fromUtc), end=Date.parse(d.untilUtc), midnight=Date.parse(d.date);
+        require(status==='complete' && time(d.fromUtc) && time(d.untilUtc) &&
+          [d.fromUtc,d.untilUtc].every(t=>t.endsWith(':00:00Z')) &&
+          begin>=midnight && begin<end && end<=midnight+86400000 && end<=Date.parse(a.updatedAt) &&
+          (i===0 || a.requestedDays[i-1].untilUtc===d.fromUtc) &&
+          d.status===(end-begin===86400000?'complete':'provisional'));
+      } else require(d.status===status);
+      dayMap.set(d.date,d);
     }
     keys(a.totals,fields);
     for(const k of fields) require(Number.isSafeInteger(a.totals[k]) && a.totals[k]===sums[k]);
@@ -223,6 +236,10 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
           require(intraday ? typeof row.period==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00Z$/.test(row.period) &&
             time(row.period) && new Date(row.period).toISOString().replace('.000Z','Z')===row.period && (cadence!=='hour' || row.period.slice(14,16)==='00') : day(row.period));
           totals(row);if(attributed) breakdown(row,destinations && cadence==='day');
+          if (broad && intraday) {
+            const coverage=acquisitionDays.get(row.period.slice(0,10));
+            require(coverage && row.period>=coverage.fromUtc && row.period<coverage.untilUtc);
+          }
           if(acquisition && cadence==='day') {
             require(acquisitionDays.has(row.period) && row.transactions<=acquisitionDays.get(row.period).receiptsVerified);
           }
