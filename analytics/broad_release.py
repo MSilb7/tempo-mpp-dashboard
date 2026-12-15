@@ -116,7 +116,7 @@ def projection(db, first, through, *, now=None):
         completeForDays=False,chainCompletenessVerified=False,candidateCountIsLowerBound=True,
         requestedDays=requested,totals=totals)
     synthetic,=db.execute('SELECT synthetic FROM raw.usage_mode').fetchone()
-    data=dict(schemaVersion=1,synthetic=synthetic,clientRegistry=clients,payments=payments,
+    data=dict(schemaVersion=1,omitMinute=through-first>timedelta(days=1),synthetic=synthetic,clientRegistry=clients,payments=payments,
               coverage=dict(acquiredFrom=stamp(min(times)),acquiredThrough=stamp(max(times))))
     result=public_aggregates(data,catalog,now.isoformat(),True,True)
     result['coverage']['acquisition']=source

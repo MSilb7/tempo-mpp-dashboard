@@ -1,5 +1,7 @@
 # Free hourly verification
 
+[Scheduled history and publication](PRODUCTION_USAGE.md#recurring-operations) extend the first-hour procedure. The supplement is a verification journal. Central raw tables ingest its verified evidence and all discovery candidates before SQLMesh classification.
+
 See the [worked restart and offline receipt reconciliation](BROAD_REPLAY.md) before extending the historical pilot or preparing a public window.
 
 Hourly acquisition still owns discovery, its initial receipt prefix and its original immutable budgets. A separate private worker reads validated hourly campaign manifests from the live root and pilot root. It spends only a supplementary rolling allowance on missing receipts. The single endpoint is anonymous HTTPS at `rpc.tempo.xyz`. No wallet, redirects, credentials, paid fallback or new discovery in this worker.

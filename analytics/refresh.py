@@ -49,7 +49,11 @@ def tick(config,now):
     with (home/'refresh.lock').open('a') as f:
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
         folder=Path(config['catalog'])
-        catalog_state=renew(folder,now)
+        try:
+            catalog_state=renew(folder,now)
+        except (OSError,ValueError):
+            # Keep ingesting. The release path still checks the approved catalog.
+            catalog_state='refresh failed'
         sources=inventory(config)
         revisions={key:v['revision'] for key,v in sources.items()}
         mappings=sha(canonical([read(folder/'approved.json'),read(DEFAULT),read(DEFAULT_REGISTRY)]))
@@ -58,14 +62,14 @@ def tick(config,now):
         shared=Path(config['groups'][0]['store'])
         report=read(shared/'status.json')
         end=now.replace(minute=0,second=0,microsecond=0)
-        ready=(not report['unavailable'] and not (shared/'paused.json').exists() and
+        ready=(bool(report['hours']) and not report['unavailable'] and not (shared/'paused.json').exists() and
                report['hours'][0]['searchScope']=='broad' and
                datetime.fromisoformat(report['hours'][0]['endUtc'])==end and
                not any(h['pending'] or h['quarantined'] or not h['windowsComplete'] for h in report['hours']))
         current=home/'accepted.json'
         accepted=read(current) if current.exists() else {}
         publish=ready and (accepted.get('end')!=end.isoformat().replace('+00:00','Z') or
-                           accepted.get('mappings')!=mappings)
+                           accepted.get('mappings')!=mappings or accepted.get('cutover')!=config['cutover'])
         generation=sha(canonical([revisions,mappings]))
         if previous.get('generation')!=generation or publish:
             build(home,config,publish)
@@ -75,7 +79,7 @@ def tick(config,now):
                 raise ValueError('Stale or unexpected hour')
             bundle=home/'releases'/(candidate['digest']+'.bundle')
             subprocess.run(['node','browser/verify-release.mjs',str(bundle)],cwd=ROOT,check=True,timeout=120)
-            write(current,dict(candidate,mappings=mappings))
+            write(current,dict(candidate,mappings=mappings,cutover=config['cutover']))
         result=dict(generation=generation,checked=now.isoformat(),ready=ready,staged=publish,
                     catalog=catalog_state,manifests=len(revisions))
         write(state_file,result)

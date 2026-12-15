@@ -1,5 +1,9 @@
 # Current state
 
+## Broad Usage is live · December 15, 2026
+
+[First hosted v6 release](PUBLIC_DEPLOYMENT.md) verified through 06:00 UTC. The local 13-hour expansion passed after both missing hours were rescanned. [Operations](PRODUCTION_USAGE.md) covers jobs, private review reports, accepted versus hosted pointers and rollback. Read the following entries as earlier checkpoints.
+
 ## Production warehouse · December 15, 2026
 
 The [central warehouse](PRODUCTION_USAGE.md) loaded 23 manifests and reconciled the first recent nine hours to all 5,236 eligible movements. The v6 candidate passed the offline guard and mobile and desktop loopback checks. Publication and scheduling are separate gates. The older prefix gap applies to the original source warehouses only.

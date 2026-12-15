@@ -47,11 +47,11 @@ def inventory(config):
                                revision=sha(canonical([key,refs,reuse and reuse['sha256']])))
         if set(index)-inputs.keys():
             raise ValueError('Missing indexed source')
-    if config.get('history'):
-        history=Path(config['history']['root'])
+    for plan in ([config['history']] if config.get('history') else []) + config.get('completedRanges',[]):
+        history=Path(plan['root'])
         for directory in sorted(history.glob('????-??-??T??-campaign')):
             # The pilot supplement predates per-hour stores and is pinned separately.
-            if directory.name==config['history']['pilot']:
+            if directory.name==plan.get('pilot'):
                 continue
             checkpoint=directory/'checkpoint.json'
             if not checkpoint.exists():
@@ -187,13 +187,22 @@ def build(home, config, release=False):
         with connect(home) as db:
             print(db.execute('SELECT scope,sum(discovered),sum(verified),sum(pending) FROM tempo.usage_coverage GROUP BY scope').fetchall())
             print(db.execute('SELECT count(*),count(DISTINCT transaction_id),count(usd_micro) FROM tempo.public_payment_facts').fetchall())
+            from analytics.usage_report import report
+            report(home,db)
             if release:
                 from analytics.broad_release import projection, stage
                 if config['synthetic']:
                     raise ValueError('Cannot promote synthetic data')
                 through=db.execute("SELECT max(end_utc) FROM tempo.usage_coverage WHERE scope='broad'").fetchone()[0]
                 first=max(datetime.fromisoformat(config['cutover']),through-timedelta(days=7))
-                data=projection(db,first,through)
+                while True:
+                    try:
+                        data=projection(db,first,through)
+                        break
+                    except ValueError as exc:
+                        if str(exc) not in ('Public export byte budget exceeded','Public series row budget exceeded') or through-first<=timedelta(days=1):
+                            raise
+                        first=min(first+timedelta(days=1),through-timedelta(days=1))
                 directory=stage(home,data)
                 with (directory.parent/(directory.name+'.bundle')).open('xb') as out:
                     subprocess.run(['node',str(ROOT/'deploy/make-bundle.mjs'),str(directory)],stdout=out,check=True)

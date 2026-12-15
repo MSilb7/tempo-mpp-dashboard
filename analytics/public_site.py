@@ -208,7 +208,7 @@ def _aggregate_snapshot(data, catalog, as_of, include_destinations, include_grap
                 selected = [dict(p, amount=p['_usdAmount']) for p in selected]
             series = {}
             for cadence in ('minute', 'hour', 'day', 'week', 'month'):
-                if cadence in INTRADAY_DAYS and (span >= INTRADAY_DAYS[cadence] or
+                if cadence in INTRADAY_DAYS and ((cadence == 'minute' and data.get('omitMinute')) or span >= INTRADAY_DAYS[cadence] or
                         any('_timestamp' not in p for p in selected)):
                     series[cadence] = None
                     continue

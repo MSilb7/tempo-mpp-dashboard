@@ -1,5 +1,7 @@
 # From verified hours to a provisional release
 
+The initial gap below was closed by [the central warehouse](PRODUCTION_USAGE.md). Keep these first-run notes for reproducibility. Use the recurring procedure for subsequent hours.
+
 ## What worked on December 15, 2026
 
 The operator used Node 22+, Python 3.13 with the pinned analytics environment, local DuckDB, and the anonymous Tempo endpoint on chain 4217. The code at `8268ce3` supplied the adaptive verifier. The [restart record](EVIDENCE.md#broad-restart--december-15-2026) captures the outcome. Keep real manifests, receipts, indexes, addresses, logs and local shortcuts in ignored private storage. No signing or paid fallback.

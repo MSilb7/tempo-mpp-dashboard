@@ -57,6 +57,10 @@ await writeFile(root+'/verified.json',JSON.stringify({[state.latestManifest.sha2
                 with connect(home) as db:
                     data = projection(db,first,end)
                     self.assertEqual(data['windows'][0]['cells'][0]['movements'],2)
+                    summary=json.loads((home/'review.json').read_bytes())
+                    self.assertEqual(summary['movements'],2)
+                    self.assertFalse(summary['samePopulation'])
+                    self.assertTrue((home/'reports'/(summary['previous']+'.json')).exists())
                     self.assertEqual(data['coverage']['acquisition']['requestedDays'][0]['status'],'provisional')
                     self.assertEqual(data['serviceAttribution']['services'][0]['status'],'unknown')
                     self.assertNotIn('transactionHash',json.dumps(data))

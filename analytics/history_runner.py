@@ -9,7 +9,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
-import time
+import shutil
 
 ROOT=Path(__file__).resolve().parents[1]
 HOUR=timedelta(hours=1)
@@ -57,6 +57,8 @@ def tick(config):
         raise ValueError('Historical cursor must be private')
     with (root/'tick.lock').open('a') as handle:
         fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if shutil.disk_usage(root).free < 5*1024**3:
+            raise ValueError('Low disk space')
         if (root/'hold.json').exists():
             raise ValueError('Historical runner needs review')
         if not allowed(shared,datetime.now(timezone.utc)):

@@ -1,5 +1,7 @@
 # Technical design
 
+[Hourly operations](PRODUCTION_USAGE.md) uses pinned local runners and separate discovery, verification, SQLMesh acceptance and guarded static publication. A review digest binds mapping revisions and exact movement identity to aggregate groups across all broad history.
+
 [Production Usage](PRODUCTION_USAGE.md) binds replayed candidates and receipts in the central DuckDB warehouse. SQLMesh applies transfer, memo, amount and self-payment rules before attribution. The broad aggregate exporter verifies raw evidence against model output. Only the versioned minimized release can cross the public boundary.
 
 The [read-only broad reconciliation](BROAD_REPLAY.md) compares the original warehouse publication with independently replayed supplemental receipts over explicit contiguous UTC hours. It never changes the source manifest or a serving file. See the proposed separate projection and promotion gates there.
