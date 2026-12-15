@@ -229,3 +229,70 @@ test('activity breakdown switches series without changing filters or totals',asy
   await page.selectOption('#chart-metric','transactions');
   await expect(page.locator('#chart-group')).toHaveValue('total');
 });
+
+for(const width of [1280,390])test('recipient and concentration explanations at '+width+'px',async({page,previewURL},info)=>{
+ const data=fixture(),tool=data.serviceAttribution.services.find(t=>t.status==='unknown');
+ const group=data.windows[0].cells[0].serviceBreakdown.find(r=>r.service===tool.id);
+ const row=data.clientServer.windows[0].cells[0].servers.find(r=>r.key[0]===tool.id);
+ // Synthetic distribution for checking different leaders and omitted client volume.
+ Object.assign(row,{usdAtomic:'100000000',amountAtomic:'100000000',movements:20,transactions:20,payers:7,
+  payerConcentration:{counterparties:7,topOne:0.4,topFive:0.88,hhi:0.23,effective:1/0.23,gini:0.4,omitted:'0'},
+  clientConcentration:{counterparties:2,topOne:0.8,topFive:1,hhi:0.68,effective:1/0.68,gini:0.3,omitted:'25000000'}});
+ group.destinations=['a','b'].map((c,i)=>({...group.destinations[0],address:'0x'+c.repeat(40),
+   amountAtomic:i?'40000000':'60000000',movements:i?16:4,transactions:i?16:4}));
+ await page.setViewportSize({width,height:960});
+ await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}}));
+ await open(page,previewURL,data);
+ const tools=page.locator('[data-graph=servers]');
+ await tools.getByRole('searchbox').fill('Unknown service');
+ await tools.getByRole('searchbox').press('Enter');
+ await tools.getByRole('button',{name:'▸ Unknown service',exact:true}).click();
+ const panel=tools.locator('.service-detail');
+ await panel.getByText('Settlement destinations',{exact:true}).click();
+ const leaders=panel.locator('.recipient-leaders');
+ await expect(leaders).toContainText('60.0%');
+ await expect(leaders).toContainText('80.0%');
+ const first=panel.locator('.address-table tbody tr').first();
+ await expect(first.locator('code')).toHaveText('0x'+'a'.repeat(40));
+ const chain=first.locator('small').first();
+ await expect(chain).toHaveText('Tempo · Chain 4217');
+ expect((await chain.boundingBox()).y).toBeGreaterThan((await first.locator('code').boundingBox()).y);
+ await first.getByRole('button').click();
+ expect(await page.evaluate(()=>window.copied)).toBe('0x'+'a'.repeat(40));
+ await panel.getByRole('combobox',{name:'Rank by',exact:true}).selectOption('movements');
+ await expect(first.locator('code')).toHaveText('0x'+'b'.repeat(40));
+ const split=panel.locator('.concentration-grid');
+ expect(await panel.locator('.address-table').evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth+1)).toBe(true);
+ await expect(split).toContainText('88.0%');
+ const client=split.locator('.concentration-card').last();
+ await expect(client).toContainText('$100.00 total');
+ await expect(client).toContainText('No ID includes $25.00');
+ await expect(client.locator('.concentration-key span')).toHaveText(['Largest 60.0%','Second 15.0%','No ID 25.0%']);
+ await expect(client.locator('.concentration-bar .share-3')).toHaveCSS('width',/px$/);
+ expect(await client.locator('.concentration-bar .share-3').evaluate(el=>el.style.width)).toBe('25%');
+ await expect(split).not.toContainText('atomic USD');
+ await expect(split.getByText(/HHI: 0.680/)).toBeHidden();
+ expect(await split.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ await panel.locator('details').first().screenshot({path:info.outputPath('recipients-'+width+'.png')});
+ await split.screenshot({path:info.outputPath('split-'+width+'.png')});
+ await split.getByText('Declared-client concentration details',{exact:true}).click();
+ await expect(split.getByText(/HHI: 0.680/)).toBeVisible();
+ await expect(client).toContainText('scores use 75 USD with a recorded ID');
+ await expect(split.getByText(/Effective count · An even split/).last()).toBeVisible();
+});
+
+test('all missing client volume stays in No ID without inventing a client',async({page,previewURL})=>{
+ await open(page,previewURL);
+ const tools=page.locator('[data-graph=servers]');
+ await tools.getByRole('searchbox').fill('Unknown service');
+ await tools.getByRole('searchbox').press('Enter');
+ await tools.getByRole('button',{name:'▸ Unknown service',exact:true}).click();
+ const cards=tools.locator('.concentration-card');
+ await expect(cards.first()).toContainText('1 payer address');
+ await expect(cards.first()).toContainText('100.0%');
+ await expect(cards.last()).toContainText('$9.12 total');
+ await expect(cards.last().locator('.concentration-key span')).toHaveText(['No ID 100.0%']);
+ await expect(cards.last().locator('.concentration-bar .share-3')).toHaveCount(1);
+ await expect(cards.last()).not.toContainText('Largest');
+ await expect(cards.last()).not.toContainText('HHI');
+});

@@ -295,6 +295,10 @@ Real two-hour cursor and interrupted-retry acceptance passed. Automatic preparat
 
 A local launchd job is configured for hourly private acquisition at minute 12 using the persistent cursor. Public dashboard deployment and earlier-history catch-up operate separately.
 
+## Settlement and concentration · December 15, 2026
+
+UI follow-up for [settlement and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) uses existing aggregates to include No ID in total USD shares. Coordinate release with the paused publisher and the shared time filter work. No changes to data jobs or mappings.
+
 ## Mapping source verification
 
 Mapping audit · December 15, 2026. [Replay the source trace](CATALOG.md#audit-a-mapping) without starting jobs. A fresh isolated catalog observation matched the approved bytes. This does not confirm a running refresh schedule. Recheck source pins with the next proposed mapping. No new labels or production changes.

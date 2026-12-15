@@ -117,3 +117,40 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
   .activity-panel .chart {order:1;margin-top:6px;min-width:0}
   .activity-panel>.subtle {order:3}
 }
+
+/* Keep long addresses separate from their network and the numeric columns. */
+.graph-section .address-table {margin-top:8px;width:100%;font-variant-numeric:tabular-nums}
+.address-table .address-line {display:flex;gap:10px;align-items:center}
+.address-table code {user-select:all;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:14ch}
+.address-table small,.recipient-leaders small {display:block;margin-top:3px;color:#52637d;font-size:11px}
+.address-caption {display:none}
+.address-table .address-status:empty {display:none}
+.address-table .address-copy {padding:3px 7px;font-size:11px}
+.service-detail .address-sort {display:flex;align-items:center;gap:10px;margin-top:12px}
+.address-sort select {width:auto;max-width:75%}
+.recipient-leaders,.concentration-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+.recipient-leaders>div,.concentration-card {background:white;border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0;text-align:left;white-space:normal}
+.recipient-leaders span {display:block;color:#52637d;font-size:12px;margin-bottom:5px}
+.recipient-leaders strong {font-size:16px}
+.service-detail .concentration-card h4 {margin:0;font-size:14px}
+.concentration-card p {margin:8px 0;overflow-wrap:anywhere;line-height:1.5}
+.concentration-card .concentration-scope {color:#435875}
+.concentration-card .scope-warning {color:#85510d}
+.concentration-card .concentration-bar {display:flex;height:9px;border-radius:3px;overflow:hidden;margin:12px 0 6px}
+.concentration-card .share-0 {background:var(--blue)}
+.concentration-card .share-1 {background:var(--teal)}
+.concentration-card .share-2 {background:#b8c5d9}
+.concentration-card .share-3 {background:var(--amber)}
+.concentration-key {display:flex;gap:6px 14px;flex-wrap:wrap;font-size:11px;font-variant-numeric:tabular-nums}
+.concentration-key i {display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.concentration-card summary {font-size:12px;color:var(--blue);cursor:pointer}
+@media(max-width:600px){
+ .graph-section .address-table,.address-table tbody {display:block;min-width:0}
+ .address-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .address-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}
+ .graph-section .address-table tbody td {white-space:normal;text-align:left;padding:0;border:0;overflow-wrap:anywhere}
+ .address-table td:first-child {grid-column:1/-1}
+ .address-table .address-caption {display:block;font-size:11px;color:#52637d}
+ .address-table .address-copy {flex:none;min-height:36px}
+ .graph-section .service-detail {width:calc(100vw - 100px)}
+}
