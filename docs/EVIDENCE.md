@@ -1,5 +1,7 @@
 # Research basis
 
+**Live December 15, 2026.** [Hourly release and rollback](PUBLIC_DEPLOYMENT.md#hourly-cloud-release) verified with 295 of 295 discovered receipts for 13:00–14:00 UTC. Public coverage rolls up to 24 hours and omits minute detail. The 06:00–13:00 UTC gap remains unmeasured. Check current coverage on the live site. Keep the legacy static publisher disabled.
+
 **Cloud parity · December 15.** Compared 16,977 broad movement records over 13 consecutive UTC hours against the existing SQLMesh warehouse. All 8,705 eligible facts matched, including token units, valuation and inferred keys. All public cells, graph and series matched the pinned v6 release. CI repeats the cross-engine comparison with synthetic inputs. See [edge operations](EDGE_USAGE.md) for coverage limits and release checks.
 
 **Activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.

@@ -1,5 +1,13 @@
 # Public aggregate dashboard
 
+## Hourly cloud release
+
+December 15, 2026 · [PR #80](https://github.com/MSilb7/tempo-mpp-dashboard/pull/80) merged at 3288c9d with the same tree as tested a571b74. The [hourly Worker](EDGE_USAGE.md) recovered the first failed hour. The initial public release has 295 eligible movements and SHA-256 7107b831fc96e8fbafab946ce066d4a8e68c0d08286dfead6e94e314a7be0451. This digest identifies the initial snapshot only.
+
+Seven UI files were preserved. The eighth asset now reads the validated hourly aggregate. The release guard and local and hosted checks passed at 1280 and 390 pixels, including exact bytes, totals, coverage, filters, hosted response headers and private-path 404s. Preserve the dynamic route and bindings on future UI updates. The older static publisher would freeze updates.
+
+The prior static release ending at 06:00 UTC remains available for rollback. Check traffic and the current digest before restoring it. Deployment and rollback identifiers stay in the private receipt under .local/production/edge-hosted.json in the hourly checkout. Later releases use the private current.json pointer. Keep local schedules disabled.
+
 ## Recipient and time controls
 
 December 15, 2026 · [#78](https://github.com/MSilb7/tempo-mpp-dashboard/pull/78) merged at 802626c and [#76](https://github.com/MSilb7/tempo-mpp-dashboard/pull/76) at b3b5ee7. The [combined checks](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/49558224025) passed on b9d72df, identical in content to the merged revision. Cloudflare deployment a5b47a49-cc83-4bdf-9abc-0550f814bec0 served version 068552ed-9c6b-4d18-a7fa-2ac7a17008d8 at 100%. Only the HTML, two application modules and CSS changed. SHA-256 of the existing public JSON remained 639601423f2ef2a76ec2030f9692436d34e23dfd453412697d354aea54b083dc. Coverage still ends at 06:00 UTC.

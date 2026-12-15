@@ -1,5 +1,7 @@
 # Current state
 
+**Live December 15, 2026.** [Hourly release and rollback](PUBLIC_DEPLOYMENT.md#hourly-cloud-release) verified with 295 of 295 discovered receipts for 13:00–14:00 UTC. Public coverage rolls up to 24 hours and omits minute detail. The 06:00–13:00 UTC gap remains unmeasured. Check current coverage on the live site. Keep the legacy static publisher disabled.
+
 **December 15 cloud cutover.** [Hourly Worker operations](EDGE_USAGE.md) supersedes the earlier device schedules. Local discovery, verification, history, refresh and publication remain paused. Keep free RPC, all-native discovery and the SQLMesh parity gate. The private schedule and public promotion have separate acceptance checks. Inspect control.json and the actual hosted UTC range for current status.
 
 **December 15, 14:10 UTC** · [UI release verified](PUBLIC_DEPLOYMENT.md#recipient-and-time-controls) at desktop and phone widths. The earlier automation activation below predates the pause. Data still ends at 06:00 UTC. Reconcile the publisher checkout and hosted pointer before restarting.
