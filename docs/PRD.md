@@ -12,6 +12,8 @@ The first broad restart hour passed the verification gate. Maintain the gate for
 
 ## Compare activity over time
 
+Keep time zone beside cadence in shared Filters. Explain missing declarations and unmatched identifiers above ranked tables.
+
 Start with total activity. Compare volume or movement trends across Apps & clients or Tools & services using stacked bars or independent lines. Preserve shared filters and distinct-count semantics. Use compact spacing for short periods, readable intraday labels in UTC or local time and exact inspection. Missing identification, unverified attribution and shared gateways remain explicit.
 
 ## Verification target

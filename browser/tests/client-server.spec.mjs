@@ -12,6 +12,9 @@ test('business headings, exact app/tool metrics, expansion, unknowns and compari
  const apps=page.locator('[data-graph=clients]'),tools=page.locator('[data-graph=servers]'),edges=page.locator('[data-graph=edges]');
  await expect(apps.getByRole('heading',{name:'Apps & clients',exact:true})).toBeVisible();await expect(tools).toContainText('server field');
  await expect(apps).toContainText('not necessarily a frontend');
+ await expect(apps).toContainText('the memo supplied no app ID');
+ await expect(apps).toContainText('the ID has no registry match');
+ await expect(tools).toContainText('the server ID has no catalog match');
  for(const [section,label,extra] of [[apps,'App / client',[]],[tools,'Tool / service',['Named apps / fingerprints']],[edges,'Connection',[]]]){
   const headers=[label,'USD equivalent','USD share','Payments','Payment share','Transactions','Payer addresses','Largest payer share',...extra];
   await expect(section.getByRole('columnheader')).toHaveText(headers);

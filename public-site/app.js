@@ -26,7 +26,9 @@ let chartTooltipId=0;
 const localYear=new Intl.DateTimeFormat('en-US',{year:'numeric'});
 const localClock=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'shortOffset'});
 const intraday=()=>['minute','hour'].includes($('cadence').value);
-const localTime=()=>intraday() && $('chart-zone').value==='local';
+const useLocal=()=>$('chart-zone').value==='local';
+const localTime=()=>intraday() && useLocal();
+const coverageTime=stamp=>useLocal()?localClock.format(Date.parse(stamp)):timestampLabel(stamp);
 function timeLabel(period,cadence) {
   return localTime()?localClock.format(periodTime(period)):periodLabel(period,cadence);
 }
@@ -504,6 +506,14 @@ function render(data) {
   }
   if($('cadence').selectedOptions[0].disabled) $('cadence').value='day';
   $('cadence-note').textContent=[3,4,5,6].includes(data.schemaVersion)?'UTC buckets. Minute: under 31 days; hour: under 366 days. Options require retained event timestamps.':'Intraday grouping unavailable in this legacy snapshot; retained event timestamps are required.';
+  if(useLocal()) {
+    $('cadence-note').textContent='Local time · '+localClock.resolvedOptions().timeZone+'. Date filters, calendar periods and acquisition records use UTC.';
+    $('filter-summary').textContent+=' · Local time';
+  }
+  for(const unit of ['minute','hour']) {
+    const option=$('cadence').querySelector(`[value=${unit}]`);
+    option.textContent=unit[0].toUpperCase()+unit.slice(1)+(useLocal()?' (local)':' (UTC)');
+  }
   const days=cell.series.day.length;
   $('comparison-note').textContent=data.coverage.acquisition?'Growth comparison unavailable: uneven or incomplete acquisition coverage; observed totals are a selected subset.':days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
   const comparison=graph?.comparisons[$('comparison-horizon').value];
@@ -522,7 +532,7 @@ function render(data) {
   const note=distinct?'Distinct counts require Total.':intraday()&&graph?'App breakdown starts at daily intervals.':$('chart-zone').value==='local'?'Local time applies to hours and minutes.':'';
   if(note)$('chart-subtitle').textContent+=' · '+note;
   if(grouped)$('chart-subtitle').textContent+=' · Top 10 + Other · Unverified memo identities';
-  if(localTime())$('chart-subtitle').textContent+=' · '+localClock.resolvedOptions().timeZone+' · UTC filters';
+  if(localTime())$('chart-subtitle').textContent+=' · '+localClock.resolvedOptions().timeZone;
   renderServices(data,coverageCell,token,exact,invalid);
   drawServiceChart();
   renderGraph($('client-server-analysis'),data,selection,{token,services:coverageCell.serviceBreakdown,privatePayers});
@@ -583,9 +593,10 @@ async function start() {
       const stale=Date.now()-Date.parse(end)>2*3600000;
       $('mode').textContent=data.synthetic?'Synthetic aggregate test':stale?'Refresh overdue':'Hourly snapshot';
       $('mode').classList.toggle('stale',stale);
-      $('coverage-summary').textContent=`${days.some(d=>d.status==='provisional')?'Provisional':'Observed'} · ${timestampLabel(days[0].fromUtc)} – ${timestampLabel(end)} · All native MPP v1`;
+      $('coverage-summary').textContent=`${days.some(d=>d.status==='provisional')?'Provisional':'Observed'} · ${coverageTime(days[0].fromUtc)} – ${coverageTime(end)} · All native MPP v1`;
     };
     update();
+    $('chart-zone').addEventListener('change',update);
     setInterval(update,60000);
     if (Date.parse(end)-Date.parse(days[0].fromUtc)<=48*3600000) $('cadence').value='hour';
   }
@@ -619,7 +630,7 @@ async function start() {
   $('download-fields').textContent=`JSON fields include ${new Intl.ListFormat('en').format(downloadFields)}. The file covers the full published sample regardless of dashboard filters.`;
   if(privatePayers)$('download-fields').textContent+=' The download excludes the private payer rankings shown in this local view.';
   $('footer').textContent=broad?
-    `Aggregate generated ${timestampLabel(data.generatedAt)}. Times show UTC coverage through the exclusive end. Reload to check for a newer release.`:`Public aggregate export generated ${timestampLabel(data.generatedAt)}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
+    `Aggregate generated ${timestampLabel(data.generatedAt)}. Coverage ends at the displayed time, exclusive. Reload to check for a newer release.`:`Public aggregate export generated ${timestampLabel(data.generatedAt)}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
   document.querySelectorAll('a[href="#methodology"]').forEach(a=>a.addEventListener('click',()=>{$('methodology').open=true;}));
   const mobile=matchMedia('(max-width:800px)');
   const layout=()=>{$('filter-panel').open=!mobile.matches;};layout();mobile.addEventListener('change',layout);

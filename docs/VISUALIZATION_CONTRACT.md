@@ -6,7 +6,7 @@ Show USD and payment shares alongside their measures; label the denominator as t
 
 ## Activity time display
 
-UTC is the default. The Local option formats minute and hour starts in browser time with the offset, including repeated hours, on axes, in inspection and in the observed-period table. The chart names the zone. Calendar periods, filters and acquisition records stay in UTC. Keep the underlying time scale and observed gaps when constraining a short plot.
+The shared Time zone filter sits beside Group chart by. UTC is the default. Local formats the broad coverage interval and minute and hour starts in browser time with the offset, including repeated hours, on axes, in inspection and in the observed-period table. The chart names the zone. Calendar periods, filters and acquisition records stay in UTC. Keep the underlying time scale and observed gaps when constraining a short plot.
 
 ## Cursor inspection and chart sizing
 

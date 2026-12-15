@@ -10,6 +10,10 @@ The raw import for 05:00–06:00 UTC recorded 634 candidates, 12 verified and 62
 
 The first central load recorded 44,810 candidate observations, 44,691 distinct transactions, 7,137 broad and 37,673 targeted observations. The difference is 119 overlapping hashes. SQLMesh classified 6,706 non-v1 movements separately. The nine hours ending at 05:00 UTC reconcile to 5,236 payments and 76,681,683 nominal micro-USD. The reviewed directory refresh added two active services without changing existing entries or matching these payments. Full restatement reproduced the totals. The synthetic integration test covers pending-to-verified promotion, privacy, coverage gaps, a missing receipt regression and mode isolation.
 
+## Shared time controls · December 15, 2026
+
+Synthetic browser checks exercise coverage crossing midnight in New York, UTC date invariance, desktop and mobile filter placement, and visible missing versus unmatched identity explanations. The shared-filter work uses no backfill state.
+
 ## Activity chart release acceptance
 
 December 15, 2026 · [Verified deployment](PUBLIC_DEPLOYMENT.md#activity-charts). All three checks passed on 111d585, with an identical merged tree. The 62 local browser cases passed. All 3,688 grouped movement and amount comparisons matched the 13-hour publication. Hosted readback checked eight file hashes, headers, private route exclusions, coverage, totals and filters. Daily app stacks, hourly service lines, New York labels, keyboard inspection and dismissal passed at 390 and 1,280 pixels.
