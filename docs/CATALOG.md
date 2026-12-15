@@ -74,3 +74,52 @@ Host configuration verified on 2026-12-09: the existing daily 06:00 New York qua
 ## SQLMesh restatement
 
 The [tool attribution SOP](TOOL_ATTRIBUTION.md) owns applying approved catalogs to pinned public payment facts and daily metrics. Applying a changed catalog/registry explicitly restates history and produces an immutable audited publication. Routine ingestion resolves new fingerprints against the pinned catalog. Catalog refresh alone does not update models or the site. Public release requires independent exporter/mart reconciliation, honest coverage and retained model-inferred/historically-unverified labels.
+
+## Audit a mapping
+
+Run the audit against the snapshot digest in the release, not the latest candidate.
+Use the client registry and resolver revision for that release. An older release
+without this command needs a compatible audit checkout with the same mapping
+inputs. Record any reconstruction separately from contemporaneous review.
+Use a fresh ignored audit directory. No warehouse or backfill is needed.
+
+```sh
+release=.local/release/public-data.json
+snapshot=$(node -p "require('./$release').serviceAttribution.catalog.snapshotSha256")
+mkdir -p .local/audit
+.local/venv/bin/python -m analytics.mapping_audit \
+  --catalog-home .local/production-catalog --snapshot "$snapshot" \
+  --release "$release" --github-archive .local/audit/github \
+  --verify-github > .local/audit/report.json
+```
+
+Require a successful exit. Remove `--verify-github` to replay from the archive
+offline. Without either GitHub option only citation structure is checked.
+Archive the report, release, Git revision, GitHub files, normalized snapshot
+and raw catalog together. Never commit live reports. The audit reads older
+snapshots for review only and cannot authorize publication or change approvals.
+
+1. Check release SHA-256, catalog snapshot and client registry pins. For a tool,
+   look up its release-local ID under `release.services`. Follow every candidate
+   fingerprint to `services.decisions`. Each match includes a JSON pointer
+   into the original source bytes, service ID, status, original field, hash
+   input and any hostname transformation. Check both bases, shared and inactive
+   rows. Only the declared realm is the SDK default. A published URL hostname
+   is a separate inference. Absent hash matches stay unknown.
+2. Public aliases do not carry payment-level fingerprints. The audit compares
+   names and statuses within a pinned snapshot and keeps collisions. To establish
+   which candidate was observed, use the verified movement's server fingerprint
+   and the matching source version. Never resolve an unknown by name alone.
+3. Follow the client key to `clients`. Each reviewed registry row must have
+   one [evidence record](../analytics/mapping_sources.json) bound to the exact
+   canonical row digest. Record role, basis, primary repository, immutable
+   commit, path, line range, file SHA-256, check date and bounded claim.
+   Keep the registry observation date separate. Prefer explicit deployed
+   configuration evidence over examples. Check upstream ownership, relevant
+   release and contradicting evidence before approval. GitHub search discovers
+   candidates only. Never infer a missing client from the server.
+4. Check the primary memo encoder, exact identifier and computed fingerprint.
+   Review changes in Git with the prior revision retained. Run
+   `.local/venv/bin/python -m unittest analytics.tests.test_mapping_audit`
+   before approval. CI checks coverage and rejects stale row bindings.
+   Human review still owns source meaning and historical applicability.

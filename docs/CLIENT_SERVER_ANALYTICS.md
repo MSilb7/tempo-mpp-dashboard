@@ -137,3 +137,11 @@ Start it from the repository root using the pinned analytics environment and an 
 Open http://127.0.0.1:8000. Expand an app or tool row, then open **Payer addresses**. The query follows the selected token, dates, app and tool and counts distinct transactions before returning ranked address aggregates. It returns no transaction IDs, wallet ownership assertions or funding evidence. Payer rows stay in this session and out of the JSON download. The existing spend/funding localhost view still uses `--private --warehouse` without `--app-tool`.
 
 **Settlement destinations** uses the existing public service-level recipient aggregates. It follows date and token selection and explicitly discloses its all-app scope under an active app filter. Custom date ranges preserve amounts and payments, with distinct transactions unavailable unless exported for that exact window. Largest payer share uses the row’s valued USD. Comparison subtitles remain unavailable when either window lacks comparable concentration or includes unvalued payments. Gini remains in concentration details.
+
+## Reading settlement and concentration
+
+The address is where tokens settled. The server fingerprint is a separate memo field. Hash candidate directory realms and hostnames and [verify the source](CATALOG.md#audit-a-mapping). Wallet ownership and downstream service identity require independent evidence.
+
+For recipients, compare the leaders by share of volume and share of payments. Rank the complete list by the question under investigation, then copy the full address and retain the network separately. These totals span all apps in the selected dates and token.
+
+Payer concentration describes the funding side of the selected row. Client shares use the entire valued USD total. Keep absent identifiers in No ID and present but unnamed IDs in the ranking. If $25 of $100 has no client ID, a client responsible for 80% of the remaining $75 accounts for 60% of the total. No ID accounts for 25%. HHI, Gini and effective count still describe the distribution among recorded IDs because missing declarations may represent many clients. This cannot establish customer dependence. Compare periods and investigate shared intermediaries before interpreting the distribution.

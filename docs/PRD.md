@@ -280,3 +280,11 @@ Support UTC minute grouping for selected inclusive ranges shorter than 31 days a
 Usage rollout prioritizes ingestion and attribution models first, Overview visuals and serving second, and Growth and Funding after Usage is validated.
 
 Usage Phase 0 prioritizes recent coverage and a validated hourly run before expanding history earlier than November 18.
+
+## Settlement and concentration · December 15, 2026
+
+Show the largest recipient by value and by payment count. Separate copyable addresses from their network. Include payments with missing client IDs in total USD volume and show their share separately as No ID. Keep unvalued payment counts visible.
+
+## Mapping source verification
+
+Every app or service mapping must be traceable to its original source, exact hash input, transformation, evidence scope and review revision. Retain conflicts and unknowns. A public code example cannot authenticate an individual payment.
