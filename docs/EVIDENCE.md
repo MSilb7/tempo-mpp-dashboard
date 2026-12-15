@@ -1,5 +1,9 @@
 # Research basis
 
+## Central warehouse acceptance · December 15, 2026
+
+The first central load recorded 44,810 candidate observations, 44,691 distinct transactions, 7,137 broad and 37,673 targeted observations. The difference is 119 overlapping hashes. SQLMesh classified 6,706 non-v1 movements separately. The nine hours ending at 05:00 UTC reconcile to 5,236 payments and 76,681,683 nominal micro-USD. The reviewed directory refresh added two active services without changing existing entries or matching these payments. Full restatement reproduced the totals. The synthetic integration test covers pending-to-verified promotion, privacy, coverage gaps, a missing receipt regression and mode isolation.
+
 ## Broad readiness · December 15, 2026
 
 [Offline commands and scope](BROAD_REPLAY.md). The nine broad hourly publications ending at 05:00 UTC each included 12 receipts. Read-only counts from raw.receipt_evidence in all nine DuckDB files independently confirmed 108. Full replay found 5,236 eligible movements in 5,236 transactions. The newest hour had 402, of which 390 were supplemental. The November restart separately replayed 450, including 438 supplemental. The hosted JSON SHA-256 matched the [approved release](PUBLIC_DEPLOYMENT.md). The synthetic check rejects missing hours, missing supplemental coverage and changed artifacts. All 107 Node tests and the generated schema comparison passed.

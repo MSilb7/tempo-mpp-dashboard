@@ -105,7 +105,7 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
 }
 
 const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
-const hasServices = data => Boolean(data.serviceAttribution) && [2,3,4,5].includes(data.schemaVersion);
+const hasServices = data => Boolean(data.serviceAttribution) && [2,3,4,5,6].includes(data.schemaVersion);
 const serviceStatus = {resolved:'Resolved service',shared_gateway:'Shared gateway',unknown:'Unknown'};
 const emptyCounts = exact => ({amountAtomic:'0',movements:0,transactions:exact?0:null,payerAddresses:exact?0:null,recipientAddresses:exact?0:null,valuedMovements:0,unvaluedMovements:0});
 function sumServices(rows) {
@@ -330,14 +330,17 @@ function renderAcquisition(data,invalid) {
   $('acquisition-panel').hidden=false;
   const t=a.totals;
   $('acquisition-summary').textContent=`${exactNumber(t.windowsComplete)}/${exactNumber(t.windowsRequested)} windows complete · ${exactNumber(t.receiptsVerified)}/${exactNumber(t.candidatesDiscovered)} discovered receipts verified`;
-  $('acquisition-selection').textContent=`${a.requestedDays.length} requested UTC ${a.requestedDays.length===1?'day':'days'} · ${a.tokenCount} selected ${a.tokenCount===1?'token':'tokens'} · ${a.fingerprintCount} public ${a.fingerprintCount===1?'fingerprint':'fingerprints'}. ${a.selection}. Matching a client fingerprint does not establish the originating app.`;
+  $('acquisition-selection').textContent=a.schemaVersion===3?
+    `${a.selection}. ${exactNumber(a.tokenCount)} tokens with observed payments. Unknown apps and services are included. Memo identities are unverified.`:`${a.requestedDays.length} requested UTC ${a.requestedDays.length===1?'day':'days'} · ${a.tokenCount} selected ${a.tokenCount===1?'token':'tokens'} · ${a.fingerprintCount} public ${a.fingerprintCount===1?'fingerprint':'fingerprints'}. ${a.selection}. Matching a client fingerprint does not establish the originating app.`;
   $('acquisition-note').textContent=(a.schemaVersion===2?`${a.campaigns.length} pinned campaigns combined. Receipt counts are deduplicated across campaigns; window counts are campaign work units and may overlap. `:'')+`Discovered candidates are a lower bound; unqueried windows may contain additional receipts. Pending receipts count known candidates only. Updated ${timestampLabel(a.updatedAt)}. Missing observations are not zero activity. Rows in the selected date range are highlighted; receipt counts are not payment or tool-call counts.`;
   $('acquisition-rows').replaceChildren();
   if(a.schemaVersion===2){const details=document.createElement('details');details.className='campaign-coverage';const summary=document.createElement('summary');summary.textContent='Coverage by source campaign';details.append(summary);for(const [i,c] of a.campaigns.entries()){const p=document.createElement('p');p.textContent=`Campaign ${i+1} · ${c.requestedDays.map(d=>dateLabel(d.date)).join(', ')} · ${exactNumber(c.totals.receiptsVerified)}/${exactNumber(c.totals.candidatesDiscovered)} receipts verified · ${exactNumber(c.totals.windowsComplete)}/${exactNumber(c.totals.windowsRequested)} windows complete · observed ${timestampLabel(c.updatedAt)} · manifest ${c.manifestSha256}`;details.append(p);}$('acquisition-panel').querySelector('.campaign-coverage')?.remove();$('acquisition-panel').append(details);}
   for(const day of a.requestedDays) {
     const tr=document.createElement('tr');tr.dataset.date=day.date;
     tr.classList.toggle('acquisition-selected',!invalid && day.date>=$('from').value && day.date<=$('to').value);
-    const state=day.status==='complete'?'Selected windows complete':day.status==='partial'?'Partial':'Pending';
+    const state=a.schemaVersion===3?
+      `${day.status==='complete'?'Full UTC day':'Provisional'} · ${day.fromUtc.slice(11,16)}–${day.untilUtc.startsWith(day.date)?day.untilUtc.slice(11,16):'24:00'} UTC`:
+      day.status==='complete'?'Selected windows complete':day.status==='partial'?'Partial':'Pending';
     for(const value of [dateLabel(day.date),state,`${exactNumber(day.windowsComplete)} / ${exactNumber(day.windowsRequested)}`,day.windowsQueried,
       day.windowsRequested-day.windowsComplete,`${exactNumber(day.receiptsVerified)} / ${exactNumber(day.candidatesDiscovered)}`,day.receiptsPending]) {
       const td=document.createElement('td');td.textContent=typeof value==='number'?exactNumber(value):value;tr.append(td);
@@ -392,7 +395,7 @@ function render(data) {
     choice.hidden=choice.disabled;
   }
   if($('cadence').selectedOptions[0].disabled) $('cadence').value='day';
-  $('cadence-note').textContent=[3,4,5].includes(data.schemaVersion)?'UTC buckets. Minute: under 31 days; hour: under 366 days. Options require retained event timestamps.':'Intraday grouping unavailable in this legacy snapshot; retained event timestamps are required.';
+  $('cadence-note').textContent=[3,4,5,6].includes(data.schemaVersion)?'UTC buckets. Minute: under 31 days; hour: under 366 days. Options require retained event timestamps.':'Intraday grouping unavailable in this legacy snapshot; retained event timestamps are required.';
   const days=cell.series.day.length;
   $('comparison-note').textContent=data.coverage.acquisition?'Growth comparison unavailable: uneven or incomplete acquisition coverage; observed totals are a selected subset.':days===1?'One observed day; no trend or growth comparison.':'Growth comparison unavailable: incomplete, selected observations.';
   const comparison=graphCell(data,{from:$('from').value,to:$('to').value,token:token.id})?.comparisons[$('comparison-horizon').value];
@@ -426,7 +429,8 @@ async function start() {
   const response=await fetch('/public-data.json',{cache:'no-store'});
   if(!response.ok) throw new Error('Aggregate snapshot unavailable.');
   const data=await response.json();
-  const supported=(data.schemaVersion===5 && data.release==='public-client-server-v5') || (data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2') || (data.schemaVersion===3 && data.release==='public-usage-aggregates-v3') || (data.schemaVersion===4 && data.release==='public-destination-aggregates-v4');
+  const broad=data.schemaVersion===6 && data.release==='public-broad-usage-v6';
+  const supported=broad || (data.schemaVersion===5 && data.release==='public-client-server-v5') || (data.schemaVersion===1 && data.release==='public-chain-aggregates-v1') || (data.schemaVersion===2 && data.release==='public-service-aggregates-v2') || (data.schemaVersion===3 && data.release==='public-usage-aggregates-v3') || (data.schemaVersion===4 && data.release==='public-destination-aggregates-v4');
   if(!supported || typeof data.synthetic!=='boolean') throw new Error('Unsupported public snapshot.');
   withLegacyAll(data);
   if(hasServices(data)) {
@@ -440,8 +444,24 @@ async function start() {
   if(data.clientServer){const destinations=document.createElement('details');destinations.className='panel';const summary=document.createElement('summary');summary.textContent='Settlement destination research · before app/tool filters';destinations.append(summary);$('service-panel').before(destinations);destinations.append($('service-panel'));destinations.addEventListener('toggle',()=>{if(destinations.open)drawServiceChart();});$('comparison-controls').hidden=false;$('client-filter').hidden=false;for(const c of data.clientServer.clients)option('client',c.id,c.label);}
   $('mode').textContent=privatePayers?'Private local view':data.synthetic?'Synthetic aggregate test':'Real data · frozen snapshot';
   const c=data.coverage;
-  if(c.acquisition && (![2,3,4,5].includes(data.schemaVersion) || !((c.acquisition.schemaVersion===1 && c.acquisition.method==='bounded-memo-campaign-v1') || (c.acquisition.schemaVersion===2 && c.acquisition.method==='bounded-memo-composition-v1')) || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
+  if(broad && (c.acquisition?.schemaVersion!==3 || c.acquisition.method!=='broad-hourly-v1' ||
+      c.acquisition.scope!=='native-mpp-v1-all-fingerprints' || !c.acquisition.requestedDays.length))
+    throw new Error('Missing broad coverage');
+  if(c.acquisition && (![2,3,4,5,6].includes(data.schemaVersion) || !(broad || (c.acquisition.schemaVersion===1 && c.acquisition.method==='bounded-memo-campaign-v1') || (c.acquisition.schemaVersion===2 && c.acquisition.method==='bounded-memo-composition-v1')) || c.acquisition.completeForDays!==false || c.acquisition.chainCompletenessVerified!==false || c.acquisition.candidateCountIsLowerBound!==true)) throw new Error('Unsupported acquisition coverage.');
   $('coverage-summary').textContent=`${friendly(c.start)}${c.end===c.start?'':' – '+friendly(c.end)} · Selected MPP sample · Incomplete coverage · Not live`;
+  if (broad) {
+    const days=c.acquisition.requestedDays;
+    const end=days.at(-1).untilUtc;
+    const update=()=>{
+      const stale=Date.now()-Date.parse(end)>2*3600000;
+      $('mode').textContent=data.synthetic?'Synthetic aggregate test':stale?'Refresh overdue':'Hourly snapshot';
+      $('mode').classList.toggle('stale',stale);
+      $('coverage-summary').textContent=`${days.some(d=>d.status==='provisional')?'Provisional':'Observed'} · ${timestampLabel(days[0].fromUtc)} – ${timestampLabel(end)} · All native MPP v1`;
+    };
+    update();
+    setInterval(update,60000);
+    if (Date.parse(end)-Date.parse(days[0].fromUtc)<=48*3600000) $('cadence').value='hour';
+  }
   $('coverage').textContent=`Observed dates: ${dateLabel(c.start)} through ${dateLabel(c.end)}. Acquired ${c.acquiredFrom?timestampLabel(c.acquiredFrom):'at an unknown time'} through ${c.acquiredThrough?timestampLabel(c.acquiredThrough):'an unknown time'}. Export time is not acquisition freshness.`;
   for(const t of data.tokens) option('token',t.id,t.id==='all'?'All tokens':`${t.symbol || 'Unreviewed token'} · ${t.id}`);
   $('token').value='all';
@@ -471,7 +491,8 @@ async function start() {
   if(data.clientServer) downloadFields.push('app and tool breakdowns');
   $('download-fields').textContent=`JSON fields include ${new Intl.ListFormat('en').format(downloadFields)}. The file covers the full published sample regardless of dashboard filters.`;
   if(privatePayers)$('download-fields').textContent+=' The download excludes the private payer rankings shown in this local view.';
-  $('footer').textContent=`Public aggregate export generated ${timestampLabel(data.generatedAt)}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
+  $('footer').textContent=broad?
+    `Aggregate generated ${timestampLabel(data.generatedAt)}. Times show UTC coverage through the exclusive end. Reload to check for a newer release.`:`Public aggregate export generated ${timestampLabel(data.generatedAt)}. Frozen snapshot; no automatic refresh, telemetry or paid API calls from this page.`;
   document.querySelectorAll('a[href="#methodology"]').forEach(a=>a.addEventListener('click',()=>{$('methodology').open=true;}));
   const mobile=matchMedia('(max-width:800px)');
   const layout=()=>{$('filter-panel').open=!mobile.matches;};layout();mobile.addEventListener('change',layout);

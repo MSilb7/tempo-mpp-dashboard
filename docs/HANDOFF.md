@@ -1,5 +1,7 @@
 # Start here · Tempo MPP
 
+Start with [production Usage operations](PRODUCTION_USAGE.md). The central raw warehouse and SQLMesh release candidate supersede the prefix-only numbers below. Check hosted identity separately. See STATUS for the latest release gate.
+
 **Checked December 15, 2026** against [main at 3bed0e4](https://github.com/MSilb7/tempo-mpp-dashboard/commit/3bed0e4b20375f2d2bf96a0eddbec9986010fdaa). In GitHub, select **main** and check [newer commits](https://github.com/MSilb7/tempo-mpp-dashboard/commits/main/) before relying on this snapshot. The November wallet checkpoint describes an older prototype.
 
 **Goal** — Show how payment activity on Tempo varies by app, tool and time, and how much of that activity we can reliably identify. Start with [Usage and its measurement limits](ARCHITECTURE.md). Growth and Funding follow Usage validation. See the [product decisions](PRD.md) and [technical design](TECHNICAL_DESIGN.md).

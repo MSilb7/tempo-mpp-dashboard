@@ -24,3 +24,28 @@ def create_raw(db):
 
     from analytics.attribution import ensure_schema
     ensure_schema(db)
+
+
+def ensure_usage(db):
+    """Unfiltered discovery and receipt observations, including targeted comparisons."""
+    db.execute("""
+      CREATE TABLE IF NOT EXISTS raw.usage_mode (synthetic BOOLEAN NOT NULL);
+      CREATE TABLE IF NOT EXISTS raw.usage_sources (
+        manifest_id VARCHAR PRIMARY KEY, revision VARCHAR NOT NULL, synthetic BOOLEAN NOT NULL);
+      CREATE TABLE IF NOT EXISTS raw.usage_windows (
+        manifest_id VARCHAR, from_block BIGINT, to_block BIGINT NOT NULL,
+        start_utc TIMESTAMPTZ NOT NULL, end_utc TIMESTAMPTZ NOT NULL,
+        scope VARCHAR NOT NULL, queried BOOLEAN NOT NULL, observed_at TIMESTAMPTZ NOT NULL,
+        version_review VARCHAR NOT NULL, PRIMARY KEY(manifest_id,from_block));
+      CREATE TABLE IF NOT EXISTS raw.usage_candidates (
+        manifest_id VARCHAR, tx VARCHAR, from_block BIGINT NOT NULL, evidence VARCHAR NOT NULL,
+        PRIMARY KEY(manifest_id,tx));
+      CREATE TABLE IF NOT EXISTS raw.usage_receipts (
+        manifest_id VARCHAR, tx VARCHAR, origin VARCHAR NOT NULL, snapshot_id VARCHAR NOT NULL,
+        acquired_at TIMESTAMPTZ NOT NULL, record VARCHAR NOT NULL, PRIMARY KEY(manifest_id,tx));
+      CREATE TABLE IF NOT EXISTS raw.usage_blocks (
+        manifest_id VARCHAR, height VARCHAR, record VARCHAR NOT NULL, PRIMARY KEY(manifest_id,height));
+      CREATE TABLE IF NOT EXISTS raw.usage_movements (
+        manifest_id VARCHAR, transfer_id VARCHAR, tx VARCHAR NOT NULL, record VARCHAR NOT NULL,
+        PRIMARY KEY(manifest_id,transfer_id));
+    """)
