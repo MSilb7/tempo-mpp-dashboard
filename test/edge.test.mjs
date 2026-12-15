@@ -94,3 +94,14 @@ test('public route refuses private keys, query overrides and mutation',async()=>
   assert.equal(response.headers.get('Cache-Control'),'no-store');
   assert.equal((await response.json()).windows[0].cells[0].movements,2);
 });
+test('Workers manual redirects fail without following a new origin',async()=>{
+  let calls=0;
+  const rpc=network(0,async(url,opts)=>{
+    assert.equal(opts.redirect,'manual');
+    assert.equal(url,'https://rpc.tempo.xyz');
+    calls++;
+    return new Response('',{status:307,headers:{Location:'https://example.org'}});
+  });
+  await assert.rejects(rpc('eth_chainId',[]),/HTTP 307/);
+  assert.equal(calls,1);
+});

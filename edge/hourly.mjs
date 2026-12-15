@@ -22,7 +22,7 @@ export function network(delay,transport=fetch) {
       return {method,params,id:calls,jsonrpc:'2.0'};
     });
     if(batch)await sleep(delay);
-    const res=await transport(endpoint,{method:'POST',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000),
+    const res=await transport(endpoint,{method:'POST',redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(20000),
       headers:{'Content-Type':'application/json'},body:JSON.stringify(batch?payload:payload[0])});
     if(!res.ok){
       await res.body?.cancel();
@@ -124,7 +124,7 @@ async function refreshCatalog(bucket,policy,save){
   const last=await get(bucket,key)??policy.catalog;
   const age=Date.now()-Date.parse(last.observedAt);
   if(age<4*86400000)return last;
-  const response=await fetch(last.source,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+  const response=await fetch(last.source,{credentials:'omit',redirect:'manual',signal:AbortSignal.timeout(15000)});
   if(response.ok){
     const bytes=await response.arrayBuffer();
     if(bytes.byteLength<=8*MiB&&await digest(bytes)===policy.sourceHash){
