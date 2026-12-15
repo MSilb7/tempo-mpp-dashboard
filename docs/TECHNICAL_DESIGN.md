@@ -18,6 +18,14 @@ The [private verifier](FREE_VERIFICATION.md) supplements hourly manifests by dig
 
 The [Usage map](ARCHITECTURE.md) follows acquisition through the hosted v5 graph. The [backfill ERD](DATA_DICTIONARY.md#backfill-records-and-keys) distinguishes attempt accounting from evidence provenance. Production writers and the offline schema renderer share the SQLite initializers. The history index is independent of manifest composition.
 
+## Activity breakdowns
+
+The public chart uses filtered daily graph rows for calendar comparisons and existing service breakdowns for minutes and hours. The graph has no intraday app dimension. Distinct counts stay in Total. Rank the ten largest resolved groups across the selection by the chosen measure, keeping separate unmatched, missing and shared groups. Fold the remaining resolved tail into Other using integer arithmetic. Break lines at missing observations. Dense views above 500 observed buckets use lines.
+
+### Proposed mapping updates
+
+Today the [rebuild](PRODUCTION_USAGE.md#restatement-and-rollback) reuses receipts and restates the models. To reduce that work, retain private time, token, client fingerprint and server fingerprint aggregates for movement counts and atomic amounts. Apply versioned mappings at publication, split intervals at effective boundaries and regroup aliases before ranking. Retain event-level membership for exact distinct counts and concentration. Never infer an absent client from a recipient. Test a sourced remap against a full rebuild for identical bucket totals, changed attribution only where expected, deduplicated distincts, idempotent replay and rollback. This proposal changes no current warehouse or public fields.
+
 ## Dashboard address drilldowns
 
 The shared graph renders existing public recipient aggregates at service, token and date grain. The explicit loopback app/tool server holds audited chain facts in memory and returns payer aggregates for one validated row selection. The downloadable public graph and deployment allowlist remain unchanged.

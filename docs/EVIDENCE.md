@@ -10,6 +10,12 @@ The raw import for 05:00–06:00 UTC recorded 634 candidates, 12 verified and 62
 
 The first central load recorded 44,810 candidate observations, 44,691 distinct transactions, 7,137 broad and 37,673 targeted observations. The difference is 119 overlapping hashes. SQLMesh classified 6,706 non-v1 movements separately. The nine hours ending at 05:00 UTC reconcile to 5,236 payments and 76,681,683 nominal micro-USD. The reviewed directory refresh added two active services without changing existing entries or matching these payments. Full restatement reproduced the totals. The synthetic integration test covers pending-to-verified promotion, privacy, coverage gaps, a missing receipt regression and mode isolation.
 
+## Activity identity coverage
+
+December 15, 2026 · For the saved broad window from December 14 at 20:00 UTC through December 15 at 06:00 UTC exclusive, the release contained 5,870 movements, including 5,618 USDC.e and 252 OUSD. Grouping SQLMesh public payment facts by client status and joining raw server fingerprints by distinct transfer ID reconciled to the release. Of 5,114 missing, 251 unmatched and 505 resolved client observations, only the unmatched observations have a fingerprint needing a lookup. Five of 17 unmatched client fingerprints cover 239 movements. Five of 17 unmatched service fingerprints cover 3,905 of 4,228 unresolved movements. These counts describe one provisional sample. Token identity alone cannot classify spam or establish service delivery.
+
+Synthetic checks cover filtered totals across calendar grains, missing groups, stable Other, local midnight rollover, sparse mobile bars, gap preservation and keyboard inspection. See test/activity.test.mjs and browser/tests/{client-server,public-site}.spec.mjs. No raw records or mappings were published by these checks.
+
 ## Broad readiness · December 15, 2026
 
 [Offline commands and scope](BROAD_REPLAY.md). The nine broad hourly publications ending at 05:00 UTC each included 12 receipts. Read-only counts from raw.receipt_evidence in all nine DuckDB files independently confirmed 108. Full replay found 5,236 eligible movements in 5,236 transactions. The newest hour had 402, of which 390 were supplemental. The November restart separately replayed 450, including 438 supplemental. The hosted JSON SHA-256 matched the [approved release](PUBLIC_DEPLOYMENT.md). The synthetic check rejects missing hours, missing supplemental coverage and changed artifacts. All 107 Node tests and the generated schema comparison passed.

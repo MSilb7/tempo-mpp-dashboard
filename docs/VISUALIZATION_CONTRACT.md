@@ -4,6 +4,10 @@
 
 Show USD and payment shares alongside their measures; label the denominator as the selected observed population, including unknowns, never chain-wide market share. Use a smaller signed pp change (43% to 46% is +3 pp), not relative growth. USD shares cover valued payments only; unavailable denominators/coverage stay explicit. Sankey tooltips have a clear name (app, app → tool, or tool), a scope subtitle, both USD and payment totals, accessible precision, cursor placement and keyboard/touch dismissal. The diagram states which metric controls width and which dates/filters apply.
 
+## Activity time display
+
+UTC is the default. The Local option formats minute and hour starts in browser time with the offset, including repeated hours, on axes, in inspection and in the observed-period table. The chart names the zone. Calendar periods, filters and acquisition records stay in UTC. Keep the underlying time scale and observed gaps when constraining a short plot.
+
 ## Cursor inspection and chart sizing
 
 Pointer-triggered tooltips originate near the pointer (offset and flip/clamp at viewport edges), not the plot’s top. Hover inspection closes in blank space inside the chart and stays available when moving directly onto the tooltip. Keyboard inspection uses the selected mark, and touch can pin it. Chart axes inherit site typography at approximately 11 CSS pixels rather than enlarging with SVG width. At supported desktop/mobile sizes, plot, axes and bounded legend must fit in one viewport below navigation; detailed tables remain outside this chart budget. Use responsive coordinates and viewport-relative height limits.

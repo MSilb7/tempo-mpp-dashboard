@@ -208,3 +208,24 @@ test('Sankey node values reconcile and unvalued comparison populations suppress 
  await flow.getByRole('button',{name:'Example App 0 · App total · all shown outgoing connections · inspect flow',exact:true}).focus();
  const tip=flow.getByRole('tooltip');await expect(tip.locator('.tooltip-total')).toHaveText(`USD equivalent: ${summaryUsd(r.usdAtomic,d.clientServer.usdDecimals)}`);await expect(tip).toContainText(`Payments: ${r.movements}`);
 });
+
+test('activity breakdown switches series without changing filters or totals',async({page,previewURL},info)=>{
+  await open(page,previewURL);
+  const chart=page.locator('#activity-chart');
+  await page.selectOption('#chart-group','clients');
+  await expect(chart.locator('.graph-legend')).toContainText('Missing app identity');
+  await expect(chart.locator('.graph-legend')).toContainText('Unknown app');
+  await expect(chart.locator('.graph-legend')).toContainText('Other');
+  await chart.locator('[data-period]').first().focus();
+  await expect(chart.locator('li').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.selectOption('#chart-type','lines');
+  await expect(chart.locator('path[aria-label]')).toHaveCount(13);
+  await page.selectOption('#chart-group','servers');
+  await page.selectOption('#cadence','week');
+  await expect(chart.locator('.graph-legend')).toContainText('Example Tool');
+  await expect(page.locator('#payment-count')).toHaveText('141');
+  await page.locator('#activity').screenshot({path:info.outputPath('tools.png')});
+  await page.selectOption('#chart-metric','transactions');
+  await expect(page.locator('#chart-group')).toHaveValue('total');
+});
