@@ -737,3 +737,38 @@ test('independent upload guard admits bounded composition and rejects altered ch
  d.coverage.acquisition.campaigns[0].privateJob='private';files['/public-data.json'].base64=Buffer.from(JSON.stringify(d)).toString('base64');
  await expect(deployStatic(stop,stop,'synthetic','synthetic',{files,headers:''})).rejects.not.toThrow('stop-before-network');
 });
+
+test('sparse activity uses local intraday labels and keeps calendar boundaries',async({page,previewURL},info)=>{
+  await openPublic(page,previewURL,usageData());
+  await page.selectOption('#cadence','hour');
+  await page.selectOption('#chart-zone','local');
+  await page.selectOption('#chart-group','servers');
+  const chart=page.locator('#activity-chart');
+  await expect(chart.locator('[data-period]')).toHaveCount(2);
+  await expect(page.locator('#aggregate-rows tr td:first-child').first()).toHaveText('Jan 4, 2026, 19:00 GMT-5');
+  await expect(page.locator('#chart-group option[value=clients]')).toBeDisabled();
+  expect((await chart.locator('svg').boundingBox()).width).toBeLessThan(400);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#activity').screenshot({path:info.outputPath('hours.png')});
+  await page.selectOption('#chart-type','lines');
+  await page.locator('#filter-panel summary').click();
+  await page.selectOption('#cadence','minute');
+  expect((await chart.locator('path[aria-label]').getAttribute('d')).match(/M/g)).toHaveLength(2);
+  await page.selectOption('#cadence','day');
+  await expect(page.locator('#aggregate-rows tr td:first-child')).toHaveText('Jan 5, 2026');
+});
+
+test('dense grouped lines support keyboard inspection',async({page,previewURL})=>{
+  const source=usageData(),cell=source.windows[0].cells[0];
+  const first=cell.series.minute[0];
+  cell.series.minute=Array.from({length:501},(_,i)=>({...first,period:new Date(Date.UTC(2026,0,5,0,i)).toISOString().replace('.000Z','Z')}));
+  await openPublic(page,previewURL,source);
+  await page.selectOption('#cadence','minute');
+  await page.selectOption('#chart-group','servers');
+  const slider=page.locator('#activity-chart [role=slider]');
+  await slider.focus();
+  await slider.press('ArrowRight');
+  await expect(page.locator('#activity-chart [role=tooltip]')).toContainText('00:01 UTC');
+  await slider.press('Escape');
+  await expect(page.locator('#activity-chart [role=tooltip]')).toBeHidden();
+});

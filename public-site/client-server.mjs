@@ -338,3 +338,50 @@ export function selectedApp(data,selection){
  const group=cadence=>{const m=new Map();for(const d of day){const date=new Date(d.period+'T00:00:00Z');if(cadence==='week')date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);else date.setUTCDate(1);const k=date.toISOString().slice(0,10);if(!m.has(k))m.set(k,[]);m.get(k).push(d);}return [...m].map(([period,rs])=>({period,amountAtomic:String(rs.reduce((n,r)=>n+BigInt(r.amountAtomic),0n)),movements:rs.reduce((n,r)=>n+r.movements,0),valuedMovements:rs.reduce((n,r)=>n+r.valuedMovements,0),unvaluedMovements:rs.reduce((n,r)=>n+r.unvaluedMovements,0),transactions:rs.length===1?rs[0].transactions:null,payerAddresses:rs.length===1?rs[0].payerAddresses:null,recipientAddresses:null}));};
  return {...map(pick(g)),series:{day,week:group('week'),month:group('month'),minute:null,hour:null}};
 }
+
+// Use the published service series intraday and filtered graph edges for calendar buckets.
+export function activityParts(rows, graph, catalog, kind, selection, cadence, metric) {
+  const periods=new Map();
+  if(graph && !['minute','hour'].includes(cadence)) {
+    for(const day of graph.series) {
+      const date=new Date(day.period+'T00:00:00Z');
+      if(cadence==='week') date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
+      if(cadence==='month') date.setUTCDate(1);
+      const period=date.toISOString().slice(0,10);
+      if(!periods.has(period)) periods.set(period,[]);
+      periods.get(period).push(...scopedGroups(day,kind,selection));
+    }
+  } else {
+    for(const row of rows) {
+      const groups=row.serviceBreakdown || [{...row,service:selection.service}];
+      periods.set(row.period,groups.map(g=>({...g,key:[g.service]})));
+    }
+  }
+  const labels=new Map(catalog.map(c=>[key({key:[c.id]}),c]));
+  const explicit=new Set([...labels].filter(([,c])=>c.status!=='resolved').map(([id])=>id));
+  const excluded=r=>metric==='amountAtomic' && selection.token==='all' &&
+    (r.unvalued??r.unvaluedMovements)===r.movements;
+  const totals=new Map();
+  for(const groups of periods.values()) for(const r of groups) {
+    if(excluded(r)) continue;
+    totals.set(key(r),(totals.get(key(r))??0n)+value(r,metric));
+  }
+  const rank=rankedBarParts([...totals]);
+  const keep=new Set(rank.filter(([id])=>!explicit.has(id)).slice(0,10).map(([id])=>id));
+  const series=new Map();
+  const palette=['#315ac1','#287d77','#a36712','#8058a4','#467aab','#a05272','#62752c','#886142','#496277','#7974ad','#526079','#ad4938','#00869a','#694370','#768593'];
+  for(const [id] of rank) {
+    const group=keep.has(id)||explicit.has(id)?id:'Other';
+    if(!series.has(group)) series.set(group,{name:group==='Other'?group:labels.get(id).label,color:palette[series.size%palette.length]});
+  }
+  const buckets=rows.map(row=>{
+    const parts=new Map();
+    for(const r of periods.get(row.period)||[]) {
+      if(excluded(r)) continue;
+      const id=series.has(key(r))?key(r):'Other';
+      parts.set(id,(parts.get(id)??0n)+value(r,metric));
+    }
+    return {...row,parts};
+  });
+  return {series,rows:buckets};
+}

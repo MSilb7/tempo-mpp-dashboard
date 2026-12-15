@@ -12,6 +12,8 @@ Check all four local jobs, the hourly publication task, queue headroom, review.j
 
 Keep facts, operator claims and inference separate. Addresses can be shared, settlement cannot prove delivery, and transfer volume cannot establish revenue. Keep unknowns visible and raw evidence, credentials and private identifiers out of Git.
 
+**Activity over time · December 15, 2026** — See [chart scope and mapping priorities](STATUS.md#activity-over-time). The UI reads existing aggregates. Verify the active hourly release before promotion.
+
 ## Find the discussion
 
 In Codex, search the project by title. On the original worktree, open `.private/THREADS.md` in the editor for local shortcuts. If chats are unavailable, open the linked GitHub conversations.

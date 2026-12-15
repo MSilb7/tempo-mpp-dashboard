@@ -10,6 +10,12 @@
 
 The [central warehouse](PRODUCTION_USAGE.md) loaded 23 manifests and reconciled the first recent nine hours to all 5,236 eligible movements. The v6 candidate passed the offline guard and mobile and desktop loopback checks. Publication and scheduling are separate gates. The older prefix gap applies to the original source warehouses only.
 
+## Activity over time
+
+December 15, 2026 · The serving UI supports totals, apps and tools with bars or lines. Local time applies to intraday labels. Calendar selections retain UTC boundaries. This source change requires separate hosted verification. Coordinate promotion with [hourly operations](https://github.com/MSilb7/tempo-mpp-dashboard/pull/73).
+
+Next, review the five highest-volume unresolved server fingerprints and the five most frequent unmatched client fingerprints by movement count. Separate absent identifiers from registry gaps. See [sample evidence](EVIDENCE.md#activity-identity-coverage) and [proposed mapping updates](TECHNICAL_DESIGN.md#activity-breakdowns).
+
 ## Release readiness · December 15, 2026
 
 [Replay and release checklist](BROAD_REPLAY.md). At 05:50 UTC both private verification queues were clear. For the nine consecutive broad hours ending 05:00 UTC, 5,236 receipts replayed, 108 in original warehouse publications and 5,128 supplemental. The hosted JSON still matches the November 18–22 release. Next, build a separate recent broad projection with receipt-level reconciliation and provisional interval support.

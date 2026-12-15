@@ -10,6 +10,10 @@ A [provisional recent window](BROAD_REPLAY.md#shortest-path-to-a-live-ish-dashbo
 
 The first broad restart hour passed the verification gate. Maintain the gate for subsequent historical work. Count each transaction once across overlapping discovery scopes and preserve log identity for payments.
 
+## Compare activity over time
+
+Start with total activity. Compare volume or movement trends across Apps & clients or Tools & services using stacked bars or independent lines. Preserve shared filters and distinct-count semantics. Use compact spacing for short periods, readable intraday labels in UTC or local time and exact inspection. Missing identification, unverified attribution and shared gateways remain explicit.
+
 ## Verification target
 
 Verify every discovered candidate within the next hour using free RPC only. Prioritize new hours, drain retained work with spare capacity and defer broad history until both gates pass. Ramp free-only throughput after clean runs and automatically slow down on provider congestion. Keep payment challenges blocked. Retry transient failures and report persistent exceptions as pending coverage gaps. Never infer chain completeness from the verified share.
