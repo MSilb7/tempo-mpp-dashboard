@@ -61,52 +61,64 @@ function concentration(parent,row,decimals,client=false) {
   card.append(node('p','Choose a precomputed period to see concentration. Daily shares cannot be added.'));
   return;
  }
- const excluded=BigInt(c.omitted),included=BigInt(row.usdAtomic)-excluded;
+ const total=BigInt(row.usdAtomic),missing=BigInt(c.omitted),identified=total-missing;
  const usd=n=>summaryUsd(n,decimals);
  const exact=n=>exactAmount(n,{symbol:'USD',decimals});
  const n=c.counterparties;
- if(!n || c.topOne==null || c.topFive==null){
-  card.append(node('p',client && excluded>0n?'No valued payments included a client ID.':'No valued volume to compare.'));
-  if(excluded>0n)card.append(node('p',exact(excluded)+' excluded because the ID was missing.','subtle'));
+ if(row.unvalued)card.append(node('p',exactNumber(row.unvalued)+' payments without a USD value excluded.','scope-warning'));
+ if(!total){
+  card.append(node('p','No valued volume to compare.'));
   return;
  }
- const group=n===1?unit:plural;
+ // Published concentration ratios are conditional on a present identifier.
+ // Scale them to all valued volume, keeping missing observations separate.
+ const weight=Number(identified)/Number(total);
+ const largest=c.topOne*weight,topFive=c.topFive*weight;
  const scope=node('p',undefined,'concentration-scope');
- scope.append(node('strong',exactNumber(n)+' '+group),' · '+usd(included)+' included');
+ scope.append(node('strong',usd(total)+' total'),' · '+exactNumber(n)+' '+(n===1?unit:plural));
  card.append(scope);
- if(excluded>0n)card.append(node('p',usd(excluded)+' excluded for missing '+plural+'.','scope-warning'));
- if(row.unvalued)card.append(node('p',exactNumber(row.unvalued)+' payments without a USD value excluded.','scope-warning'));
  const top=Math.min(5,n);
- const summary=node('p');
- summary.append(n===1?'The only '+unit:'The largest '+unit,' accounted for ',node('strong',pct(c.topOne)),' of included USD volume.');
- if(n>5)summary.append(' The top five together accounted for ',node('strong',pct(c.topFive)),'.');
- card.append(summary);
+ const parts=[];
+ if(n){
+  const summary=node('p');
+  summary.append(n===1?'The only '+unit:'The largest '+unit,' accounted for ',node('strong',pct(largest)),' of total USD volume.');
+  if(n>5)summary.append(' The top five together accounted for ',node('strong',pct(topFive)),'.');
+  card.append(summary);
+  parts.push(['Largest',largest,0]);
+  if(n>1)parts.push([top===2?'Second':'Next '+(top-1),topFive-largest,1]);
+  if(n>5)parts.push(['Remaining '+exactNumber(n-top),weight-topFive,2]);
+ }
+ if(missing>0n){
+  parts.push(['No ID',Number(missing)/Number(total),3]);
+  card.append(node('p','No ID includes '+usd(missing)+' in payments without a '+unit+'.','scope-warning'));
+ }
  const split=node('div',undefined,'concentration-bar'),legend=node('div',undefined,'concentration-key');
  split.setAttribute('aria-hidden','true');
- const parts=[['Largest',c.topOne],[top===2?'Second':'Next '+(top-1),c.topFive-c.topOne],['Remaining '+exactNumber(n-top),1-c.topFive]];
- for(const [i,[label,ratio]] of parts.entries()){
-  if((i===1&&n<2)||(i===2&&n<=5))continue;
+ for(const [label,ratio,i] of parts){
   const seg=node('span',undefined,'share-'+i);
   seg.style.width=(ratio*100)+'%';
   split.append(seg);
   const key=node('span');
-  key.append(node('i',undefined,'share-'+i),label+' ',node('b',pct(ratio)));
+  key.append(node('i',undefined,'share-'+i),label+' ',node('b',i===3?share(missing,total):pct(ratio)));
   legend.append(key);
  }
  card.append(split,legend);
-
+ if(!n){
+  card.append(node('p','All '+exact(total)+' is included. Without IDs, there is no way to rank individual clients.','subtle'));
+  return;
+ }
  card.append(node('p',client
    ?'A client ID can represent a shared gateway. Check App → tool connections to see which IDs have names.'
    :'Compare the largest share across periods. One payer address can serve many customers.','subtle'));
  const details=node('details');
  details.append(node('summary',title+' details'),
+   node('p',`The chart covers ${exact(total)} in total. These distribution scores use ${exact(identified)} with a recorded ID. No ID accounts for ${exact(missing)} and may represent multiple sources.`),
    node('p',`HHI: ${c.hhi?.toFixed(3)??'Unavailable'}. This sums squared volume shares. Closer to 1 means more volume comes from a single ${unit}.`),
    node('p',c.gini==null?`Gini: unavailable with only one ${unit}.`:`Gini: ${c.gini.toFixed(3)}. Zero means equal shares. Higher values mean a more uneven split.`),
-   node('p',`Includes ${exact(included)} across ${plural} with positive USD volume. Excludes ${exact(excluded)} with missing IDs and all unvalued payments. Calculated before grouping smaller entries into Other.`),
    node('p',`Effective count · An even split across about ${c.effective?.toFixed(1)} ${c.effective===1?unit:plural} would have the same concentration.`));
  const precision=node('details');
  precision.append(node('summary','Full precision'));
- for(const [name,v] of [['Largest share',c.topOne],['Top '+top+' share',c.topFive],['HHI',c.hhi],['Effective count',c.effective],['Gini',c.gini]]){
+ for(const [name,v] of [['Largest share of total',largest],['Top '+top+' share of total',topFive],['HHI',c.hhi],['Effective count',c.effective],['Gini',c.gini]]){
   if(v!=null)precision.append(node('p',name+' · '+v,'subtle'));
  }
  details.append(precision);

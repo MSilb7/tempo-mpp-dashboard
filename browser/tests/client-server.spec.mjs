@@ -264,8 +264,12 @@ for(const width of [1280,390])test('recipient and concentration explanations at 
  const split=panel.locator('.concentration-grid');
  expect(await panel.locator('.address-table').evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth+1)).toBe(true);
  await expect(split).toContainText('88.0%');
- await expect(split).toContainText('$25.00 excluded');
- await expect(split).toContainText('$75.00 included');
+ const client=split.locator('.concentration-card').last();
+ await expect(client).toContainText('$100.00 total');
+ await expect(client).toContainText('No ID includes $25.00');
+ await expect(client.locator('.concentration-key span')).toHaveText(['Largest 60.0%','Second 15.0%','No ID 25.0%']);
+ await expect(client.locator('.concentration-bar .share-3')).toHaveCSS('width',/px$/);
+ expect(await client.locator('.concentration-bar .share-3').evaluate(el=>el.style.width)).toBe('25%');
  await expect(split).not.toContainText('atomic USD');
  await expect(split.getByText(/HHI: 0.680/)).toBeHidden();
  expect(await split.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
@@ -273,10 +277,11 @@ for(const width of [1280,390])test('recipient and concentration explanations at 
  await split.screenshot({path:info.outputPath('split-'+width+'.png')});
  await split.getByText('Declared-client concentration details',{exact:true}).click();
  await expect(split.getByText(/HHI: 0.680/)).toBeVisible();
+ await expect(client).toContainText('scores use 75 USD with a recorded ID');
  await expect(split.getByText(/Effective count · An even split/).last()).toBeVisible();
 });
 
-test('missing client volume is excluded without implying zero concentration',async({page,previewURL})=>{
+test('all missing client volume stays in No ID without inventing a client',async({page,previewURL})=>{
  await open(page,previewURL);
  const tools=page.locator('[data-graph=servers]');
  await tools.getByRole('searchbox').fill('Unknown service');
@@ -285,7 +290,9 @@ test('missing client volume is excluded without implying zero concentration',asy
  const cards=tools.locator('.concentration-card');
  await expect(cards.first()).toContainText('1 payer address');
  await expect(cards.first()).toContainText('100.0%');
- await expect(cards.last()).toContainText('No valued payments included a client ID.');
- await expect(cards.last()).toContainText('9.12 USD excluded');
- await expect(cards.last().locator('.concentration-bar')).toHaveCount(0);
+ await expect(cards.last()).toContainText('$9.12 total');
+ await expect(cards.last().locator('.concentration-key span')).toHaveText(['No ID 100.0%']);
+ await expect(cards.last().locator('.concentration-bar .share-3')).toHaveCount(1);
+ await expect(cards.last()).not.toContainText('Largest');
+ await expect(cards.last()).not.toContainText('HHI');
 });

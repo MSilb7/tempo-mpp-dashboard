@@ -281,7 +281,7 @@ Usage Phase 0 prioritizes recent coverage and a validated hourly run before expa
 
 ## Settlement and concentration · December 15, 2026
 
-Show the largest recipient by value and by payment count. Separate copyable addresses from their network. Explain payer and client concentration using plain language, included USD, exclusions and readable comparisons.
+Show the largest recipient by value and by payment count. Separate copyable addresses from their network. Include payments with missing client IDs in total USD volume and show their share separately as No ID. Keep unvalued payment counts visible.
 
 ## Mapping source verification
 

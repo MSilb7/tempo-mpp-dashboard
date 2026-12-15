@@ -291,7 +291,7 @@ One aligned UTC hour can use the existing guarded manifest format. Coverage coun
 
 ## Settlement and concentration · December 15, 2026
 
-[Recipient rankings and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) use existing destination amounts and movement counts before pagination. Concentration bars split largest, next up to four and remainder from published shares. The selected row and all-app recipient list retain different scopes.
+[Recipient rankings and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) use existing destination amounts and movement counts before pagination. Scale published client shares by the fraction of valued USD with a client ID. Use the full USD total for the largest, next up to four, remainder and No ID segments. Keep the underlying concentration scores conditional on present IDs. The selected row and all-app recipient list retain different scopes.
 
 ## Mapping source verification
 

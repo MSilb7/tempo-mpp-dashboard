@@ -717,7 +717,7 @@ The same offline command replayed eight targeted daily campaign manifests for No
 
 ## Settlement and concentration · December 15, 2026
 
-Synthetic 1,280 and 390 pixel browser checks exercise different leaders for value and count, network separation, address-only clipboard, mobile row fit, visible omitted USD and expandable technical scores. No live input or public payer data is required.
+Synthetic 1,280 and 390 pixel browser checks exercise different leaders for value and count, network separation, address-only clipboard, mobile row fit, a 60% / 15% / 25% split including No ID, the 100% No ID state without a fabricated ranking and expandable technical scores. No live input or public payer data is required.
 
 ## Mapping source verification
 

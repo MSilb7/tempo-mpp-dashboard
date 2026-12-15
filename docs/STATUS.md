@@ -297,7 +297,7 @@ A local launchd job is configured for hourly private acquisition at minute 12 us
 
 ## Settlement and concentration · December 15, 2026
 
-UI follow-up for [settlement and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) uses the existing aggregate fields. Coordinate release with the paused publisher and the shared time filter work. No changes to data jobs or mappings.
+UI follow-up for [settlement and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) uses existing aggregates to include No ID in total USD shares. Coordinate release with the paused publisher and the shared time filter work. No changes to data jobs or mappings.
 
 ## Mapping source verification
 
