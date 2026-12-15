@@ -1,6 +1,8 @@
 # Current state
 
-**Activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.
+**December 15, 14:10 UTC** · [UI release verified](PUBLIC_DEPLOYMENT.md#recipient-and-time-controls) at desktop and phone widths. The earlier automation activation below predates the pause. Data still ends at 06:00 UTC. Reconcile the publisher checkout and hosted pointer before restarting.
+
+**Earlier activation check · 06:29 UTC, December 15.** The two additional local five-minute jobs are loaded. The first production tick checked 27 manifests and skipped a duplicate release. The historical job verified all 548 candidates from November 18 at 02:00 UTC, using 12 initial, 74 replayed and 462 new receipts. The first three hours now total 1,443. The hourly hosted release task is scheduled on this device. Verify actual publication with [the release procedure](PRODUCTION_USAGE.md#hourly-hosted-promotion). The first scheduled promotion remains to be observed.
 
 ## Broad Usage is live · December 15, 2026
 
@@ -12,7 +14,7 @@ The [central warehouse](PRODUCTION_USAGE.md) loaded 23 manifests and reconciled 
 
 ## Activity over time
 
-December 15 follow-up · Time zone moves beside Group chart by in Filters. Apps and tools explain unmatched identifiers alongside coverage. Coordinate the UI release with the active hourly backfill owner because the release checkout pins serving files. This follow-up changes no model, acquisition job or mapping.
+December 15 follow-up · Time zone moves beside Group chart by in Filters. Apps and tools explain unmatched identifiers alongside coverage. The combined UI release passed hosted checks. This follow-up changes no model, acquisition job or mapping.
 
 December 15, 2026 · The serving UI supports totals, apps and tools with bars or lines. Local time applies to intraday labels. Calendar selections retain UTC boundaries. [Deployed and verified](PUBLIC_DEPLOYMENT.md#activity-charts) at desktop and phone widths on the 13-hour release. Choose Day in Filters to enable app grouping on short releases. Coordinate promotion with [hourly operations](https://github.com/MSilb7/tempo-mpp-dashboard/pull/73).
 
@@ -299,7 +301,7 @@ A local launchd job is configured for hourly private acquisition at minute 12 us
 
 ## Settlement and concentration · December 15, 2026
 
-UI follow-up for [settlement and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) uses existing aggregates to include No ID in total USD shares. Coordinate release with the paused publisher and the shared time filter work. No changes to data jobs or mappings.
+UI follow-up for [settlement and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) uses existing aggregates to include No ID in total USD shares. Deployed together with the shared time filter. No changes to data jobs or mappings.
 
 ## Mapping source verification
 

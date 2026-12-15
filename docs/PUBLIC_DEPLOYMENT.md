@@ -1,5 +1,11 @@
 # Public aggregate dashboard
 
+## Recipient and time controls
+
+December 15, 2026 · [#78](https://github.com/MSilb7/tempo-mpp-dashboard/pull/78) merged at 802626c and [#76](https://github.com/MSilb7/tempo-mpp-dashboard/pull/76) at b3b5ee7. The [combined checks](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/49558224025) passed on b9d72df, identical in content to the merged revision. Cloudflare deployment a5b47a49-cc83-4bdf-9abc-0550f814bec0 served version 068552ed-9c6b-4d18-a7fa-2ac7a17008d8 at 100%. Only the HTML, two application modules and CSS changed. SHA-256 of the existing public JSON remained 639601423f2ef2a76ec2030f9692436d34e23dfd453412697d354aea54b083dc. Coverage still ends at 06:00 UTC.
+
+The previous version 3c78d8e7-ab5c-46c7-9143-fda3212a3486 remains the rollback reference. The activity-groups checkout retains the prior bundle in .local/chart-release.bundle and the verified release in .local/ui-78.bundle. The paused publisher's local pointer and source pin predate this UI release. Before resuming, reconcile them against the active version and current main, verify the matching bundle and preserve the prior one. Never promote a stale checkout over these controls.
+
 ## Activity charts
 
 [PR #74](https://github.com/MSilb7/tempo-mpp-dashboard/pull/74) deployed December 15, 2026 from 9eabd28 after [CI](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/49480808564). Deployment b1cce48a-db72-4511-9ecb-e7c6bf490709 served version 3c78d8e7-ab5c-46c7-9143-fda3212a3486 at 100%. The UI preserved the 13-hour release ending 06:00 UTC with 8,705 movements and JSON SHA-256 639601423f2ef2a76ec2030f9692436d34e23dfd453412697d354aea54b083dc. Previous version 89e33646-6786-442b-9df5-300e33cceb2e and its matching assets were retained for rollback under the ignored production directory in rollback-chart-74. The hourly checkout and runtime pin now include the four reviewed UI changes. Job definitions stayed unchanged. Verify the current deployment and hosted pointer before future changes.
