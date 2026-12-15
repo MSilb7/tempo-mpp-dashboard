@@ -279,6 +279,10 @@ Usage rollout prioritizes ingestion and attribution models first, Overview visua
 
 Usage Phase 0 prioritizes recent coverage and a validated hourly run before expanding history earlier than November 18.
 
+## Settlement and concentration · December 15, 2026
+
+Show the largest recipient by value and by payment count. Separate copyable addresses from their network. Explain payer and client concentration using plain language, included USD, exclusions and readable comparisons.
+
 ## Mapping source verification
 
 Every app or service mapping must be traceable to its original source, exact hash input, transformation, evidence scope and review revision. Retain conflicts and unknowns. A public code example cannot authenticate an individual payment.

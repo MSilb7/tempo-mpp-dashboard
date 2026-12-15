@@ -49,7 +49,123 @@ export function rankedBarParts(parts) {
 }
 
 function amount(r,decimals,exact=false){if(r.unvalued&&BigInt(r.usdAtomic)===0n)return 'USD unavailable';return (exact?exactAmount(r.usdAtomic,{decimals,symbol:'USD'}):summaryUsd(r.usdAtomic,decimals))+(r.unvalued?' (partial)':'');}
-function concentration(parent,c,title){const p=node('p');p.textContent=c?`${title}: largest ${pct(c.topOne)} · top five ${pct(c.topFive)} · effective ${c.effective?.toFixed(2)??'Unavailable'} · ${c.counterparties} active identities`:`${title}: unavailable for this custom range.`;parent.append(p);if(c){const d=node('details');d.append(node('summary',title+' details'),node('p',`HHI ${c.hhi??'Unavailable'}; Gini: ${c.gini??'Unavailable (fewer than two active identities)'}. Calculated before chart bucketing, among known nonzero identities with valued volume. Missing identities omitted: ${c.omitted} atomic USD units. Unvalued payments are excluded. Addresses are not people.`));parent.append(d);}}
+function concentration(parent,row,decimals,client=false) {
+ const c=client?row.clientConcentration:row.payerConcentration;
+ const title=client?'Declared-client concentration':'Payer-address concentration';
+ const unit=client?'client ID':'payer address';
+ const plural=client?'client IDs':'payer addresses';
+ const card=node('section',undefined,'concentration-card');
+ card.append(node('h4',title));
+ parent.append(card);
+ if(!c){
+  card.append(node('p','Choose a precomputed period to see concentration. Daily shares cannot be added.'));
+  return;
+ }
+ const excluded=BigInt(c.omitted),included=BigInt(row.usdAtomic)-excluded;
+ const usd=n=>summaryUsd(n,decimals);
+ const exact=n=>exactAmount(n,{symbol:'USD',decimals});
+ const n=c.counterparties;
+ if(!n || c.topOne==null || c.topFive==null){
+  card.append(node('p',client && excluded>0n?'No valued payments included a client ID.':'No valued volume to compare.'));
+  if(excluded>0n)card.append(node('p',exact(excluded)+' excluded because the ID was missing.','subtle'));
+  return;
+ }
+ const group=n===1?unit:plural;
+ const scope=node('p',undefined,'concentration-scope');
+ scope.append(node('strong',exactNumber(n)+' '+group),' · '+usd(included)+' included');
+ card.append(scope);
+ if(excluded>0n)card.append(node('p',usd(excluded)+' excluded for missing '+plural+'.','scope-warning'));
+ if(row.unvalued)card.append(node('p',exactNumber(row.unvalued)+' payments without a USD value excluded.','scope-warning'));
+ const top=Math.min(5,n);
+ const summary=node('p');
+ summary.append(n===1?'The only '+unit:'The largest '+unit,' accounted for ',node('strong',pct(c.topOne)),' of included USD volume.');
+ if(n>5)summary.append(' The top five together accounted for ',node('strong',pct(c.topFive)),'.');
+ card.append(summary);
+ const split=node('div',undefined,'concentration-bar'),legend=node('div',undefined,'concentration-key');
+ split.setAttribute('aria-hidden','true');
+ const parts=[['Largest',c.topOne],[top===2?'Second':'Next '+(top-1),c.topFive-c.topOne],['Remaining '+exactNumber(n-top),1-c.topFive]];
+ for(const [i,[label,ratio]] of parts.entries()){
+  if((i===1&&n<2)||(i===2&&n<=5))continue;
+  const seg=node('span',undefined,'share-'+i);
+  seg.style.width=(ratio*100)+'%';
+  split.append(seg);
+  const key=node('span');
+  key.append(node('i',undefined,'share-'+i),label+' ',node('b',pct(ratio)));
+  legend.append(key);
+ }
+ card.append(split,legend);
+
+ card.append(node('p',client
+   ?'A client ID can represent a shared gateway. Check App → tool connections to see which IDs have names.'
+   :'Compare the largest share across periods. One payer address can serve many customers.','subtle'));
+ const details=node('details');
+ details.append(node('summary',title+' details'),
+   node('p',`HHI: ${c.hhi?.toFixed(3)??'Unavailable'}. This sums squared volume shares. Closer to 1 means more volume comes from a single ${unit}.`),
+   node('p',c.gini==null?`Gini: unavailable with only one ${unit}.`:`Gini: ${c.gini.toFixed(3)}. Zero means equal shares. Higher values mean a more uneven split.`),
+   node('p',`Includes ${exact(included)} across ${plural} with positive USD volume. Excludes ${exact(excluded)} with missing IDs and all unvalued payments. Calculated before grouping smaller entries into Other.`),
+   node('p',`Effective count · An even split across about ${c.effective?.toFixed(1)} ${c.effective===1?unit:plural} would have the same concentration.`));
+ const precision=node('details');
+ precision.append(node('summary','Full precision'));
+ for(const [name,v] of [['Largest share',c.topOne],['Top '+top+' share',c.topFive],['HHI',c.hhi],['Effective count',c.effective],['Gini',c.gini]]){
+  if(v!=null)precision.append(node('p',name+' · '+v,'subtle'));
+ }
+ details.append(precision);
+ card.append(details);
+}
+
+function addressCell(cell,entry) {
+ const code=node('code',entry.address);
+ const copy=node('button','Copy','address-copy');
+ copy.type='button';
+ copy.setAttribute('aria-label','Copy address '+entry.address);
+ const chain=node('small',(String(entry.chainId)==='4217'?'Tempo · ':'')+'Chain '+entry.chainId);
+ const line=node('div',undefined,'address-line');
+ const status=node('small','','address-status');
+ status.setAttribute('role','status');
+ copy.onclick=async()=>{
+  try {
+   await navigator.clipboard.writeText(entry.address);
+   status.textContent='Address copied';
+  } catch {
+   const range=document.createRange();
+   range.selectNodeContents(code);
+   const selection=window.getSelection();
+   selection.removeAllRanges();
+   selection.addRange(range);
+   status.textContent='Address selected. Use Copy on your device.';
+  }
+ };
+ line.append(code,copy);
+ cell.append(line,chain,status);
+}
+
+function recipientSummary(rows,denominator,usd){
+ const totalPayments=rows.reduce((sum,r)=>sum+BigInt(r.movements),0n);
+ const leader=field=>rows.reduce((best,r)=>{
+  const a=BigInt(r[field]),b=BigInt(best[field]);
+  const tie=a===b && `${r.chainId}:${r.address}`.localeCompare(`${best.chainId}:${best.address}`)<0;
+  return a>b || tie?r:best;
+ });
+ const short=r=>r.address.slice(0,8)+'…'+r.address.slice(-6);
+ const summary=node('div',undefined,'recipient-leaders');
+ const add=(title,entry,ratio,detail)=>{
+  const item=node('div');
+  item.append(node('span',title),node('strong',ratio),' · ',node('code',short(entry)),node('small',detail));
+  summary.append(item);
+ };
+ if(denominator>0n){
+  const byValue=leader('amountAtomic');
+  add(usd?'Largest share of USD volume':'Largest share of token volume',byValue,
+      share(byValue.amountAtomic,denominator),exactNumber(byValue.movements)+' payments');
+ }
+ if(totalPayments>0n){
+  const byCount=leader('movements');
+  add('Largest share of payments',byCount,share(byCount.movements,totalPayments),
+      exactNumber(byCount.movements)+' of '+exactNumber(totalPayments)+' payments');
+ }
+ return summary;
+}
+
 function detailsBlock(title, text) {
  const details=node('details');
  details.append(node('summary',title),node('p',text,'subtle'));
@@ -69,12 +185,13 @@ function addressTable(details, rows, config) {
  const partial=rows.some(row=>row.unvaluedMovements>0);
  const scroll=node('div',undefined,'scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');
  scroll.setAttribute('aria-label',config.title);
- const table=node('table',undefined,'destination-table'),head=table.createTHead().insertRow();
+ const table=node('table',undefined,'address-table'),head=table.createTHead().insertRow();
+ table.setAttribute('role','table');
  table.setAttribute('aria-label',config.title);
- for(const label of ['Chain / address',config.volume,config.share,'Payments','Transactions']){
+ for(const label of ['Address and network',config.volume,config.share,'Payments','Transactions']){
   const th=node('th',label);th.scope='col';head.append(th);
  }
- const body=table.createTBody(),sort=node('select'),sortLabel=node('label','Rank by ');
+ const body=table.createTBody(),sort=node('select'),sortLabel=node('label','Rank by ','address-sort');
  sortLabel.append(sort);
  for(const [name,label,enabled] of [['amountAtomic',config.volume,denominator>0n],['movements','Payments',true],
      ['transactions','Transactions',rows.every(row=>row.transactions!=null)]]){
@@ -94,14 +211,21 @@ function addressTable(details, rows, config) {
   body.replaceChildren();
   for(const entry of ranked.slice(page*5,page*5+5)){
    const row=body.insertRow(),address=row.insertCell();
-   address.append(node('code',entry.address),node('small',`Chain ${entry.chainId}`));
-   for(const value of [config.amount(entry),share(entry.amountAtomic,denominator),
-       exactNumber(entry.movements),exactNumber(entry.transactions)])row.append(node('td',value));
+   addressCell(address,entry);
+   const values=[config.amount(entry),share(entry.amountAtomic,denominator),
+       exactNumber(entry.movements),exactNumber(entry.transactions)];
+   values.forEach((value,i)=>{
+    const cell=row.insertCell();
+    const caption=node('span',head.cells[i+1].textContent,'address-caption');
+    caption.setAttribute('aria-hidden','true');
+    cell.append(caption,document.createTextNode(value));
+   });
   }
   previous.disabled=page===0;next.disabled=page+1===pageCount;
   status.textContent=`${exactNumber(rows.length)} addresses · Page ${page+1} of ${pageCount}`;
  }
  if(partial&&config.usd)details.append(node('p','USD values and shares use only valued payments. Counts include unvalued payments.','subtle'));
+ if(config.recipient)details.append(recipientSummary(rows,denominator,config.usd));
  scroll.append(table);details.append(sortLabel,scroll,pager);
  sort.onchange=()=>{page=0;render();};
  previous.onclick=()=>{page--;render();};next.onclick=()=>{page++;render();};
@@ -111,11 +235,11 @@ function addressTable(details, rows, config) {
 function recipientDetails(group, selection, token, label) {
  const usd=token.id==='all'||token.usdPeg==='1';
  const title='Settlement destinations';
- const details=detailsBlock(title,'Recipients observed for this tool across all apps in the selected dates and token. A recipient address is a mapping lead.');
+ const details=detailsBlock(title,'These addresses received funds across all apps for the selected dates and token. The memo contains a short hash. We compare it with service identifiers and domains in the directory. Several services can share one address.');
  if(selection.client!=='all')details.append(node('p','The app filter does not narrow these recipient rankings.','subtle'));
  if(!group?.destinations){details.append(node('p','Recipient-level aggregates are unavailable for this selection.','subtle'));return details;}
  addressTable(details,group.destinations,{
-  title:`${label} settlement destinations`,volume:usd?'USD equivalent':'Token volume',
+  recipient:true,title:`${label} settlement destinations`,volume:usd?'USD equivalent':'Token volume',
   share:usd?'USD share':'Volume share',usd,
   amount:row=>usd&&row.unvaluedMovements&&BigInt(row.amountAtomic)===0n?'Unavailable':exactAmount(row.amountAtomic,token),
  });
@@ -296,7 +420,10 @@ export function renderGraph(target,data,selection,options={}){
  if(options.privatePayers && kind!=='edges' && selection.from && selection.to && selection.from<=selection.to)
   panel.append(privatePayerDetails(selection,kind,r.key[0],graph.usdDecimals,label(kind,r)));
  if(kind==='edges'){const c=cell.clients.find(x=>x.key[0]===r.key[0]),s=cell.servers.find(x=>x.key[0]===r.key[1]);const share=(den)=>den&&BigInt(den.usdAtomic)?`${Number(BigInt(r.usdAtomic)*10000n/BigInt(den.usdAtomic))/100}%`:'Unavailable';panel.append(node('p',`Share of app USD: ${share(c)} · share of tool USD: ${share(s)} (selected token/date population, before service filter).`));}
- concentration(panel,r.payerConcentration,'Payer-address concentration');if(kind==='servers')concentration(panel,r.clientConcentration,'Declared-client concentration');
+ const distribution=node('div',undefined,'concentration-grid');
+ concentration(distribution,r,graph.usdDecimals);
+ if(kind==='servers')concentration(distribution,r,graph.usdDecimals,true);
+ panel.append(distribution);
  const metric=node('select');metric.setAttribute('aria-label',`${label(kind,r)} chart metric`);for(const [v,t]of [['usdAtomic','USD equivalent'],['movements','Payments']]){const o=node('option',t);o.value=v;metric.append(o);}metric.value=st.metric;metric.onchange=()=>{st.metric=metric.value;redraw();};panel.append(metric);
  const chartKind=kind==='clients'?'servers':kind==='servers'?'clients':'edges';const scope=source=>source.edges.filter(e=>(!selection.service||selection.service==='all'||e.key[1]===selection.service)&&(!selection.client||selection.client==='all'||e.key[0]===selection.client)).filter(e=>kind==='clients'?e.key[0]===r.key[0]:kind==='servers'?e.key[1]===r.key[0]:key(e)===key(r)).map(e=>({...e,key:kind==='clients'?[e.key[1]]:kind==='servers'?[e.key[0]]:e.key}));
  const series=cell.series.map(d=>({period:d.period,[chartKind]:scope(d)}));mixChart(panel,series,chartKind,scope(cell),x=>label(chartKind,x),kind==='edges'?new Set():explicit(chartKind),st.metric,graph.usdDecimals,`${label(kind,r)} by ${chartKind}`);

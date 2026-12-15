@@ -289,6 +289,10 @@ Hourly reservations use a transaction to compare and increment RPC, log, and rec
 
 One aligned UTC hour can use the existing guarded manifest format. Coverage counts indicate the selected block windows only. The hourly and campaign lifetimes are charged before each dispatch.
 
+## Settlement and concentration · December 15, 2026
+
+[Recipient rankings and concentration](CLIENT_SERVER_ANALYTICS.md#reading-settlement-and-concentration) use existing destination amounts and movement counts before pagination. Concentration bars split largest, next up to four and remainder from published shares. The selected row and all-app recipient list retain different scopes.
+
 ## Mapping source verification
 
 [Mapping audit](CATALOG.md#audit-a-mapping) replays retained catalog artifacts against the resolver and checks client row digests against commit-pinned evidence. Release-local aliases retain all matching candidates. This is a separate read-only verification path and changes no publication schema.

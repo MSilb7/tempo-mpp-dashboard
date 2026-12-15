@@ -715,6 +715,10 @@ Scope acceptance covers default rejection before authority debit, legacy manifes
 
 The same offline command replayed eight targeted daily campaign manifests for November 23–30, 2026 UTC. All 136 requested windows were queried, yet only 192 of 20,138 discovered candidates were verified (24 per day). Those days still need broad discovery. Counts exclude hourly overlaps and the separate earlier released sample. This inventory does not establish complete history.
 
+## Settlement and concentration · December 15, 2026
+
+Synthetic 1,280 and 390 pixel browser checks exercise different leaders for value and count, network separation, address-only clipboard, mobile row fit, visible omitted USD and expandable technical scores. No live input or public payer data is required.
+
 ## Mapping source verification
 
 Mapping audit · December 15, 2026. At 07:03 UTC the anonymous services API response matched the approved 06:09 UTC source SHA-256 `4674e41e21bd8570392db49c95dce029c0fff85b3bc809117b059226a4a1dfb3`. All 143 rows supplied both realm and service URL. Of 107 distinct candidate fingerprints, 102 resolved, two were shared and three had no active match. The two shared identities covered 22 and 42 directory rows respectively. These counts describe catalog candidates, not observed payments. The 13-hour release in the activity chart acceptance record had 24 named services with one candidate fingerprint each. The client registry digest matched. Tempo's [SDK example](https://github.com/tempoxyz/accounts/blob/1c4399c3adbd436b09b91786cd83c4127cf0fa34/src/mpp/index.ts#L1913-L1918) corroborates the existing Mercator interpretation without confirming runtime use. Three public source files passed checksum verification and offline replay. All 26 focused catalog and audit tests passed. See [audit instructions](CATALOG.md#audit-a-mapping).
