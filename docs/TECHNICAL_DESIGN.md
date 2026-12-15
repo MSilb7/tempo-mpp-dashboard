@@ -288,3 +288,7 @@ Hourly boundary lookup returns a pinned finalized end boundary and requires a co
 Hourly reservations use a transaction to compare and increment RPC, log, and receipt counters before returning dispatch permission.
 
 One aligned UTC hour can use the existing guarded manifest format. Coverage counts indicate the selected block windows only. The hourly and campaign lifetimes are charged before each dispatch.
+
+## Mapping source verification
+
+[Mapping audit](CATALOG.md#audit-a-mapping) replays retained catalog artifacts against the resolver and checks client row digests against commit-pinned evidence. Release-local aliases retain all matching candidates. This is a separate read-only verification path and changes no publication schema.

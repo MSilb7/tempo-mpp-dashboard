@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "encoder": {
+    "url": "https://github.com/wevm/mppx/blob/ca6f04b51e49df3643bc39ea846f5f023e530f4d/src/tempo/Attribution.ts#L13-L65",
+    "sha256": "8239d1688b7975f3eed262ecec78c45868b1c4215e4cddbca9a945bc1fb8d921",
+    "checked": "2026-12-15",
+    "claim": "The charge SDK fingerprints the challenge realm and optional client ID separately. A service URL hostname is an additional catalog inference."
+  },
+  "clients": [
+    {
+      "id": "mercator",
+      "entrySha256": "947e973d1acae75b7beed13845c8be2f447c64b56eceee87a7d341e0652e31eb",
+      "basis": "sdk-example",
+      "role": "intermediary",
+      "sources": [
+        {
+          "url": "https://github.com/tempoxyz/accounts/blob/1c4399c3adbd436b09b91786cd83c4127cf0fa34/src/mpp/index.ts#L1913-L1918",
+          "sha256": "1393da47ffca87e60897ac686fc6764f99c763a76753135ac61e4448370633fb",
+          "checked": "2026-12-15",
+          "claim": "Tempo documents mercator.sh as an example charge client ID. This is not an observation of deployed configuration."
+        },
+        {
+          "url": "https://github.com/tempoxyz/docs/blob/c2513b7d84050879ef10a5f04219a10a8bc08ce4/src/pages/docs/guide/mercator.mdx#L10",
+          "sha256": "b8aecbca1624cd7d5cb8878ef5190526a13aa74ce847c36b1defba6ec9809c81",
+          "checked": "2026-12-15",
+          "claim": "Tempo identifies Mercator at mercator.sh as an interface connecting agents to tools. This cannot identify an originating frontend."
+        }
+      ]
+    }
+  ]
+}
