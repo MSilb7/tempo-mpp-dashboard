@@ -1,5 +1,7 @@
 # Hourly cloud Usage
 
+**December 16 UTC · [Historical partitions](HISTORY.md).** History covers audited broad hours. Overview retains recent attribution. The initial local replay reconciled 18 prior broad hours and a 969-receipt gap hour. Use the new bundled reader and the two guarded pointers. Earlier static instructions are superseded.
+
 The cloud path replaces the paused device schedules. The separate SQLMesh warehouse remains the reference for classifications, restatement and historical analysis. The Worker executes an equivalent bounded JavaScript projection. Never claim that SQLMesh itself runs in Workers.
 
 ## Ownership and limits
@@ -26,9 +28,9 @@ Use a frozen release matching the policy and warehouse for the comparison. It ch
 
 1. Verify the deployed predecessors before each upload. Use a multipart ES module upload with main module main.mjs, compatibility date 2026-12-01, ARCHIVE binding of type r2_bucket and CPU limit 4000 ms for the scheduled module. No public fetch handler. Confirm the sole cron expression is `12,27,42,57 * * * *`. Inspect control.json after propagation. Read-only checks must never trigger acquisition.
 2. Confirm raw discovery, verified batch files and facts reconcile. Check the compressed release against its content hash, validate using the existing aggregate guard and run the browser suite before connecting the reader. Only current.json changes what the reader selects. An exception before promotion preserves the prior pointer. Retain every release.
-3. Deploy edge/reader.mjs with ARCHIVE and ASSETS bindings to the existing static site after review. Preserve the seven UI assets, headers and 404 behavior. Exclude public-data.json from the static manifest so that exact route reaches the reader. Verify all eight responses with browser/verify-release.mjs and the new accepted bytes. The public handler accepts no user-provided R2 keys. No payer identities, transaction rows, role assertions, credentials or raw responses may cross this boundary.
+3. Deploy the output of node edge/build-reader.mjs with ARCHIVE and ASSETS bindings to the existing static site after review. Preserve the seven UI assets, headers and 404 behavior. Exclude public-data.json from the static manifest so that exact route reaches the reader. Verify all eight responses with browser/verify-release.mjs and the new accepted bytes. The public handler accepts no user-provided R2 keys. No payer identities, transaction rows, role assertions, credentials or raw responses may cross this boundary.
 4. Check control.json for stale next, stop, error, stats, spent and last.review. On a hold, disable the schedule and inspect the retained inputs. Do not reset counters. If release validation fails, roll back to the last verified static version once ownership is confirmed. Keep R2 private and reconcile the cursor before restarting. For catalog renewal only identical public source bytes renew automatically. Changed bytes require comparison and explicit review before the seven-day expiry. Recompile approved mappings to restate the recent window. Rebuild full history separately with SQLMesh.
 
-The current cloud window is deliberately independent of gaps in the older warehouse. A full historical union requires a reviewed offline replay of the stored evidence and an overlap audit. The previous device publisher cannot safely update a Worker with dynamic bindings.
+Overview is bounded independently of the historical index. The previous device publisher cannot safely update a Worker with dynamic bindings.
 
 The first scheduled attempt stopped before discovery because Workers rejected the redirect mode. The client now handles redirects manually and rejects non-success responses. The failed hour remained queued.

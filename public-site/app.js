@@ -638,10 +638,15 @@ async function start() {
   const layout=()=>{$('filter-panel').open=!mobile.matches;};layout();mobile.addEventListener('change',layout);
 
   function showTab(tab) {
-    for(const id of ['overview','growth','funding']) $(id+'-panel').hidden=id!==tab;
+    for(const id of ['overview','history','growth','funding']) $(id+'-panel').hidden=id!==tab;
     document.querySelectorAll('[data-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tab===tab)));
-    $('view-title').textContent={overview:'Overview',growth:'Growth & retention',funding:'Funding'}[tab];
-    render(data);
+    $('view-title').textContent={overview:'Overview',history:'Payment history',growth:'Growth & retention',funding:'Funding'}[tab];
+    for(const el of [$('filter-panel'),document.querySelector('.selection-bar'),$('acquisition-panel'),document.querySelector('.coverage-line'),$('status')]){
+      if(tab==='history'){if(!el.hidden){el.hidden=true;el.dataset.historyHidden='yes';}}
+      else if(el.dataset.historyHidden){el.hidden=false;delete el.dataset.historyHidden;}
+    }
+    if(tab==='history')showHistory();
+    else render(data);
     if(window.scrollY>0) $('view-title').scrollIntoView({block:'start',behavior:'instant'});
   }
   document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>showTab(button.dataset.tab)));
@@ -654,4 +659,99 @@ async function start() {
   }).observe($('activity-chart'));
   new ResizeObserver(entries=>{document.documentElement.style.setProperty('--nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.querySelector('.sidebar'));
 }
+let historyRequest=0;
+async function showHistory(){
+  const ticket=++historyRequest;
+  const status=$('history-status'),from=$('history-from'),to=$('history-to');
+  $('history-results').hidden=$('history-metrics').hidden=true;
+  status.textContent='Loading verified history…';
+  const fetchData=async path=>{
+    const res=await fetch(path,{cache:'no-store'});
+    if(!res.ok)throw Error('History unavailable');
+    const data=await res.json();
+    if(data.version!==1)throw Error('Unknown release');
+    return data;
+  };
+  try{
+    const {days,end}=await fetchData('/history.json');
+    if(ticket!==historyRequest)return;
+    const first=days[0][0],last=days.at(-1)[0];
+    for(const el of [from,to]){el.min=first;el.max=last;}
+    const reset=()=>{from.value=first;to.value=last;};
+    reset();
+    const aggregate=(name,rows)=>[name,...[1,2,3,4,5,6].map(i=>rows.reduce((n,r)=>n+r[i],0)),
+      String(rows.reduce((n,r)=>n+BigInt(r[7]),0n))];
+    const usd=r=>r[4]&&r[4]===r[6]?'Unavailable':'$'+exactNumber(r[7],6)+(r[6]?' (partial)':'');
+    const renderRows=()=>{
+      const selected=days.filter(d=>d[0]>=from.value&&d[0]<=to.value);
+      const valid=from.value&&to.value&&from.value<=to.value&&from.validity.valid&&to.validity.valid;
+      $('history-results').hidden=$('history-metrics').hidden=!valid||!selected.length;
+      if(!valid||!selected.length){
+        status.textContent=valid?'No verified hours in this range.':'Choose a valid range within observed dates.';
+        return;
+      }
+      const total=aggregate('',selected),full=24+(Date.parse(to.value)-Date.parse(from.value))/3600000;
+      status.textContent=(total[1]<full?'Provisional · ':'')+dateLabel(from.value)+' – '+dateLabel(to.value)+
+        ' · Latest archive boundary '+timestampLabel(new Date(end).toISOString())+' · '+exactNumber(total[3])+' receipts verified';
+      $('history-count').textContent=exactNumber(total[4]);
+      $('history-unpriced').textContent=exactNumber(total[6])+' unpriced';
+      $('history-value').textContent=total[4]===total[6]&&total[4]?'Unavailable':summaryUsd(total[7],6);
+      $('history-exact').textContent=usd(total);
+      $('history-txs').textContent=exactNumber(total[5]);
+      $('history-hours').textContent=exactNumber(total[1])+' / '+exactNumber(full);
+      $('history-missing').textContent=exactNumber(full-total[1])+' hours outside coverage';
+      const monthly=$('history-group').value==='month';
+      const rows=monthly?Object.entries(Object.groupBy(selected,r=>r[0].slice(0,7))).map(([m,g])=>aggregate(m,g)):selected;
+      const peak=Math.max(1,...rows.map(r=>r[4]));
+      const body=$('history-rows');
+      body.replaceChildren();
+      function fill(tr,r,max){
+        const count=tr.insertCell();
+        const meter=document.createElement('meter');
+        meter.min=0;meter.max=max;meter.value=r[4];meter.setAttribute('aria-hidden','true');
+        count.append(meter,document.createTextNode(exactNumber(r[4])));
+        for(const v of [usd(r),exactNumber(r[5]),exactNumber(r[6]),exactNumber(r[3]),exactNumber(r[1])])
+          tr.insertCell().textContent=v;
+      }
+      for(const r of [...rows].reverse()){
+        const tr=body.insertRow(),label=tr.insertCell(),button=document.createElement('button');
+        label.className='text-cell';button.type='button';
+        button.textContent=monthly?r[0]:dateLabel(r[0]);
+        button.setAttribute('aria-expanded','false');label.append(button);
+        fill(tr,r,peak);
+        if(!monthly&&r[1]<24)label.append(' · Partial');
+        button.onclick=async()=>{
+          if(monthly){
+            const group=selected.filter(d=>d[0].startsWith(r[0]));
+            from.value=group[0][0];to.value=group.at(-1)[0];$('history-group').value='day';renderRows();return;
+          }
+          if(button.getAttribute('aria-expanded')==='true'){
+            while(tr.nextElementSibling?.classList.contains('history-hour'))tr.nextElementSibling.remove();
+            button.setAttribute('aria-expanded','false');return;
+          }
+          button.disabled=true;
+          try{
+            const detail=await fetchData('/history/'+r[0].slice(0,7)+'.json');
+            const hrs=detail.hours.filter(h=>new Date(h[0]).toISOString().slice(0,10)===r[0]).map(([at,...v])=>[at,1,...v]);
+            if(JSON.stringify(aggregate(r[0],hrs))!==JSON.stringify(r))throw Error('Release changed');
+            if(!tr.isConnected)return;
+            button.setAttribute('aria-expanded','true');
+            for(let i=0;i<24;i++){
+              const hour=body.insertRow(tr.sectionRowIndex+1),stamp=String(i).padStart(2,'0')+':00';
+              hour.className='history-hour';hour.insertCell().textContent=stamp+' UTC';
+              const h=hrs.find(v=>new Date(v[0]).getUTCHours()===i);
+              if(h)fill(hour,h,Math.max(1,...hrs.map(v=>v[4])));
+              else{const td=hour.insertCell();td.colSpan=6;td.textContent='Outside coverage';}
+            }
+          }catch{status.textContent='Hourly detail unavailable or updated. Reopen History to refresh.';}
+          finally{button.disabled=false;}
+        };
+      }
+    };
+    $('history-reset').onclick=()=>{reset();renderRows();};
+    from.onchange=to.onchange=$('history-group').onchange=renderRows;
+    renderRows();
+  }catch{if(ticket===historyRequest)status.textContent='Historical coverage unavailable. The latest snapshot is available in Overview.';}
+}
+
 start().catch(()=>{$('dashboard').hidden=true;$('status').textContent='Aggregate snapshot unavailable or unsupported. Reload to try again.';});

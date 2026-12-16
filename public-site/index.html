@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Tempo MPP Dashboard</title><link rel="stylesheet" href="style.css"></head>
 <body class="public-overview">
-<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-icon">T</span><span>Tempo MPP Dashboard</span></a><nav aria-label="Analysis"><button type="button" data-tab="overview" aria-pressed="true" aria-controls="overview-panel">Overview</button><button type="button" data-tab="growth" aria-pressed="false" aria-controls="growth-panel">Growth & retention</button><button type="button" data-tab="funding" aria-pressed="false" aria-controls="funding-panel">Funding</button></nav></aside>
+<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-icon">T</span><span>Tempo MPP Dashboard</span></a><nav aria-label="Analysis"><button type="button" data-tab="overview" aria-pressed="true" aria-controls="overview-panel">Overview</button><button type="button" data-tab="history" aria-pressed="false" aria-controls="history-panel">History</button><button type="button" data-tab="growth" aria-pressed="false" aria-controls="growth-panel">Growth & retention</button><button type="button" data-tab="funding" aria-pressed="false" aria-controls="funding-panel">Funding</button></nav></aside>
 <main id="overview"><header><div><p class="breadcrumb">Payments / Public aggregates</p><h1 id="view-title">Overview</h1></div><span id="mode" class="badge">Loading snapshot</span></header>
 <div class="coverage-line"><span class="status-dot"></span><span id="coverage-summary">Loading coverage…</span><a href="#methodology">View methodology</a></div>
 <p id="status" role="status">Loading aggregate snapshot…</p>
@@ -15,6 +15,28 @@
 <label>Time zone<select id="chart-zone"><option value="utc">UTC</option><option value="local">Local</option></select></label></div>
 </div><p id="cadence-note" class="subtle"></p></details>
 <div class="selection-bar"><span id="selection-label"></span><button id="all-observed" type="button">All observed dates</button></div>
+<section id="history-panel" class="tab-panel" hidden aria-label="Payment history">
+<section class="panel">
+<div class="panel-heading"><div><h2>All observed payments</h2>
+<p>All native Tempo tokens · MPP v1 · UTC · Includes unknown apps and services</p></div>
+<div class="activity-controls"><label>History start <input type="date" id="history-from"></label><label>History end <input type="date" id="history-to"></label>
+<button type="button" id="history-reset">All history</button></div></div>
+<p id="history-status" role="status">Loading history…</p>
+<section class="metrics" id="history-metrics" hidden>
+<article><h2>Nominal volume</h2><strong id="history-value"></strong><p id="history-exact"></p></article>
+<article><h2>Payment movements</h2><strong id="history-count"></strong><p id="history-unpriced"></p></article>
+<article><h2>Transactions</h2><strong id="history-txs"></strong><p>Each transaction settles in one hour.</p></article>
+<article><h2>Hours verified</h2><strong id="history-hours"></strong><p id="history-missing"></p></article>
+</section>
+</section>
+<section id="history-results" class="panel" hidden>
+<div class="panel-heading"><div><h2>Payment activity</h2><p>Open a day to inspect hours. Blank periods have no verified coverage.</p></div>
+<label class="compact">Group by <select id="history-group"><option value="day">Day</option><option value="month">Month</option></select></label></div>
+<div class="scroll" role="region" tabindex="0" aria-label="Payment history by UTC period"><table>
+<thead><tr><th class="text-cell">UTC period</th><th>Payments</th><th>Nominal USD</th><th>Transactions</th><th>Unpriced</th><th>Verified receipts</th><th>Hours</th></tr></thead>
+<tbody id="history-rows"></tbody></table></div>
+<p class="subtle">Bars compare payment counts across visible periods. Volume uses reviewed token pegs. Unpriced transfers stay in payment counts. Each observed hour includes every discovered receipt from the free RPC. The source can omit logs. Missing hours remain unmeasured.</p>
+</section></section>
 <section id="overview-panel" class="tab-panel" aria-label="Usage overview">
 <section class="metrics" aria-label="Selected payment metrics">
 <article><h2>Transfer volume</h2><strong id="amount">—</strong><div id="amount-exact"></div><p id="amount-native"></p><p id="valuation-note">Gross MPP transfers; not revenue.</p></article>

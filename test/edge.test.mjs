@@ -134,3 +134,37 @@ test('recovery publishes the acquired boundary without claiming missing hours',a
     assert.equal((await bucket.read('control.json')).next,start+H);
   }finally{Date.now=now;}
 });
+
+import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
+import {readHistory} from '../edge/reader.mjs';
+import {historyDays,checkHistory,historyRow} from '../edge/history.mjs';
+test('UTC cutover combines only disjoint verified blocks and protects internal fields',async()=>{
+  const b=new Bucket(),at=1797339600000;
+  const hours=[[at-H,10,20,2,5,6,4,1,'12000000']];
+  const live=[[at,21,30,3,3,4,2,2,'2500000']];
+  const hash=body=>createHash('sha256').update(body).digest('hex');
+  const local=JSON.stringify({version:1,policy:'abc',hours}),key='history/local/'+hash(local)+'.json';
+  await b.put(key,local);await b.put('history/archive.json',JSON.stringify({key}));
+  const source=JSON.stringify(live),part='history/live/'+hash(source)+'.gz';
+  await b.put(part,gzipSync(source));
+  const pointer={end:at+H,history:{end:at+H,version:1,lo:21,policy:'abc',months:[
+    {month:'2026-12',key:part,days:historyDays(live)}]}};
+  const clock=Date.now;
+  try{
+    Date.now=()=>at+H;
+    assert.deepEqual((await readHistory(b,pointer)).days,[['2026-12-15',2,5,8,10,6,3,'14500000']]);
+    assert.deepEqual((await readHistory(b,pointer,'2026-12')).hours,[[at-H,2,5,6,4,1,'12000000'],[at,3,3,4,2,2,'2500000']]);
+    assert.throws(()=>checkHistory([...hours,...hours],at,true));
+    pointer.history.lo=22;
+    await assert.rejects(readHistory(b,pointer),/Cutover/);
+    pointer.history.lo=21;
+    await b.put(key,local+' ');
+    await assert.rejects(readHistory(b,pointer),/digest/);
+  }finally{Date.now=clock;}
+});
+test('historical counts deduplicate transactions and preserve unpriced payments',()=>{
+  const rows=[{tx:'a',amount:'123',token:'s'},{tx:'a',amount:'9007199254740993',token:'u'}];
+  assert.deepEqual(historyRow({at:0,lo:1,hi:2,windows:1,count:1,rows},
+    {tokens:{s:{usdPeg:'1',decimals:3}}}),[0,1,2,1,1,2,1,1,'123000']);
+});
