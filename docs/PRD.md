@@ -1,5 +1,7 @@
 # Product brief
 
+**December 16 UTC · [Free RPC recovery](EDGE_USAGE.md).** After two throttles, separate hourly data boundaries from recovery attempts. Permit one closed hour per wake. Retry counters and effective delay are in private control stats. Tests cover provider cooldowns, request accounting and accurate publication while behind. Preserve the cursor and never race an active lease.
+
 **December 15 cloud cutover.** [Hourly Worker operations](EDGE_USAGE.md) supersedes the earlier device schedules. Local discovery, verification, history, refresh and publication remain paused. Keep free RPC, all-native discovery and the SQLMesh parity gate. The private schedule and public promotion have separate acceptance checks. Inspect control.json and the actual hosted UTC range for current status.
 
 Hourly publication targets the latest closed UTC hour. Retain the last good version on failure, indicate staleness after two hours and keep the full private history independent of the bounded public window.

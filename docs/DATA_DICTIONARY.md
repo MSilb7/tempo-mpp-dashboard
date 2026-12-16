@@ -1,5 +1,7 @@
 # Pipeline data dictionary
 
+**December 16 UTC · [Free RPC recovery](EDGE_USAGE.md).** After two throttles, separate hourly data boundaries from recovery attempts. Permit one closed hour per wake. Retry counters and effective delay are in private control stats. Tests cover provider cooldowns, request accounting and accurate publication while behind. Preserve the cursor and never race an active lease.
+
 ## Private cloud objects
 
 [Hourly Worker](EDGE_USAGE.md) control.json owns a single writer lease, cumulative reserved bytes, attempt ledger, cooldown, stop and next UTC hour. Each hours/epoch-ms prefix holds discovery.gz (one campaign with pending candidates and version reviews), numbered verified batches keyed by first candidate offset and facts.gz (private eligible movement rows plus coverage). Each releases/SHA256.gz is an immutable compressed public aggregate keyed by uncompressed bytes. current.json identifies the accepted release, exclusive end and payment count. These objects add no SQL columns.

@@ -105,3 +105,32 @@ test('Workers manual redirects fail without following a new origin',async()=>{
   await assert.rejects(rpc('eth_chainId',[]),/HTTP 307/);
   assert.equal(calls,1);
 });
+test('free RPC retries a throttled batch with fresh ids and respects Retry-After',async()=>{
+  const waits=[],ids=[];
+  const rpc=network(200,async(url,opts)=>{
+    const [item]=JSON.parse(opts.body);
+    ids.push(item.id);
+    return ids.length===1?new Response('',{status:429,headers:{'retry-after':'32'}}):
+      Response.json([{jsonrpc:'2.0',id:item.id,result:'ok'}]);
+  },async ms=>waits.push(ms));
+  assert.deepEqual(await rpc.batch([['eth_getTransactionReceipt',[]]]),['ok']);
+  assert.deepEqual(ids,[1,2]);
+  assert.ok(waits[1]>=32000);
+  assert.equal(rpc.stats().attempts,2);
+  assert.equal(rpc.stats().retries,1);
+});
+test('long provider cooldown defers the checkpoint and does not sleep past budget',async()=>{
+  const rpc=network(100,async()=>new Response('',{status:429,headers:{'retry-after':'1200'}}),async()=>{});
+  await assert.rejects(rpc('eth_chainId',[]),e=>e.retryAfter==='1200');
+  assert.equal(rpc.stats().requests,1);
+});
+test('recovery publishes the acquired boundary without claiming missing hours',async()=>{
+  const bucket=new Bucket(),{start,rpc}=fixture();
+  const now=Date.now;
+  try{
+    Date.now=()=>start+3*H;
+    await tick(bucket,policy,()=>{},start,()=>rpc);
+    assert.equal((await bucket.read('current.json')).end,start+H);
+    assert.equal((await bucket.read('control.json')).next,start+H);
+  }finally{Date.now=now;}
+});
