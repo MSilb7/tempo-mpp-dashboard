@@ -118,6 +118,8 @@ test('stacked bar tooltip ranks the whole date, matches colors, and supports foc
  await first.dispatchEvent('click');await expect(tip).toBeHidden();
  await apps.getByRole('button',{name:'▸ Example App 1',exact:true}).click();
  await apps.getByRole('combobox',{name:'Example App 1 chart metric'}).selectOption('movements');
+ // Keep the pointer clear of newly rendered marks while testing keyboard focus across resize.
+ await page.mouse.move(0,0);
  const detail=apps.locator('.service-detail');await detail.locator('[data-bar-period]').first().focus();
  await expect(detail.getByRole('tooltip')).toContainText('Total payments:');await expect(detail.getByRole('tooltip')).not.toContainText('$');
  await page.setViewportSize({width:1280,height:900});await page.locator('#client').selectOption('unknown');await expect(page.locator('[role=tooltip]:visible')).toHaveCount(0);
