@@ -649,9 +649,19 @@ async function start() {
     else render(data);
     if(window.scrollY>0) $('view-title').scrollIntoView({block:'start',behavior:'instant'});
   }
-  document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>showTab(button.dataset.tab)));
+  document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
+    if(button.dataset.tab==='history'||location.hash==='#history')
+      history.replaceState(null,'',button.dataset.tab==='history'?'#history':location.pathname+location.search);
+    showTab(button.dataset.tab);
+  }));
   document.querySelector('.brand').addEventListener('click',()=>showTab('overview'));
   $('dashboard').hidden=false;render(data);
+  document.querySelector('[data-tab="history"]').disabled=false;
+  if(location.hash==='#history')showTab('history');
+  window.addEventListener('hashchange',()=>{
+    if(location.hash==='#history')showTab('history');
+    else if(location.hash==='#overview')showTab('overview');
+  });
   $('download-data').hidden=false;
   new ResizeObserver(()=>{
     drawServiceChart();

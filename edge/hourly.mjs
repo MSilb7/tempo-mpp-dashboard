@@ -21,7 +21,8 @@ export function network(delay,transport=fetch,pause=sleep) {
       if(Date.now()+delay+21000>deadline)throw Error('Yield before runtime deadline');
       try{return await once(list,batch);}
       catch(e){
-        if(!(e instanceof Congestion)||attempt>=2||retries>=4)throw e;
+        const transient=e instanceof Congestion||e.name==='TimeoutError'||e.message==='fetch failed';
+        if(!transient||attempt>=2||retries>=4)throw e;
         const hint=e.retryAfter?.trim();
         const requested=!hint?0:/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now();
         const wait=Math.max(requested||0,15000*2**attempt)+Math.ceil(Math.random()*3000);
@@ -73,7 +74,7 @@ async function header(rpc,n){
   if(!Number.isSafeInteger(height)||n!=='finalized'&&n!==height)throw Error('Wrong height');
   return {height,hash:hex(b.hash,32),time:Number(quantity(b.timestamp))*1000};
 }
-async function discover(rpc,at){
+async function discover(rpc,at,adjacent){
   if(quantity(await rpc('eth_chainId',[]))!==4217n)throw Error('Chain');
   const final=await header(rpc,'finalized');
   if(final.time<at+H)throw Error('Not finalized');
@@ -87,7 +88,14 @@ async function discover(rpc,at){
     if((await header(rpc,lo-1)).time>=target||(await header(rpc,lo)).time<target)throw Error('UTC boundary');
     return lo;
   }
-  const hi=await bound(at+H,final.height)-1,lo=await bound(at,hi+1);
+  // A neighboring hour is a hint only. Confirm both sides against finalized RPC data.
+  async function adjacentBoundary(target,hint,top){
+    if(Number.isSafeInteger(hint)&&hint>0&&hint<=top&&
+       (await header(rpc,hint-1)).time<target&&(await header(rpc,hint)).time>=target)return hint;
+    return bound(target,top);
+  }
+  const hi=await adjacentBoundary(at+H,adjacent?.upper,final.height)-1;
+  const lo=await adjacentBoundary(at,adjacent?.lower,hi+1);
   if(hi<lo||hi-lo>=10500)throw Error('Discovery bounds');
   const first=await header(rpc,lo),last=await header(rpc,hi),windows=[];
   for(let from=lo;from<=hi;from+=1750){
@@ -106,10 +114,10 @@ async function gzip(value) {
 async function unpack(obj){
   return new Response(obj.body.pipeThrough(new DecompressionStream('gzip'))).json();
 }
-export async function acquire(bucket,rpc,at,save){
+export async function acquire(bucket,rpc,at,save,adjacent){
   const prefix='hours/'+at+'/';
   const old=await bucket.get(prefix+'discovery.gz');
-  const d=old?await unpack(old):await discover(rpc,at);
+  const d=old?await unpack(old):await discover(rpc,at,adjacent);
   if(!old)await save(prefix+'discovery.gz',await gzip(encode(d)));
   const candidates=d.windows.flatMap(w=>w.candidates);
   if(new Set(candidates.map(c=>c.transactionHash)).size!==candidates.length)throw Error('Overlapping candidates');
@@ -184,8 +192,8 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
   const rpc=makeRpc(state.pace.delayMs);
   try{
     // Commit one closed hour independently. Recovery wakes return before RPC when current.
-    const hour=await acquire(bucket,rpc,state.next,save);
-    state.last={at:hour.at,count:hour.count,eligible:hour.rows.length,review:hour.review};
+    const hour=await acquire(bucket,rpc,state.next,save,{lower:state.last?.hi+1});
+    state.last={at:hour.at,hi:hour.hi,count:hour.count,eligible:hour.rows.length,review:hour.review};
     {
       const hours=[hour];
       for(let i=1;i<24&&state.next-i*H>=start;i++){

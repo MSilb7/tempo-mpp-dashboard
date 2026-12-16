@@ -1,4 +1,6 @@
 // Emit a bounded connector call. Only aggregated numeric rows may leave the private warehouse.
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {checkHistory} from './history.mjs';
@@ -12,7 +14,10 @@ checkHistory(source.hours,1797339600000,true);
 const body=JSON.stringify({version:1,policy:source.policy,hours:source.hours});
 if(body.length>2000000)throw Error('Split the historical index before uploading');
 const hash=createHash('sha256').update(body).digest('hex');
+const capacity=execFileSync(process.execPath,[fileURLToPath(new URL('capacity.mjs',import.meta.url)),account],{encoding:'utf8'});
 console.log(`async()=>{
+ const budget=await (${capacity})();
+ if(budget.stopGrowth||budget.reviewStorage)throw Error('Storage review required before historical writes');
  const base='/accounts/${account}/r2/buckets/tempo-usage-hourly-v1/objects/';
  const get=async key=>{const r=await cloudflare.request({method:'GET',path:base+key});return typeof r==='string'?JSON.parse(r):r};
  const put=async(key,data)=>{const r=await cloudflare.request({method:'PUT',path:base+key,headers:{'Content-Type':'application/octet-stream'},body:new TextEncoder().encode(JSON.stringify(data))});if(r?.success===false)throw Error('Write failed')};
