@@ -1,5 +1,7 @@
 # Current state
 
+**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Offline research only. Full replay on invocation works. Automated invalidation and live cohorts remain pending.
+
 **December 16 · Payment lineage.** The dashboard source discloses incomplete payment lineage above both Overview and History. The limitation remains open and investigation is paused. Counts and volume are unchanged.
 
 **December 16 UTC · [History and recovery](HISTORY.md).** The initial hosted History release for #83 passed daily versus hourly reconciliation for 32 audited hours. Data remains provisional. Keep the local backlog separate from live scheduling. Use the capacity check before local index promotions. Recovery may reuse a neighboring block boundary only after verifying both sides. A failed local range stays pending.

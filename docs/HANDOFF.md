@@ -1,5 +1,7 @@
 # Start here · Tempo MPP
 
+**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Synthetic study available. Next, test identity and role changes before connecting to the attribution pipeline. See [C-PATH1](compounding/2026-12-16-1500.md).
+
 **December 16 · Payment lineage.** Payment lineage is a known limitation. Keep investigation paused. During routine reviews, flag a newly documented public link between customer and provider payments. No active probing or separate monitoring job.
 
 **December 16 UTC · [History and recovery](HISTORY.md).** The initial hosted History release for #83 passed daily versus hourly reconciliation for 32 audited hours. Data remains provisional. Keep the local backlog separate from live scheduling. Use the capacity check before local index promotions. Recovery may reuse a neighboring block boundary only after verifying both sides. A failed local range stays pending.

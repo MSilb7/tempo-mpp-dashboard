@@ -1,5 +1,7 @@
 # Product brief
 
+**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Assess acquisition, onboarding and complementary services with fixed cohorts, future spend per entrant and path versus ecosystem retention. Activation thresholds remain exploratory.
+
 **December 16 · Payment lineage.** Always show the payment lineage limitation beside the totals in Overview and History. Explain that multiple observed transfers can belong to one job and gross volume can exceed customer spending.
 
 **December 16 UTC · [History and recovery](HISTORY.md).** The initial hosted History release for #83 passed daily versus hourly reconciliation for 32 audited hours. Data remains provisional. Keep the local backlog separate from live scheduling. Use the capacity check before local index promotions. Recovery may reuse a neighboring block boundary only after verifying both sides. A failed local range stays pending.
