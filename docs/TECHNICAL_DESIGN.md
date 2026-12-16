@@ -1,5 +1,7 @@
 # Technical design
 
+**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** The standalone synthetic study consumes resolved charges and rebuilds all groups on invocation. It has no warehouse or serving dependency. Versioned integration is proposed.
+
 **December 16 · Payment lineage.** The shared dashboard notice and methodology example describe gross transfer accounting. No data joins, exclusions or inferred workflow counts are introduced.
 
 **December 16 UTC · [History and recovery](HISTORY.md).** The initial hosted History release for #83 passed daily versus hourly reconciliation for 32 audited hours. Data remains provisional. Keep the local backlog separate from live scheduling. Use the capacity check before local index promotions. Recovery may reuse a neighboring block boundary only after verifying both sides. A failed local range stays pending.
