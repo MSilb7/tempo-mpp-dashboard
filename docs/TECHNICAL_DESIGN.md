@@ -1,6 +1,6 @@
 # Technical design
 
-**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** The standalone synthetic study consumes resolved charges and rebuilds all groups on invocation. It has no warehouse or serving dependency. Versioned integration is proposed.
+**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** The single-writer synthetic reader validates a complete immutable projection and replaces its in-memory comparison on a changed revision. Check the [dictionary](DATA_DICTIONARY.md) for the producer boundary. No live warehouse trigger or persistent store.
 
 **December 16 · Payment lineage.** The shared dashboard notice and methodology example describe gross transfer accounting. No data joins, exclusions or inferred workflow counts are introduced.
 

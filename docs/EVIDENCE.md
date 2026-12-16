@@ -1,6 +1,6 @@
 # Research basis
 
-**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Five synthetic tests passed with python -m unittest analytics.tests.test_path_economics. They cover switching, zero spend, ties, reordered replay, relabeling, missing days, maturity, duplicates and ambiguous order. No empirical retention estimate.
+**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Thirteen focused tests and the schema reference check passed. Replay tests exercise each version independently, input reordering, identity edits, late charges, refunds, exclusions, missing coverage, lost rows and rejection without fallback to stale results. No live observations.
 
 **December 16 · Payment lineage.** The [public dashboard test](../browser/tests/public-site.spec.mjs) checks the visible payment lineage notice on both tabs at 1280 and 390 pixels, including History reload and the methodology explanation.
 

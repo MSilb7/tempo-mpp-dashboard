@@ -1,6 +1,6 @@
 # Current state
 
-**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Offline research only. Full replay on invocation works. Automated invalidation and live cohorts remain pending.
+**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** The isolated synthetic consumer refreshes on read and reconciles by token. Real charge evidence, coverage certification and a production adapter remain open.
 
 **December 16 · Payment lineage.** The dashboard source discloses incomplete payment lineage above both Overview and History. The limitation remains open and investigation is paused. Counts and volume are unchanged.
 
