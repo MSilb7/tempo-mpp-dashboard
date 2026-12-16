@@ -11,9 +11,27 @@ const get=async(bucket,key)=>(await bucket.get(key))?.json();
 const numberHex=n=>'0x'+n.toString(16);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
-export function network(delay,transport=fetch) {
+export function network(delay,transport=fetch,pause=sleep) {
   let calls=0,attempts=0,requests=0;
+  const deadline=Date.now()+12*60000;
+  let retries=0;
   async function send(list,batch){
+    for(let attempt=0;;attempt++){
+      if(Date.now()+delay+21000>deadline)throw Error('Yield before runtime deadline');
+      try{return await once(list,batch);}
+      catch(e){
+        if(!(e instanceof Congestion)||attempt>=2||retries>=4)throw e;
+        const hint=e.retryAfter?.trim();
+        const requested=!hint?0:/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now();
+        const wait=Math.max(requested||0,15000*2**attempt)+Math.ceil(Math.random()*3000);
+        if(wait>90000||Date.now()+wait+25000>deadline)throw e;
+        retries++;
+        delay=Math.min(2000,Math.max(500,delay*2));
+        await pause(wait);
+      }
+    }
+  }
+  async function once(list,batch){
     if(++requests>950||list.length>25)throw Error('HTTP allowance');
     const payload=list.map(([method,params])=>{
       if(!['eth_chainId','eth_getLogs','eth_getBlockByNumber','eth_getTransactionReceipt'].includes(method))throw Error('Method');
@@ -21,7 +39,7 @@ export function network(delay,transport=fetch) {
       if(++calls>14000)throw Error('Request allowance');
       return {method,params,id:calls,jsonrpc:'2.0'};
     });
-    if(batch)await sleep(delay);
+    await pause(batch?delay:Math.min(250,Math.ceil(delay/4)));
     const res=await transport(endpoint,{method:'POST',redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(20000),
       headers:{'Content-Type':'application/json'},body:JSON.stringify(batch?payload:payload[0])});
     if(!res.ok){
@@ -44,7 +62,7 @@ export function network(delay,transport=fetch) {
     for(let i=0;i<list.length;i+=25)result.push(...await send(list.slice(i,i+25),true));
     return result;
   };
-  rpc.stats=()=>({requests,calls,attempts});
+  rpc.stats=()=>({requests,calls,attempts,retries,delay});
   return rpc;
 }
 
@@ -147,10 +165,10 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
   if(!Number.isSafeInteger(state.next)||state.next<start||state.next%H)throw Error('Invalid cursor');
   if(state.stop||state.busy>now||state.pace.resumeAt>now||state.next>=end)return;
   state.ledger=state.ledger.filter(t=>t>now-H);
-  if(state.ledger.length>=10)return;
+  if(state.ledger.length>=5)return;
   // Charge before dispatch. A killed invocation retains its complete reservation.
   const reservation=12*MiB;
-  if(state.spent+reservation>3*1024*MiB)throw Error('Archive budget exhausted');
+  if(state.spent+reservation>5_000_000_000)throw Error('Archive budget exhausted');
   state.busy=now+16*60000;
   state.spent+=reservation;
   state.ledger.push(now);
@@ -164,15 +182,10 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
   }
   const rpc=makeRpc(state.pace.delayMs);
   try{
-    // After a missed wake, recover one prior hour and the next under one shared
-    // request, byte and runtime allowance. Never skip a block range.
-    if(state.next+H<end){
-      await acquire(bucket,rpc,state.next,save);
-      state.next+=H;
-    }
+    // Commit one closed hour independently. Recovery wakes return before RPC when current.
     const hour=await acquire(bucket,rpc,state.next,save);
     state.last={at:hour.at,count:hour.count,eligible:hour.rows.length,review:hour.review};
-    if(state.next+H===end){
+    {
       const hours=[hour];
       for(let i=1;i<24&&state.next-i*H>=start;i++){
         const prior=await bucket.get('hours/'+(state.next-i*H)+'/facts.gz');
@@ -187,12 +200,12 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
       if(body.length>8*MiB)throw Error('Public payload allowance');
       const key='releases/'+await digest(body)+'.gz';
       await save(key,await gzip(body));
-      await save('current.json',encode({key,end,count:data.windows[0].cells[0].movements}));
-      state.publicEnd=end;
+      await save('current.json',encode({key,end:state.next+H,count:data.windows[0].cells[0].movements}));
+      state.publicEnd=state.next+H;
     }
     state.next+=H;
     state.error=null;
-    state.pace={...initialPace,delayMs:Math.max(100,state.pace.delayMs-50)};
+    state.pace={...initialPace,delayMs:Math.max(350,(rpc.stats().delay??state.pace.delayMs)-100)};
   }catch(e){
     state.error=String(e.message).slice(0,100);
     if(state.error.includes('402'))state.error='HTTP 402';

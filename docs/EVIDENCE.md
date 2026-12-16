@@ -1,5 +1,7 @@
 # Research basis
 
+**December 16 UTC · [Free RPC recovery](EDGE_USAGE.md).** After two throttles, separate hourly data boundaries from recovery attempts. Permit one closed hour per wake. Retry counters and effective delay are in private control stats. Tests cover provider cooldowns, request accounting and accurate publication while behind. Preserve the cursor and never race an active lease.
+
 **Live December 15, 2026.** [Hourly release and rollback](PUBLIC_DEPLOYMENT.md#hourly-cloud-release) verified with 295 of 295 discovered receipts for 13:00–14:00 UTC. Public coverage rolls up to 24 hours and omits minute detail. The 06:00–13:00 UTC gap remains unmeasured. Check current coverage on the live site. Keep the legacy static publisher disabled.
 
 **Cloud parity · December 15.** Compared 16,977 broad movement records over 13 consecutive UTC hours against the existing SQLMesh warehouse. All 8,705 eligible facts matched, including token units, valuation and inferred keys. All public cells, graph and series matched the pinned v6 release. CI repeats the cross-engine comparison with synthetic inputs. See [edge operations](EDGE_USAGE.md) for coverage limits and release checks.

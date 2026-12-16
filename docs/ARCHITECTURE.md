@@ -1,10 +1,12 @@
 # System diagrams
 
+**December 16 UTC · [Free RPC recovery](EDGE_USAGE.md).** After two throttles, separate hourly data boundaries from recovery attempts. Permit one closed hour per wake. Retry counters and effective delay are in private control stats. Tests cover provider cooldowns, request accounting and accurate publication while behind. Preserve the cursor and never race an active lease.
+
 ## Hourly cloud path
 
 ```mermaid
 flowchart LR
-  Cron[Hourly UTC trigger] --> Lock[R2 conditional writer lease]
+  Cron[Hourly target and recovery wakes] --> Lock[R2 conditional writer lease]
   Lock --> RPC[Anonymous finalized Tempo RPC]
   RPC --> Raw[Private raw candidates and review logs]
   Raw --> Verify[Free receipt batches and anchor checks]
