@@ -812,6 +812,8 @@ test('historical days drill into verified hours without zero-filling gaps',async
     await page.locator('[data-tab=history]').click();
     await expect(page).toHaveURL(/#history$/);
     await page.reload();
+    await expect(page.locator('#lineage-note')).toBeVisible();
+    await expect(page.locator('#lineage-note')).toContainText('volume can exceed what customers paid');
     await expect(page.locator('#history-hours')).toHaveText('2 / 72');
     await expect(page.locator('#history-count')).toHaveText('4');
     await expect(page.locator('#history-txs')).toHaveText('3');
@@ -825,6 +827,8 @@ test('historical days drill into verified hours without zero-filling gaps',async
     await page.locator('#history-rows button').first().click();
     await expect(page.locator('#history-hours')).toHaveText('1 / 24');
     await page.locator('[data-tab=overview]').click();
+    await expect(page.locator('#lineage-note')).toBeVisible();
+    await expect(page.locator('#methodology')).toContainText('both transfers count when observed');
     await expect(page.locator('#filter-panel')).toBeVisible();
   }
 });

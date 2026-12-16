@@ -1,5 +1,7 @@
 # Research basis
 
+**December 16 · Payment lineage.** The [public dashboard test](../browser/tests/public-site.spec.mjs) checks the visible payment lineage notice on both tabs at 1280 and 390 pixels, including History reload and the methodology explanation.
+
 **December 16 UTC · [History and recovery](HISTORY.md).** The initial hosted History release for #83 passed daily versus hourly reconciliation for 32 audited hours. Data remains provisional. Keep the local backlog separate from live scheduling. Use the capacity check before local index promotions. Recovery may reuse a neighboring block boundary only after verifying both sides. A failed local range stays pending.
 
 **December 16 UTC · [Historical partitions](HISTORY.md).** History covers audited broad hours. Overview retains recent attribution. The initial local replay reconciled 18 prior broad hours and a 969-receipt gap hour. Use the new bundled reader and the two guarded pointers. Earlier static instructions are superseded.
