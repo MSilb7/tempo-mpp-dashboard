@@ -799,3 +799,30 @@ test('shared time filter switches the coverage clock and hourly labels without c
   await expect(page.locator('#payment-count')).toHaveText('4');
   expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('historical days drill into verified hours without zero-filling gaps',async({page,previewURL})=>{
+  const end=Date.parse('2026-02-02T00:00:00Z');
+  await page.route(previewURL+'/history.json',route=>route.fulfill({json:{version:1,end,
+    days:[['2026-01-30',1,4,2,2,2,1,'0'],['2026-02-01',1,4,1,2,1,0,'1234567']]}}));
+  await page.route(previewURL+'/history/2026-02.json',route=>route.fulfill({json:{version:1,end,
+    hours:[[end-3600000,4,1,2,1,0,'1234567']]}}));
+  await openPublic(page,previewURL);
+  for(const width of [1280,390]){
+    await page.setViewportSize({width,height:850});
+    await page.locator('[data-tab=history]').click();
+    await expect(page.locator('#history-hours')).toHaveText('2 / 72');
+    await expect(page.locator('#history-count')).toHaveText('4');
+    await expect(page.locator('#history-txs')).toHaveText('3');
+    await expect(page.locator('#history-results')).toBeVisible();
+    await page.locator('#history-rows button').first().click();
+    await expect(page.locator('.history-hour')).toHaveCount(24);
+    await expect(page.locator('.history-hour').first()).toContainText('23:00 UTC');
+    await expect(page.locator('.history-hour').last()).toContainText('Outside coverage');
+    expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1)).toBe(true);
+    await page.locator('#history-group').selectOption('month');
+    await page.locator('#history-rows button').first().click();
+    await expect(page.locator('#history-hours')).toHaveText('1 / 24');
+    await page.locator('[data-tab=overview]').click();
+    await expect(page.locator('#filter-panel')).toBeVisible();
+  }
+});

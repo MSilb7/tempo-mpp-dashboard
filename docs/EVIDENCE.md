@@ -1,5 +1,7 @@
 # Research basis
 
+**December 16 UTC · [Historical partitions](HISTORY.md).** History covers audited broad hours. Overview retains recent attribution. The initial local replay reconciled 18 prior broad hours and a 969-receipt gap hour. Use the new bundled reader and the two guarded pointers. Earlier static instructions are superseded.
+
 **December 16 UTC · [Free RPC recovery](EDGE_USAGE.md).** After two throttles, separate hourly data boundaries from recovery attempts. Permit one closed hour per wake. Retry counters and effective delay are in private control stats. Tests cover provider cooldowns, request accounting and accurate publication while behind. Preserve the cursor and never race an active lease.
 
 **Live December 15, 2026.** [Hourly release and rollback](PUBLIC_DEPLOYMENT.md#hourly-cloud-release) verified with 295 of 295 discovered receipts for 13:00–14:00 UTC. Public coverage rolls up to 24 hours and omits minute detail. The 06:00–13:00 UTC gap remains unmeasured. Check current coverage on the live site. Keep the legacy static publisher disabled.

@@ -1,5 +1,21 @@
 # System diagrams
 
+**December 16 UTC · [Historical partitions](HISTORY.md).** History covers audited broad hours. Overview retains recent attribution. The initial local replay reconciled 18 prior broad hours and a 969-receipt gap hour. Use the new bundled reader and the two guarded pointers. Earlier static instructions are superseded.
+
+```mermaid
+flowchart LR
+  RPC[Free finalized RPC] --> Local[Bounded local archive]
+  Local --> Raw[Hourly gzip snapshots]
+  Raw --> SQL[SQLMesh model SQL in DuckDB]
+  SQL --> Facts[Versioned daily Parquet]
+  SQL --> Prior[Reviewed historical index]
+  RPC --> Live[Cloud hourly verification]
+  Live --> Month[Monthly hourly shards and daily totals]
+  Prior --> Guard[Policy and cutover checks]
+  Month --> Guard
+  Guard --> UI[History by day with hourly drilldown]
+```
+
 **December 16 UTC · [Free RPC recovery](EDGE_USAGE.md).** After two throttles, separate hourly data boundaries from recovery attempts. Permit one closed hour per wake. Retry counters and effective delay are in private control stats. Tests cover provider cooldowns, request accounting and accurate publication while behind. Preserve the cursor and never race an active lease.
 
 ## Hourly cloud path

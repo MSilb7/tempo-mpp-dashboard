@@ -157,3 +157,12 @@ th.text-cell{text-align:left}th.number-cell{text-align:right}
  .address-table .address-copy {flex:none;min-height:36px}
  .graph-section .service-detail {width:calc(100vw - 100px)}
 }
+#history-panel .activity-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+#history-panel .metrics{margin:14px 0 0}
+#history-panel .scroll{max-height:58vh}
+#history-panel meter{width:clamp(38px,7vw,110px);height:13px;margin-right:12px;vertical-align:middle}
+#history-panel meter::-webkit-meter-optimum-value{background:#297e77}
+#history-panel .history-hour td{background:#f3f7fa;font-size:12px}
+#history-panel .text-cell button{border:0;background:transparent;padding:4px;color:#155d7d;text-decoration:underline;text-underline-offset:3px}
+#history-panel .metrics strong{overflow-wrap:anywhere}
+@media(max-width:560px){#history-panel .panel-heading{display:block}#history-panel .activity-controls{margin-top:10px}#history-panel input{max-width:100%}}

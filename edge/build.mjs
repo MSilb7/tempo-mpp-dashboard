@@ -18,7 +18,7 @@ export function build(policy,start){
     source('deploy/graph-contract.mjs'),
     'function validate(data){'+part('deploy/cloudflare-static.mjs','const fail =','const publicBytes =')+
       part('deploy/cloudflare-static.mjs','const broad =','const manifest =')+'validateGraph(data);}',
-    source('edge/project.mjs'),source('edge/hourly.mjs')
+    source('edge/history.mjs'),source('edge/project.mjs'),source('edge/hourly.mjs')
   ].join('\n').replace(/^import .*;$/gm,'');
   return shared.replace(/^export /gm,'')+'\nconst policy='+JSON.stringify(policy)+';\nexport default {async scheduled(event,env,ctx){event.noRetry?.();await tick(env.ARCHIVE,policy,validate,'+start+');}};\n';
 }

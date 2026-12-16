@@ -1,3 +1,4 @@
+import {checkHistory,historyDays,historyRow} from './history.mjs';
 import {discoverMemoWindow,verifyDiscoveredLogs} from '../lib/memo-discover.mjs';
 import {ingest} from '../lib/ingest.mjs';
 import {hex,quantity} from '../lib/tempo.mjs';
@@ -190,7 +191,9 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
       for(let i=1;i<24&&state.next-i*H>=start;i++){
         const prior=await bucket.get('hours/'+(state.next-i*H)+'/facts.gz');
         if(!prior)throw Error('Missing previous hour');
-        hours.unshift(await unpack(prior));
+        const previous=await unpack(prior);
+        if(hours.reduce((n,h)=>n+h.rows.length,0)+previous.rows.length>30000)break;
+        hours.unshift(previous);
       }
       const catalog=await refreshCatalog(bucket,policy,save);
       const source=await digest(encode(hours.map(h=>h.manifest)));
@@ -200,7 +203,8 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
       if(body.length>8*MiB)throw Error('Public payload allowance');
       const key='releases/'+await digest(body)+'.gz';
       await save(key,await gzip(body));
-      await save('current.json',encode({key,end:state.next+H,count:data.windows[0].cells[0].movements}));
+      const history=await extendHistory(bucket,policy,start,hour,save);
+      await save('current.json',encode({key,history,end:state.next+H,count:data.windows[0].cells[0].movements}));
       state.publicEnd=state.next+H;
     }
     state.next+=H;
@@ -219,4 +223,47 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
     state.checked=new Date().toISOString();
     if(!await bucket.put('control.json',JSON.stringify(state),{onlyIf:{etagMatches:lease.etag}}))throw Error('Lost writer lock');
   }
+}
+async function extendHistory(bucket,policy,start,hour,save){
+  const policyId=await digest(encode([policy.sourceHash,policy.registryDigest,policy.tokens]));
+  const pointer=await get(bucket,'current.json');
+  const index=pointer?.history??{version:1,policy:policyId,months:[],end:start};
+  if(index.policy!==policyId||index.end>hour.at+H||hour.at-index.end>48*H)throw Error('History requires replay');
+  if(index.end===hour.at+H)return index;
+  const pending=[];
+  for(let at=index.end;at<hour.at;at+=H){
+    const prior=await bucket.get('hours/'+at+'/facts.gz');
+    if(!prior)throw Error('Missing history evidence');
+    const h=await unpack(prior);
+    if(h.at!==at)throw Error('Wrong history hour');
+    pending.push(h);
+  }
+  for(const h of [...pending,hour]){
+    const month=new Date(h.at).toISOString().slice(0,7);
+    let part=index.months.at(-1);
+    if(part?.month!==month){
+      part={month,hours:[]};
+      index.months.push(part);
+    }
+    if(!part.hours){
+      if(!/^history\/live\/[a-f0-9]{64}\.gz$/.test(part.key))throw Error('Bad history reference');
+      const bytes=await new Response((await bucket.get(part.key)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      if(await digest(bytes)!==part.key.slice(-67,-3))throw Error('History digest');
+      part.hours=JSON.parse(new TextDecoder().decode(bytes));
+    }
+    if(h.at!==index.end||index.hi!=null&&h.lo!==index.hi+1)throw Error('History gap');
+    part.hours.push(historyRow(h,policy));
+    index.end=h.at+H;index.hi=h.hi;
+    index.lo??=h.lo;
+  }
+  for(const part of index.months){
+    if(!part.hours)continue;
+    checkHistory(part.hours,start,false);
+    const body=encode(part.hours);
+    part.key='history/live/'+await digest(body)+'.gz';
+    part.days=historyDays(part.hours);
+    await save(part.key,await gzip(body));
+    delete part.hours;
+  }
+  return index;
 }

@@ -1,5 +1,9 @@
 # Pipeline data dictionary
 
+**December 16 UTC · [Historical partitions](HISTORY.md).** History covers audited broad hours. Overview retains recent attribution. The initial local replay reconciled 18 prior broad hours and a 969-receipt gap hour. Use the new bundled reader and the two guarded pointers. Earlier static instructions are superseded.
+
+Private history index v1 rows contain UTC epoch milliseconds, first and last block, window count, verified candidates, eligible movements, distinct eligible transactions, unpriced movements and nominal USD micros as a decimal string. The public monthly endpoint removes block bounds. Daily rows replace the timestamp with a UTC date and verified hour count. Only hours with all discovered receipts verified enter the index. Private daily facts use the columns of tempo.public_payment_facts under date=YYYY-MM-DD with one content-versioned file per build. Use the selected version rather than a wildcard across restatements.
+
 **December 16 UTC · [Free RPC recovery](EDGE_USAGE.md).** After two throttles, separate hourly data boundaries from recovery attempts. Permit one closed hour per wake. Retry counters and effective delay are in private control stats. Tests cover provider cooldowns, request accounting and accurate publication while behind. Preserve the cursor and never race an active lease.
 
 ## Private cloud objects
