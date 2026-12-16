@@ -1,5 +1,7 @@
 # Public aggregate dashboard
 
+**December 16 UTC · [History and recovery](HISTORY.md).** The initial hosted History release for #83 passed daily versus hourly reconciliation for 32 audited hours. Data remains provisional. Keep the local backlog separate from live scheduling. Use the capacity check before local index promotions. Recovery may reuse a neighboring block boundary only after verifying both sides. A failed local range stays pending. The merged revision c0d066b served 20,118 payments from 20,122 receipts. Its recent aggregate SHA-256 was 30dc2c7e5140c7be04b3b4e0d93b3d84f64acc7c8bba270bc29dd41d22edcbd8. The local history index digest was 66be8aa660600b70780bdfbd7b039cebc0d63e7bf62bbe0f8185df0551e9cd93. Both widths passed after waiting for startup. The previous reviewed hourly UI and release identifiers are retained privately. The deployment tooling requires the current R2 bindings and the active aggregate digest. Never roll back other publishers.
+
 ## Hourly cloud release
 
 December 15, 2026 · [PR #80](https://github.com/MSilb7/tempo-mpp-dashboard/pull/80) merged at 3288c9d with the same tree as tested a571b74. The [hourly Worker](EDGE_USAGE.md) recovered the first failed hour. The initial public release has 295 eligible movements and SHA-256 7107b831fc96e8fbafab946ce066d4a8e68c0d08286dfead6e94e314a7be0451. This digest identifies the initial snapshot only.

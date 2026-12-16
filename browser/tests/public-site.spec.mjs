@@ -810,6 +810,8 @@ test('historical days drill into verified hours without zero-filling gaps',async
   for(const width of [1280,390]){
     await page.setViewportSize({width,height:850});
     await page.locator('[data-tab=history]').click();
+    await expect(page).toHaveURL(/#history$/);
+    await page.reload();
     await expect(page.locator('#history-hours')).toHaveText('2 / 72');
     await expect(page.locator('#history-count')).toHaveText('4');
     await expect(page.locator('#history-txs')).toHaveText('3');

@@ -60,7 +60,10 @@ def run(hours, until):
         count = 0
         index=HOME/'history.json'
         covered={row[0] for row in json.loads(index.read_bytes())['hours']} if index.exists() else set()
-        for at in range(CUT-H, FIRST-H, -H):
+        pending = state.setdefault('timeouts', {})
+        slots = list(range(CUT-H, FIRST-H, -H))
+        # Revisit old debt first in each new session. Within a session do not loop on a stuck range.
+        for at in slots:
             if at in covered:
                 continue
             done = HOME/'hours'/str(at)/'complete.json'
@@ -90,8 +93,12 @@ def run(hours, until):
                 state['delay'] = max(400, stats['delay']-50)
                 if 'error' in result:
                     state.update(delay=2000, resumeAt=result['resumeAt'])
+                    if 'timeout' in result['error'].lower() or 'fetch failed' in result['error']:
+                        pending[str(at)] = pending.get(str(at),0)+1
                     if not any(k in result['error'] for k in ('throttle','deadline','allowance','timeout','fetch failed','aborted')):
                         state['stop'] = True
+                else:
+                    pending.pop(str(at),None)
                 write(AUTH, state)
                 with (HOME/'runs.jsonl').open('a') as log:
                     log.write(json.dumps(result)+'\n')
@@ -99,6 +106,10 @@ def run(hours, until):
                 if 'error' not in result:
                     write(done,result)
                     count += 1
+                    break
+                if state.get('stop'):
+                    raise ValueError('Safety hold')
+                if pending.get(str(at),0)>=2:
                     break
 
 

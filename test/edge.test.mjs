@@ -168,3 +168,30 @@ test('historical counts deduplicate transactions and preserve unpriced payments'
   assert.deepEqual(historyRow({at:0,lo:1,hi:2,windows:1,count:1,rows},
     {tokens:{s:{usdPeg:'1',decimals:3}}}),[0,1,2,1,1,2,1,1,'123000']);
 });
+test('timeouts retry briefly inside a pass, provider refusal still stops',async()=>{
+  let calls=0;
+  const rpc=network(350,async(url,opts)=>{
+    if(!calls++)throw new DOMException('Timed out','TimeoutError');
+    return Response.json({jsonrpc:'2.0',id:JSON.parse(opts.body).id,result:'0x1079'});
+  },async()=>{});
+  assert.equal(await rpc('eth_chainId',[]),'0x1079');
+  assert.equal(rpc.stats().retries,1);
+});
+import {acquire} from '../edge/hourly.mjs';
+test('neighbor hints must straddle both UTC boundaries or fall back to search',async()=>{
+  const {start,rpc}=fixture();
+  const run=async hint=>{
+    let calls=0;
+    const wrapped=Object.assign(async(...args)=>{calls++;return rpc(...args);},rpc);
+    const h=await acquire(new Bucket(),wrapped,start,async()=>{},hint);
+    return {lo:h.lo,hi:h.hi,calls};
+  };
+  const original=await run();
+  const accelerated=await run({lower:1001,upper:1002});
+  assert.equal(original.lo,accelerated.lo);
+  assert.equal(original.hi,accelerated.hi);
+  assert.ok(accelerated.calls<original.calls);
+  const wrong=await run({lower:900,upper:999});
+  assert.equal(wrong.lo,original.lo);
+  assert.equal(wrong.hi,original.hi);
+});

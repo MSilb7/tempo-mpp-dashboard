@@ -28,3 +28,13 @@ The local compiler verifies evidence digests, imports raw records into disposabl
 Raw snapshots stay compressed JSON in private hourly prefixes. Historical raw and Parquet files remain local until a separate verified backup. Cloud evidence stays private in R2. Never delete an original to reduce storage without an independently verified backup. During the design check, gzip over 630 full receipt records took 134,415 bytes compared with 162,914 for typed Zstandard Parquet. Opaque string Parquet took 116,382 bytes but requires a separate decoder and loses column selection. Auto-inferred transfer columns failed an exact object round trip. Do not infer financial types.
 
 Treat 7 decimal GB as a planning ceiling. Live dispatch stops before 5 GB cumulative reserved writes. The historical index is limited to 2 MB per version. Check shared R2 usage before promotions and review at 70% of the project allowance. Other projects can consume included capacity. No account billing limit or plan change is implied.
+
+## Longer sessions and capacity checks
+
+For a reviewed extended pass run the following from the dedicated checkout after the pilot stops. One session, one writer, no launch agent. A new command resumes from completed hours. The time budget bounds new work. A running hour may finish after it. The archive session uses a separate compiler process after at most 24 successful hours or 90 minutes. A failed range stays owed. Repeated historical timeouts can be deferred after respecting the shared provider cooldown. Contiguous published live hours never skip ahead. A neighboring boundary is only a hint and must pass two fresh canonical timestamp checks.
+
+```sh
+nice -n 15 .local/venv/bin/python -m analytics.archive_session --scope broad-all-native --minutes 1440 --catalog .local/production-catalog --prior .local/production/warehouse.duckdb
+```
+
+The launcher does not publish or hold cloud credentials. Stage and promote the local index at checkpoints through the reviewed connector procedure. Run `node edge/capacity.mjs ACCOUNT` and execute its read-only connector call for freshness, backlog, cooldown, retained size and remaining write reservations. It uses a conservative sum of six-hour bucket maxima. Historical writes stop for review at 4.9 GB retained, 3.5 GB of live reservations or 8 GB across reporting buckets. Telemetry can lag. It is neither a bill nor an account spending cap. Do not reset live reservations from a lower sampled size.

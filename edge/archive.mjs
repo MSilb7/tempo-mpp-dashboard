@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 // One private hour per process. The supervisor owns the lock and dispatch budget.
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -23,11 +24,18 @@ export async function localHour(at,delay){
   }};
   const rpc=network(delay);
   try{
+    let upper;
+    if(at+3600000<CUT){
+      try{
+        const next=JSON.parse(gunzipSync(await readFile(join(repo,'.local/history-v1/hours',String(at+3600000),'facts.gz'))));
+        if(next.at===at+3600000)upper=next.lo;
+      }catch(e){if(e.code!=='ENOENT')throw e;}
+    }
     const h=await acquire(bucket,rpc,at,async(key,b)=>{
       const dest=local(key);
       await writeFile(dest+'.part',b);
       await rename(dest+'.part',dest);
-    });
+    },{upper});
     return {at,count:h.count,eligible:h.rows.length,manifest:h.manifest,stats:rpc.stats()};
   }catch(e){
     const pace=slowDown({...initialPace,delayMs:delay},e);
