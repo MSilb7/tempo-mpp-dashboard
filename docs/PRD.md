@@ -1,5 +1,7 @@
 # Product brief
 
+**December 16, 2026 · [Automatic cohort restatement](PATH_ECONOMICS.md#revision-boundary).** When account or attribution evidence changes, recalculate affected comparisons and global thresholds together. Withhold results when an unknown charge could change the entry path. Initial scope is synthetic only.
+
 **December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Assess acquisition, onboarding and complementary services with fixed cohorts, future spend per entrant and path versus ecosystem retention. Activation thresholds remain exploratory.
 
 **December 16 · Payment lineage.** Always show the payment lineage limitation beside the totals in Overview and History. Explain that multiple observed transfers can belong to one job and gross volume can exceed customer spending.

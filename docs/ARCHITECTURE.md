@@ -1,5 +1,21 @@
 # System diagrams
 
+**December 16, 2026 · [Automatic cohort restatement](PATH_ECONOMICS.md#revision-boundary).** Isolated, in-memory synthetic flow. No edge to warehouse publication or the dashboard.
+
+```mermaid
+flowchart LR
+  F[Frozen movements] --> I[Pre-join inventory]
+  F --> P[Complete projection]
+  A[Sourced assignments and version pins] --> P
+  P --> V{Validate keys and inventory}
+  I --> V
+  V -->|invalid| E[Raise and keep prior state]
+  V -->|same revision| C[Reuse validated result]
+  V -->|changed| R[Reconcile dispositions and rebuild cohorts]
+  R -->|unknown or gaps| B[Return blockers without metrics]
+  R -->|complete| M[Replace in-memory metrics]
+```
+
 **December 16 UTC · [Historical partitions](HISTORY.md).** History covers audited broad hours. Overview retains recent attribution. The initial local replay reconciled 18 prior broad hours and a 969-receipt gap hour. Use the new bundled reader and the two guarded pointers. Earlier static instructions are superseded.
 
 ```mermaid
