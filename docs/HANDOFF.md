@@ -1,6 +1,6 @@
 # Start here · Tempo MPP
 
-**2026-12-17** Verify the reader first, then the hourly projection and next scheduled release. See the rollout checks below. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
+**December 17 UTC** [Release 92](https://github.com/MSilb7/tempo-mpp-dashboard/pull/92) verified with hosted checks at both widths and the 19:00 UTC aggregate. [Orthogonal and corpusAI](REVIEWED_IDENTITIES.md#challenge-realms) are the next two probable services. Verify the scheduled policy and its first accepted projection after merge.
 
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Live in Cloudflare. [Deployment evidence](EVIDENCE.md#cloud-cohort-verification) confirms scheduled pickup. Publish reviewed hours to the private cloud feed. No eligible account bindings yet. Keep historical backfill paused.
 
