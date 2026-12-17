@@ -1,6 +1,6 @@
 # Technical design
 
-**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** The single-writer synthetic reader validates a complete immutable projection and replaces its in-memory comparison on a changed revision. Check the [dictionary](DATA_DICTIONARY.md) for the producer boundary. No live warehouse trigger or persistent store.
+**December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** The production build joins broad movements to separately reviewed roles and account paths under the writer lock, verifies eligibility against SQLMesh and replaces a private status file. Review-only refresh supports foreground polling. No change to public accounting.
 
 **December 16 · Payment lineage.** The shared dashboard notice and methodology example describe gross transfer accounting. No data joins, exclusions or inferred workflow counts are introduced.
 

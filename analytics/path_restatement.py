@@ -1,4 +1,4 @@
-"""Synthetic-only cohort consumer. No live reader, attribution heuristics or serving writes."""
+"""Cohort replay for isolated source modes. No inference or serving writes."""
 from collections import Counter
 from copy import deepcopy
 from dataclasses import asdict, dataclass
@@ -103,10 +103,11 @@ def _disposition(fact, label):
     return "charge"
 
 
-class SyntheticReplay:
+class _Replay:
     """Single writer. Every submitted complete projection is checked before reuse."""
 
-    def __init__(self, read_projection):
+    def __init__(self, read_projection, *, synthetic):
+        self._synthetic = synthetic
         self._read_projection = read_projection
         self._current = None
 
@@ -143,11 +144,11 @@ class SyntheticReplay:
         dispositions, totals, charges = {}, Counter(), []
         for key in sorted(facts):
             fact, label = facts[key], labels[key]
-            if (fact.synthetic is not True or not _known(fact.token)
+            if (fact.synthetic is not self._synthetic or not _known(fact.token)
                     or fact.movement not in {"transfer", "mint", "burn"}
                     or any(type(v) is not int or v < 0 for v in
                            (fact.day, fact.sequence, fact.amount_atomic))):
-                raise ValueError("invalid synthetic movement")
+                raise ValueError("invalid movement or source mode")
             if label.path is not None and not isinstance(label.path, tuple):
                 raise ValueError("expected immutable path")
             reason = dispositions[key] = _disposition(fact, label)
@@ -175,3 +176,8 @@ class SyntheticReplay:
                          metrics=None if blockers else metrics)
         self._current = candidate
         return self.last_validated
+
+
+class SyntheticReplay(_Replay):
+    def __init__(self, read_projection):
+        super().__init__(read_projection, synthetic=True)

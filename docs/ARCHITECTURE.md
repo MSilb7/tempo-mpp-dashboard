@@ -1,9 +1,13 @@
 # System diagrams
 
-**December 16, 2026 · [Automatic cohort restatement](PATH_ECONOMICS.md#revision-boundary).** Isolated, in-memory synthetic flow. No edge to warehouse publication or the dashboard.
+**December 16, 2026 · [Automatic cohort restatement](PATH_ECONOMICS.md#revision-boundary).** Synthetic replay and [private production adapter](COHORT_ADAPTER.md). No public serving dependency.
 
 ```mermaid
 flowchart LR
+  W[Broad production build or review refresh] --> F
+  W --> S[SQLMesh eligibility and broad coverage]
+  S --> V
+  T[Private review snapshot] --> A
   F[Frozen movements] --> I[Pre-join inventory]
   F --> P[Complete projection]
   A[Sourced assignments and version pins] --> P
@@ -14,6 +18,9 @@ flowchart LR
   V -->|changed| R[Reconcile dispositions and rebuild cohorts]
   R -->|unknown or gaps| B[Return blockers without metrics]
   R -->|complete| M[Replace in-memory metrics]
+  M --> D[Private adapter status]
+  B --> D
+  E -->|adapter suppresses metrics| D
 ```
 
 **December 16 UTC · [Historical partitions](HISTORY.md).** History covers audited broad hours. Overview retains recent attribution. The initial local replay reconciled 18 prior broad hours and a 969-receipt gap hour. Use the new bundled reader and the two guarded pointers. Earlier static instructions are superseded.
