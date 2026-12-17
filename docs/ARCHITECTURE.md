@@ -1,5 +1,7 @@
 # System diagrams
 
+**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** See the private cloud data flow. The local adapter remains available for isolated replay.
+
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** Production registry flow below. The shared policy feeds both recent attribution paths. History retains gross measures only.
 
 ```mermaid

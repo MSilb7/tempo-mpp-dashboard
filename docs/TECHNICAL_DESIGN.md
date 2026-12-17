@@ -1,5 +1,7 @@
 # Technical design
 
+**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** The scheduled consumer validates the live History index and replays only reviewed hours from retained receipts. No new discovery, schema changes or serving route.
+
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** Pin both role maps in raw.public_client_state and the graph digest. The History digest retains its original base client registry because History has no labels.
 
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** The production build joins broad movements to separately reviewed roles and account paths under the writer lock, verifies eligibility against SQLMesh and replaces a private status file. Review-only refresh supports foreground polling. No change to public accounting.
