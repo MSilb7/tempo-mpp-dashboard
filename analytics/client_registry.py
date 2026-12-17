@@ -27,6 +27,10 @@ def load_registry(path=DEFAULT):
     return data
 
 
+def display(entry):
+    return entry['label'] + ('* (Probable)' if entry['confidence'] == 'probable' else '')
+
+
 def resolve_client(value, registry=None):
     registry = load_registry() if registry is None else registry
     digest = sha(canonical(registry))
@@ -34,6 +38,10 @@ def resolve_client(value, registry=None):
         return dict(key='missing',label='Missing app identity',status='missing',source=None,digest=digest)
     if not re.fullmatch(r'0x[0-9a-f]{20}',value):
         raise ValueError('Invalid client fingerprint')
+    match = registry.get('reviewed', {}).get('client', {}).get(value)
+    if match:
+        return dict(key='client:'+match['literal'], label=display(match), status='resolved',
+                    source=match['source'], digest=digest)
     for entry in registry['entries']:
         if fingerprint(entry['clientId']) == value:
             return dict(key='client:'+entry['id'],label=entry['label'],status='resolved',source=entry['source'],digest=digest)

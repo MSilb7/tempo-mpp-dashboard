@@ -39,3 +39,4 @@
 
 !edge/
 !edge/*.mjs
+!data/reviewed-identities.json

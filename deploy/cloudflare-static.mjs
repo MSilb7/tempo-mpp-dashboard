@@ -66,7 +66,8 @@ export async function deployStatic(request, fetcher, accountId, script, bundle) 
       require(/^service-[1-9][0-9]*$/.test(service.id) && !services.has(service.id));
       require(typeof service.label==='string' && service.label.length>0 && service.label.length<=300 &&
         !/[<>\u0000-\u001f\u007f]/.test(service.label));
-      require(['resolved','shared_gateway','unknown'].includes(service.status));
+      require(['resolved','shared_gateway','generic','unknown'].includes(service.status));
+      if(service.status==='generic') require(['127.0.0.1','localhost:8000'].includes(service.label));
       if(service.status==='unknown') require(service.label==='Unknown service');
       if(service.status==='shared_gateway') require(service.label.startsWith('Shared gateway: '));
       services.add(service.id);

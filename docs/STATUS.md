@@ -1,5 +1,7 @@
 # Current state
 
+**December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The attribution change is staged in source. Existing History totals remain independent. Check release evidence before assuming either runtime has adopted it.
+
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** Production build integration and an optional review watcher are implemented. Only invented inputs have been tested. Live review evidence and complete broad history remain unverified.
 
 **December 16 · Payment lineage.** The dashboard source discloses incomplete payment lineage above both Overview and History. The limitation remains open and investigation is paused. Counts and volume are unchanged.

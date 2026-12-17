@@ -213,7 +213,7 @@ function chart(rows, token, target=$('activity-chart'), metric=$('chart-metric')
 
 const shiftDay=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 const hasServices = data => Boolean(data.serviceAttribution) && [2,3,4,5,6].includes(data.schemaVersion);
-const serviceStatus = {resolved:'Resolved service',shared_gateway:'Shared gateway',unknown:'Unknown'};
+const serviceStatus = {resolved:'Resolved service',shared_gateway:'Shared gateway',generic:'Generic literal',unknown:'Unknown'};
 const emptyCounts = exact => ({amountAtomic:'0',movements:0,transactions:exact?0:null,payerAddresses:exact?0:null,recipientAddresses:exact?0:null,valuedMovements:0,unvaluedMovements:0});
 function sumServices(rows) {
   const groups=new Map();
@@ -390,6 +390,7 @@ function renderServices(data,cell,token,exact,invalid) {
   const totalAmount=invalid?0n:BigInt(cell.amountAtomic),totalMovements=invalid?0n:BigInt(cell.movements);
   $('service-coverage').replaceChildren();
   for(const [status,name] of Object.entries(serviceStatus)) {
+    if(status==='generic' && !attribution.services.some(s=>s.status==='generic')) continue;
     const g=totals[status], item=document.createElement('div');item.className='service-coverage-item';item.dataset.status=status;
     const title=document.createElement('strong');title.textContent=name;
     const noObservations=data.coverage.acquisition && totalMovements===0n;

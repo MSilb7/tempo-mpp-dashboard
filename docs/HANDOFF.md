@@ -1,5 +1,7 @@
 # Start here · Tempo MPP
 
+**December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The broad production mapping and hourly policy now share an explicit registry. Check CI and live readback before calling the change deployed.
+
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** The private adapter runs on configured builds or review refresh. Next, validate the first independently bound charge and account with the attribution owner. No live bindings yet. See [C-PATH1](compounding/2026-12-16-1500.md).
 
 **December 16 · Payment lineage.** Payment lineage is a known limitation. Keep investigation paused. During routine reviews, flag a newly documented public link between customer and provider payments. No active probing or separate monitoring job.

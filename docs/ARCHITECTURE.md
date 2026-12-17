@@ -1,5 +1,16 @@
 # System diagrams
 
+**December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** Production registry flow below. The shared policy feeds both recent attribution paths. History retains gross measures only.
+
+```mermaid
+flowchart LR
+  A[Approved literals and confidence] --> P[Combined registry]
+  B[Base clients and catalog checks] --> P
+  P --> W[Warehouse maps and SQLMesh]
+  P --> E[Hourly Worker policy]
+  E --> O[Overview]
+```
+
 **December 16, 2026 · [Automatic cohort restatement](PATH_ECONOMICS.md#revision-boundary).** Synthetic replay and [private production adapter](COHORT_ADAPTER.md). No public serving dependency.
 
 ```mermaid

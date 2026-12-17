@@ -233,7 +233,7 @@ export async function tick(bucket,policy,validate,start,makeRpc=network) {
   }
 }
 async function extendHistory(bucket,policy,start,hour,save){
-  const policyId=await digest(encode([policy.sourceHash,policy.registryDigest,policy.tokens]));
+  const policyId=await digest(encode([policy.sourceHash,policy.historyRegistryDigest??policy.registryDigest,policy.tokens]));
   const pointer=await get(bucket,'current.json');
   const index=pointer?.history??{version:1,policy:policyId,months:[],end:start};
   if(index.policy!==policyId||index.end>hour.at+H||hour.at-index.end>48*H)throw Error('History requires replay');
