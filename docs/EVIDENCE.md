@@ -1,5 +1,7 @@
 # Research basis
 
+**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Offline tests exercised receipt binding, a stale digest, a duplicate review hour, missing coverage, an exact 66-day study and withdrawal. Schema reference unchanged. No public metric change.
+
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The frozen 24-hour aggregate replay reconciled the old client and service totals against the same published release before applying reviewed mappings. Local Worker and SQLMesh synthetic parity passed. No live deployment asserted.
 
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** Twenty focused tests passed, including the guarded campaign through the production build and an invented 66-day DuckDB history with corrections, withdrawals, locked watcher reversals, mode mismatch, coverage gaps and provider reclassification. The attribution owner confirmed no qualifying live account bindings are available.

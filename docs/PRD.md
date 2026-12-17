@@ -1,5 +1,7 @@
 # Product brief
 
+**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Follow accepted live hours and independently reviewed charge assignments without requiring a desktop. Keep incomplete comparisons private and suppressed.
+
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** Allow approved names on the two memo roles. Show probable interpretations distinctly. Preserve generic literals without counting them as named services. No workflow attribution.
 
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** Recalculate paths after a complete reviewed binding replacement or a production rebuild. Keep unknown movements visible in counts and suppress unsupported retention. Private analysis only.

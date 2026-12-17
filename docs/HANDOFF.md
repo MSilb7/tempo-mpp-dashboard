@@ -1,5 +1,7 @@
 # Start here · Tempo MPP
 
+**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Check the cloud schedule and private status before retiring the local review watcher. The attribution owner supplies reviewed hourly replacements. Keep backfill paused.
+
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The broad production mapping and hourly policy now share an explicit registry. Check CI and live readback before calling the change deployed.
 
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** The private adapter runs on configured builds or review refresh. Next, validate the first independently bound charge and account with the attribution owner. No live bindings yet. See [C-PATH1](compounding/2026-12-16-1500.md).
