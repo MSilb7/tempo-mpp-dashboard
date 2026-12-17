@@ -189,6 +189,12 @@ def build(home, config, release=False):
             print(db.execute('SELECT count(*),count(DISTINCT transaction_id),count(usd_micro) FROM tempo.public_payment_facts').fetchall())
             from analytics.usage_report import report
             report(home,db)
+            from analytics.cohort_adapter import refresh
+            try:
+                refresh(home, db, config["synthetic"])
+            except Exception:
+                # Private analysis must not interrupt the independent gross release.
+                print("Private cohort refresh failed. Disregard prior results.", flush=True)
             if release:
                 from analytics.broad_release import projection, stage
                 if config['synthetic']:

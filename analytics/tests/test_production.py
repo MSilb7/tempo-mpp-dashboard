@@ -53,8 +53,16 @@ await writeFile(root+'/verified.json',JSON.stringify({[state.latestManifest.sha2
                     with self.assertRaisesRegex(ValueError,'pending'):
                         projection(db,first,end)
                 (root/'index.json').write_bytes((root/'verified.json').read_bytes())
+                from analytics.cohort_adapter import REVIEW, RESULT
+                (home/REVIEW).write_text(json.dumps(dict(schema='reviewed-charges-v1',
+                    synthetic=True, start='2026-01-01', role_policy='v1', identity='v1',
+                    revision='r1', bindings={})))
                 build(home,config)
                 with connect(home) as db:
+                    status = json.loads((home/RESULT).read_bytes())
+                    self.assertEqual(status['counts'], {'unknown_role': 2})
+                    self.assertEqual(status['blockers'], ['unknown_role', 'coverage'])
+                    self.assertIsNone(status['metrics'])
                     data = projection(db,first,end)
                     self.assertEqual(data['windows'][0]['cells'][0]['movements'],2)
                     summary=json.loads((home/'review.json').read_bytes())

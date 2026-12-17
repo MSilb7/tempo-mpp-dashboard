@@ -1,6 +1,6 @@
 # Product brief
 
-**December 16, 2026 · [Automatic cohort restatement](PATH_ECONOMICS.md#revision-boundary).** When account or attribution evidence changes, recalculate affected comparisons and global thresholds together. Withhold results when an unknown charge could change the entry path. Initial scope is synthetic only.
+**December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** Recalculate paths after a complete reviewed binding replacement or a production rebuild. Keep unknown movements visible in counts and suppress unsupported retention. Private analysis only.
 
 **December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Assess acquisition, onboarding and complementary services with fixed cohorts, future spend per entrant and path versus ecosystem retention. Activation thresholds remain exploratory.
 

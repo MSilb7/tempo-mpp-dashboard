@@ -1,6 +1,6 @@
 # Research basis
 
-**December 16, 2026 · [Path economics](PATH_ECONOMICS.md).** Thirteen focused tests and the schema reference check passed. Replay tests exercise each version independently, input reordering, identity edits, late charges, refunds, exclusions, missing coverage, lost rows and rejection without fallback to stale results. No live observations.
+**December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** Twenty focused tests passed, including the guarded campaign through the production build and an invented 66-day DuckDB history with corrections, withdrawals, locked watcher reversals, mode mismatch, coverage gaps and provider reclassification. The attribution owner confirmed no qualifying live account bindings are available.
 
 **December 16 · Payment lineage.** The [public dashboard test](../browser/tests/public-site.spec.mjs) checks the visible payment lineage notice on both tabs at 1280 and 390 pixels, including History reload and the methodology explanation.
 
