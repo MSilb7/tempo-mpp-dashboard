@@ -301,3 +301,15 @@ test('all missing client volume stays in No ID without inventing a client',async
  await expect(cards.last()).not.toContainText('Largest');
  await expect(cards.last()).not.toContainText('HHI');
 });
+
+test('probable app and generic service retain the original payment total',async({page,previewURL})=>{
+ const data=fixture();
+ data.clientServer.clients.find(c=>c.label==='Example App 1').label='Example App 1* (Probable)';
+ const service=data.serviceAttribution.services.find(s=>s.status==='resolved');
+ Object.assign(service,{status:'generic',label:'localhost:8000'});
+ await open(page,previewURL,data);
+ await expect(page.locator('#payment-count')).toHaveText('141');
+ await expect(page.locator('[data-graph=clients]')).toContainText('Example App 1* (Probable)');
+ await expect(page.locator('#service-coverage [data-status=generic]')).toContainText('Generic literal');
+ await expect(page.locator('#service')).toContainText('localhost:8000');
+});
