@@ -1,6 +1,6 @@
 # Current state
 
-**2026-12-17** Thirteen probable service additions and a Taskmarket client heuristic are staged pending deployment verification. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
+**December 17 UTC** [Release 92](https://github.com/MSilb7/tempo-mpp-dashboard/pull/92) verified with hosted checks at both widths and the 19:00 UTC aggregate. [Orthogonal and corpusAI](REVIEWED_IDENTITIES.md#challenge-realms) are the next two probable services. Verify the scheduled policy and its first accepted projection after merge.
 
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** The cloud watcher checks the accepted archive and private reviews every five minutes. Initial readback matched 20,506 movements in 26 observed hours. One complete day, no independently reviewed customer charges. The local adapter is an offline alternative.
 

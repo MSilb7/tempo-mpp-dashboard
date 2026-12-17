@@ -183,6 +183,18 @@
       "literal": "api.onesource.io",
       "label": "OneSource",
       "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "cloud.trycorpus.ai",
+      "label": "corpusAI Cloud Pricing",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "mono.orthogonal.com",
+      "label": "Orthogonal",
+      "confidence": "probable"
     }
   ]
 }

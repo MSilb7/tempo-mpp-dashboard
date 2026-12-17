@@ -18,3 +18,7 @@ December 17 adds 13 probable service literals. The separate version 1 client rul
 For api.taskmarket.dev, require a nonzero, unrecognized client fingerprint seen exactly once across all services and at least two such values from that payer at this service. Show these movements under Likely randomized ID. Exclude those values from client fingerprint counts, client concentration and the app discovery queue. Preserve all amounts, payment and transaction counts, payer statistics and private raw IDs. Raw warehouse distinct fingerprint counts remain diagnostics. Recompute for each release. A genuine one-off client could be flagged and repeated random bytes could be missed. Never infer a named app, user or payment lineage from this rule.
 
 Roll out reader support before enabling the policy. Test both projectors with analytics.tests.test_reviewed and verify the public graph and unchanged History policy. Keep compatible reader support during rollback.
+
+## Challenge realms
+
+December 17 adds two probable service names. [Orthogonal](https://orthogonalai.co/blog/abstractapi-automation-apis-for-agents) advertises mpp.orthogonal.com. Its public Tempo challenge for AbstractAPI company enrichment returned mono.orthogonal.com. [corpusAI Cloud Pricing](https://cloud.trycorpus.ai/) returned cloud.trycorpus.ai on /v1/spot/snapshot/all. Hash the exact challenge realm and compare its first ten bytes. The service name describes a declared realm only. A challenge cannot establish historical operation, the underlying tool or delivery.
