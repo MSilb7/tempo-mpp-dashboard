@@ -12,7 +12,7 @@ COPY lib/ /app/lib/
 COPY edge/ /app/edge/
 COPY scripts/ /app/scripts/
 COPY test/ /app/test/
-COPY data/token-registry.json data/mach-purchase-rule.json data/client-registry.json /app/data/
+COPY data/token-registry.json data/mach-purchase-rule.json data/client-registry.json data/reviewed-identities.json /app/data/
 COPY data/dashboard-demo.json /app/data/
 COPY public-site/ /app/public-site/
 COPY overview.css /app/overview.css

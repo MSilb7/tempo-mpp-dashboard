@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "role": "client",
+      "literal": "pyramid",
+      "label": "Tempo Pyramid",
+      "confidence": "probable",
+      "source": "https://tempo.xyz/"
+    },
+    {
+      "role": "client",
+      "literal": "tempo-cli",
+      "label": "Tempo CLI",
+      "confidence": "confirmed",
+      "source": "https://tempo.xyz/"
+    },
+    {
+      "role": "client",
+      "literal": "tempo-wallet",
+      "label": "Tempo CLI (Rust)",
+      "confidence": "confirmed",
+      "source": "https://tempo.xyz/"
+    },
+    {
+      "role": "service",
+      "literal": "127.0.0.1",
+      "label": "127.0.0.1",
+      "confidence": "generic"
+    },
+    {
+      "role": "service",
+      "literal": "agent402.tools",
+      "label": "Agent402",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "agentfax-migration.compose.workers.dev",
+      "label": "Agentfax",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "api.taskmarket.dev",
+      "label": "Taskmarket",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "api.zinc.com",
+      "label": "Zinc",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "apibase.pro",
+      "label": "APIbase",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "daily-financial-word.vercel.app",
+      "label": "Word of the Day",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "glim.sh",
+      "label": "Glim",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "localhost:8000",
+      "label": "localhost:8000",
+      "confidence": "generic"
+    },
+    {
+      "role": "service",
+      "literal": "mercator.sh",
+      "label": "Mercator",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "mpp.e2b.dev",
+      "label": "E2B",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "pay.aisa.one",
+      "label": "AIsa",
+      "confidence": "unrated"
+    },
+    {
+      "role": "service",
+      "literal": "tempo-mpp.vercel.app",
+      "label": "Tempo Activity Score",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "tempocheck.xyz",
+      "label": "Tempo Wallet Snapshot",
+      "confidence": "probable"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Technical design
 
+**December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** Pin both role maps in raw.public_client_state and the graph digest. The History digest retains its original base client registry because History has no labels.
+
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** The production build joins broad movements to separately reviewed roles and account paths under the writer lock, verifies eligibility against SQLMesh and replaces a private status file. Review-only refresh supports foreground polling. No change to public accounting.
 
 **December 16 · Payment lineage.** The shared dashboard notice and methodology example describe gross transfer accounting. No data joins, exclusions or inferred workflow counts are introduced.

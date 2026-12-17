@@ -8,8 +8,9 @@ import subprocess
 import tempfile
 
 from analytics.backend import connect, table_count
-from analytics.catalog import load_catalog, resolve, canonical, sha
-from analytics.client_registry import load_registry, resolve_client
+from analytics.catalog import load_catalog, canonical, sha
+from analytics.client_registry import resolve_client
+from analytics.reviewed import production_registry, service
 from analytics.schema import create_raw
 from analytics.tokens import approved_tokens, DEFAULT_REGISTRY
 from analytics.workflow import locked, mesh
@@ -133,7 +134,7 @@ def ingest(home, db, config):
 
 
 def mappings(db, catalog):
-    clients,registry = load_registry(),read(DEFAULT_REGISTRY)
+    clients,registry = production_registry(catalog),read(DEFAULT_REGISTRY)
     tokens = approved_tokens(registry)
     db.execute('BEGIN')
     try:
@@ -158,10 +159,14 @@ def mappings(db, catalog):
                     continue
                 if field=='client':
                     r=resolve_client(fp,clients)
+                    if fp in clients['reviewed']['client']:
+                        r['label']=clients['reviewed']['client'][fp]['label']
                     db.execute('INSERT INTO raw.public_client_map VALUES (?,?,?,?,?,?)',
                                [fp,r['key'],r['label'],r['status'],r['source'],r['digest']])
                 else:
-                    r=resolve(catalog,fp)
+                    r=service(catalog,fp,clients)
+                    if fp in clients['reviewed']['service']:
+                        r['label']=clients['reviewed']['service'][fp]['label']
                     db.execute('INSERT INTO raw.public_service_map VALUES (?,?,?,?,?)',
                                ['tempo-4217-'+fp,r['key'],r['label'],r['status'],catalog['snapshotSha256']])
         db.execute('COMMIT')

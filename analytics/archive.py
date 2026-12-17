@@ -212,7 +212,7 @@ def build(root, catalog, prior=None):
 
 def policy_digest(catalog):
     p = policy(catalog)
-    return digest(json.dumps([p['sourceHash'],p['registryDigest'],p['tokens']],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode())
+    return digest(json.dumps([p['sourceHash'],p['historyRegistryDigest'],p['tokens']],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode())
 
 
 if __name__=='__main__':

@@ -1,5 +1,7 @@
 # Research basis
 
+**December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The frozen 24-hour aggregate replay reconciled the old client and service totals against the same published release before applying reviewed mappings. Local Worker and SQLMesh synthetic parity passed. No live deployment asserted.
+
 **December 16, 2026 · [Private cohort adapter](COHORT_ADAPTER.md).** Twenty focused tests passed, including the guarded campaign through the production build and an invented 66-day DuckDB history with corrections, withdrawals, locked watcher reversals, mode mismatch, coverage gaps and provider reclassification. The attribution owner confirmed no qualifying live account bindings are available.
 
 **December 16 · Payment lineage.** The [public dashboard test](../browser/tests/public-site.spec.mjs) checks the visible payment lineage notice on both tabs at 1280 and 390 pixels, including History reload and the methodology explanation.

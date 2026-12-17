@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 import shutil
 
-from analytics.catalog import canonical, resolve, sha, validate_catalog
+from analytics.catalog import canonical, sha, validate_catalog
 from analytics.client_registry import resolve_client
+from analytics.reviewed import service
 from analytics.public_site import public_aggregates, ASSETS, ROOT
 from analytics.tokens import approved_tokens, DEFAULT_REGISTRY
 
@@ -74,7 +75,7 @@ def projection(db, first, through, *, now=None):
     if sha(canonical(clients))!=client_digest:
         raise ValueError('Client registry changed')
     client=lru_cache(None)(lambda fp:resolve_client(fp,clients))
-    server=lru_cache(None)(lambda fp:resolve(catalog,fp))
+    server=lru_cache(None)(lambda fp:service(catalog,fp,clients))
     facts = db.execute("""SELECT f.transfer_id,f.transaction_id,f.event_timestamp,f.payer,f.recipient,
         f.token,f.amount_atomic,f.client_fingerprint,f.client_key,f.service_key,f.usd_micro,
         f.catalog_digest,f.client_registry_digest

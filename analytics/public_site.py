@@ -135,11 +135,12 @@ def _aggregate_snapshot(data, catalog, as_of, include_destinations, include_grap
                 raise ValueError('Payments exceed verified campaign receipts')
     attribution = None
     if catalog is not None:
-        from analytics.catalog import validate_catalog, resolve
+        from analytics.catalog import validate_catalog
+        from analytics.reviewed import service as reviewed_service
         validate_catalog(catalog, as_of=as_of)
         identities = {}
         for p in rows:
-            result = resolve(catalog, p.get('serverFingerprint'))
+            result = reviewed_service(catalog, p.get('serverFingerprint'), data.get('clientRegistry'))
             identities[result['key']] = result
             p['_serviceKey'] = result['key']
         service_ids = {key: f'service-{i + 1}' for i, key in enumerate(sorted(identities))}
