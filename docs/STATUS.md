@@ -1,6 +1,6 @@
 # Current state
 
-**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Cloud review ingestion is separate from the local DuckDB watcher. Verify cloud activation from the scheduled heartbeat. No live cohort estimate yet.
+**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** The cloud watcher checks the accepted archive and private reviews every five minutes. Initial readback matched 20,506 movements in 26 observed hours. One complete day, no independently reviewed customer charges. The local adapter is an offline alternative.
 
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The attribution change is staged in source. Existing History totals remain independent. Check release evidence before assuming either runtime has adopted it.
 

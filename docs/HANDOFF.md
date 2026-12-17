@@ -1,6 +1,6 @@
 # Start here · Tempo MPP
 
-**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Check the cloud schedule and private status before retiring the local review watcher. The attribution owner supplies reviewed hourly replacements. Keep backfill paused.
+**December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Live in Cloudflare. [Deployment evidence](EVIDENCE.md#cloud-cohort-verification) confirms scheduled pickup. Publish reviewed hours to the private cloud feed. No eligible account bindings yet. Keep historical backfill paused.
 
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The broad production mapping and hourly policy now share an explicit registry. Check CI and live readback before calling the change deployed.
 
