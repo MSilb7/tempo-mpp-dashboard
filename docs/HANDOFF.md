@@ -1,5 +1,7 @@
 # Start here · Tempo MPP
 
+**2026-12-17** Verify the reader first, then the hourly projection and next scheduled release. See the rollout checks below. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
+
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Live in Cloudflare. [Deployment evidence](EVIDENCE.md#cloud-cohort-verification) confirms scheduled pickup. Publish reviewed hours to the private cloud feed. No eligible account bindings yet. Keep historical backfill paused.
 
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The broad production mapping and hourly policy now share an explicit registry. Check CI and live readback before calling the change deployed.

@@ -1,5 +1,7 @@
 # Technical design
 
+**2026-12-17** Both projectors classify client IDs before filters, using the entire release and a versioned rule in the pinned registry. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
+
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** The scheduled consumer validates the live History index and replays only reviewed hours from retained receipts. No new discovery, schema changes or serving route.
 
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** Pin both role maps in raw.public_client_state and the graph digest. The History digest retains its original base client registry because History has no labels.

@@ -75,6 +75,18 @@ function comparisons(end) {
   return Object.fromEntries([7,28,90,365].map(n=>[n,{ready:false,currentFrom:shift(end,1-n),
     currentThrough:end,previousFrom:shift(end,1-2*n),previousThrough:shift(end,-n),current:null,previous:null}]));
 }
+// Release-wide only. Never mutate retained facts or recompute after filtering.
+export function randomizedIds(rows, policy) {
+  const rule=policy.randomizedRule, out=new Set();
+  if(!rule)return out;
+  const counts=new Map(),payers=new Map();
+  for(const {fp} of rows)if(fp)counts.set(fp,(counts.get(fp)??0)+1);
+  const candidate=p=>p.server===rule.server && p.payer && p.fp &&
+    p.fp!=='0x00000000000000000000' && !policy.clients[p.fp] && counts.get(p.fp)===1;
+  for(const p of rows)if(candidate(p))payers.set(p.payer,(payers.get(p.payer)??0)+1);
+  for(const p of rows)if(candidate(p)&&payers.get(p.payer)>=rule.minimum)out.add(p.fp);
+  return out;
+}
 export function project(hours,policy,manifestSha256,minute=false) {
   const rows=hours.flatMap(h=>h.rows),ids=new Set(),services=new Map(),apps=new Map();
   if(!rows.length||rows.length>40000)throw Error('Outside aggregate capacity');
@@ -87,17 +99,19 @@ export function project(hours,policy,manifestSha256,minute=false) {
   const prices=native.filter(t=>t.usdPeg==='1');
   const usdDecimals=prices.length?Math.max(...prices.map(t=>t.decimals)):6;
   const tokens=[{id:'all',symbol:'USD',decimals:usdDecimals,usdPeg:null,usdBasis:null},...native];
+  const randomized=randomizedIds(rows,policy);
   const facts=rows.map(p=>{
     if(ids.has(p.id))throw Error('Duplicate movement');
     ids.add(p.id);
-    const c=!p.fp?policy.missing:policy.clients[p.fp]??{key:'unknown',status:'unknown',label:'Unknown app',source:null};
+    const c=randomized.has(p.fp)?{key:'randomized',label:'Likely randomized ID',status:'randomized',source:null}:
+      !p.fp||p.fp==='0x00000000000000000000'?policy.missing:policy.clients[p.fp]??{key:'unknown',status:'unknown',label:'Unknown app',source:null};
     const server=policy.servers[p.server]??policy.unknown;
     apps.set(c.key,{id:c.key,status:c.status,label:c.label,source:c.source});
     services.set(server.key,server);
     const token=policy.tokens[p.token],valued=token?.usdPeg==='1';
     const usd=valued?BigInt(p.amount)*10n**BigInt(usdDecimals-token.decimals):0n;
     const stamp=iso(Number(p.timestamp)*1000);
-    return {...p,stamp,date:stamp.slice(0,10),client:c.key,service:server.key,valued,usd,value:BigInt(p.amount)};
+    return {...p,fp:['randomized','missing'].includes(c.status)?null:p.fp,stamp,date:stamp.slice(0,10),client:c.key,service:server.key,valued,usd,value:BigInt(p.amount)};
   });
   const keys=[...services.keys()].sort();
   const labels=keys.map((key,i)=>({id:'service-'+(i+1),label:services.get(key).label,status:services.get(key).status}));

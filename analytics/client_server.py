@@ -1,5 +1,5 @@
 """Public aggregate graph. Private identity sets are consumed, never exported."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date,timedelta
 from analytics.client_registry import resolve_client,load_registry
 from analytics.catalog import sha,canonical
@@ -40,12 +40,38 @@ def aggregate(rows):
     return result
 
 
+def release_clients(rows, registry):
+    """Classify once before any time, token, or app filters. Preserve the input rows."""
+    resolved = {}
+    for p in rows:
+        fp = p.get('clientFingerprint')
+        if fp not in resolved:
+            resolved[fp] = resolve_client(fp, registry)
+    rule = registry.get('randomizedRule')
+    counts = Counter(p.get('clientFingerprint') for p in rows)
+
+    def candidate(p):
+        fp = p.get('clientFingerprint')
+        return (rule and p.get('serverFingerprint') == rule['server'] and p.get('payer')
+                and counts[fp] == 1 and resolved[fp]['status'] == 'unknown')
+
+    payers = Counter(p['payer'] for p in rows if candidate(p))
+    for p in rows:
+        r = resolved[p.get('clientFingerprint')]
+        if candidate(p) and payers[p['payer']] >= rule['minimum']:
+            r = dict(key='randomized', label='Likely randomized ID', status='randomized', source=None)
+        eligible = None if r['status'] in ('missing', 'randomized') else p.get('clientFingerprint')
+        yield dict(p, clientFingerprint=eligible, _client=r['key']), r
+
+
 def graph_export(rows,windows,token_map,usd_decimals,coverage,synthetic,registry=None):
     registry=load_registry() if registry is None else registry
     identities={}
-    for p in rows:
-        r=resolve_client(p.get('clientFingerprint'),registry)
-        identities[r['key']]=r; p['_client']=r['key']
+    classified = []
+    for p, r in release_clients(rows, registry):
+        identities[r['key']] = r
+        classified.append(p)
+    rows = classified
     clients=[dict(id=k,label=v['label'],status=v['status'],source=v['source']) for k,v in sorted(identities.items())]
     # Comparison readiness is deliberately synthetic-only until real complete,
     # comparable-footprint coverage has its own independently audited contract.

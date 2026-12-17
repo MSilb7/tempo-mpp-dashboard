@@ -1,5 +1,7 @@
 # Pipeline data dictionary
 
+**2026-12-17** Client status `randomized` denotes likely randomized Taskmarket IDs. These contribute zero eligible client fingerprints and remain in the omitted concentration amount. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
+
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** The private review index maps UTC hours to immutable review file hashes. Cache rows are per reviewed hour. The private status object reports a single rolling study and its coverage. All keys are under cohorts/v1/.
 
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** One approved interpretation per role and ten-byte fingerprint in the combined registry. Clean labels and confidence are separate. Generic service status indicates a literal without operator identity.

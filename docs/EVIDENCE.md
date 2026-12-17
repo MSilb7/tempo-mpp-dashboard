@@ -1,5 +1,7 @@
 # Research basis
 
+**2026-12-17** analytics.tests.test_reviewed verifies Python and edge agreement on known, missing, singleton, repeated and cross-service IDs. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
+
 ## Cloud cohort verification
 
 December 17, 2026 UTC. [PR #90](https://github.com/MSilb7/tempo-mpp-dashboard/pull/90) merged as df5d0e7 with the same tree as [tested a1ba6d6](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/49962152470). All three gates passed. The deployed [private watcher](CLOUD_COHORTS.md) has only a scheduled handler, a single private archive binding, 1,000 ms CPU allowance and a five-minute cron. Both the public subdomain and previews were disabled. The existing acquisition Worker and site were unchanged.
