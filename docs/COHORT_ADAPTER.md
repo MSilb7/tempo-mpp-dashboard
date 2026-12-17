@@ -1,5 +1,7 @@
 # Private cohort refresh
 
+**Cloud hours use the [scheduled cloud consumer](CLOUD_COHORTS.md).** These instructions cover the separate local warehouse. Local files never sync to the cloud automatically.
+
 December 16, 2026. The [adapter](../analytics/cohort_adapter.py) consumes the broad production warehouse and a trusted local review snapshot. It has been exercised with invented data only. The attribution workstream confirms that current fingerprint approvals cannot establish customer charges or accounts. No live review producer, ongoing watcher or real cohort is claimed.
 
 ## When it runs

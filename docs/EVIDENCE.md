@@ -1,5 +1,11 @@
 # Research basis
 
+## Cloud cohort verification
+
+December 17, 2026 UTC. [PR #90](https://github.com/MSilb7/tempo-mpp-dashboard/pull/90) merged as df5d0e7 with the same tree as [tested a1ba6d6](https://github.com/MSilb7/tempo-mpp-dashboard/actions/runs/49962152470). All three gates passed. The deployed [private watcher](CLOUD_COHORTS.md) has only a scheduled handler, a single private archive binding, 1,000 ms CPU allowance and a five-minute cron. Both the public subdomain and previews were disabled. The existing acquisition Worker and site were unchanged.
+
+At 03:00 the scheduled run revalidated a 703-receipt archive hour with an empty review. No fabricated assignments. At 03:05 it detected removal of the empty hour. Both review and current source ETags matched. Through 02:00 UTC the 26 observed hours since the first full cloud day had 20,506 eligible movements, exactly the live History total. The 18,934 movements in the completed UTC day lacked independently reviewed roles. The comparison correctly remained unavailable. This verifies the trigger and reconciliation only. Next confirm a qualifying reviewed binding and withdrawal when genuine evidence exists.
+
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Offline tests exercised receipt binding, a stale digest, a duplicate review hour, missing coverage, an exact 66-day study and withdrawal. Schema reference unchanged. No public metric change.
 
 **December 16, 2026 · [Reviewed identities](REVIEWED_IDENTITIES.md).** The frozen 24-hour aggregate replay reconciled the old client and service totals against the same published release before applying reviewed mappings. Local Worker and SQLMesh synthetic parity passed. No live deployment asserted.
