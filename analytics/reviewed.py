@@ -37,6 +37,10 @@ def production_registry(catalog, path=DEFAULT):
                     (existing['status'] != 'resolved' or existing['label'] != name))):
             raise ValueError('FINGERPRINT CONFLICT ' + fp)
         reviewed[role][fp] = row
+    # A property of the full release, never a permanent fingerprint mapping.
+    taskmarket = fingerprint('api.taskmarket.dev')
+    if taskmarket in reviewed['service']:
+        registry['randomizedRule'] = dict(version=1, server=taskmarket, minimum=2)
     return {**registry, 'reviewed': reviewed}
 
 

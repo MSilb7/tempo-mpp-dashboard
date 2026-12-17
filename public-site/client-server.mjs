@@ -90,7 +90,7 @@ function concentration(parent,row,decimals,client=false) {
  }
  if(missing>0n){
   parts.push(['No ID',Number(missing)/Number(total),3]);
-  card.append(node('p','No ID includes '+usd(missing)+' in payments without a '+unit+'.','scope-warning'));
+  card.append(node('p','No ID includes '+usd(missing)+(client?' in payments with missing or likely randomized IDs.':' in payments without a '+unit+'.'),'scope-warning'));
  }
  const split=node('div',undefined,'concentration-bar'),legend=node('div',undefined,'concentration-key');
  split.setAttribute('aria-hidden','true');
@@ -289,7 +289,7 @@ function identityDetails(kind, client, server, graph, catalog) {
  const details=detailsBlock(`How this ${type} is identified`,
     'Attribution uses unauthenticated memo declarations. The current registry and catalog interpret historical memos.');
  if(client){
-  const text={resolved:'The declared client matched a reviewed app registry entry.',unknown:'The declared client did not match a reviewed app registry entry.',missing:'The memo has no declared client identity.'};
+  const text={randomized:'This unknown ID appeared once in the release. Its payer used at least two such IDs at Taskmarket. The CLI can generate random bytes per payment. The originating app remains unknown.',resolved:'The declared client matched a reviewed app registry entry.',unknown:'The declared client did not match a reviewed app registry entry.',missing:'The memo has no declared client identity.'};
   details.append(node('p',text[client.status]||'App identity remains unverified.'));
   if(client.source){const link=node('a','Public app source');link.href=client.source;link.rel='noreferrer';details.append(link);}
  }
@@ -391,6 +391,7 @@ export function renderGraph(target,data,selection,options={}){
  const explicit=(kind)=>new Set((kind==='clients'?clients:servers).filter(x=>x.status!=='resolved').map(x=>JSON.stringify([x.id])));
  const horizon=document.getElementById('comparison-horizon')?.value||'7',cmp=cell.comparisons[horizon];
  target.append(node('p',`Memo-declared identities · unverified inference · historical validity unverified. Exact counts ${cell.exact?'for this published window':'unavailable for custom dates'}. Growth: ${cmp?.ready?`${dateLabel(cmp.currentFrom)}–${dateLabel(cmp.currentThrough)} vs ${dateLabel(cmp.previousFrom)}–${dateLabel(cmp.previousThrough)}; lookback may precede From`:'Unavailable: complete comparable periods are required'}.`,'subtle'));
+ if(clients.some(c=>c.status==='randomized'))target.append(node('p','Likely randomized ID groups one-use unknown IDs at Taskmarket when a payer used at least two in this release. Payments stay in totals. App counts, fingerprint counts and client concentration exclude these IDs. No ID in the concentration chart includes these payments.','scope-warning'));
  target.append(node('p','Shares cover the filtered observed population, including unknowns—not the whole market. USD shares and largest payer share use valued payments. Subtitles compare the windows above. % is relative change and pp means percentage points. Search and pagination do not change denominators.','subtle'));
  const scoped=(source,kind)=>scopedGroups(source,kind,selection);
  for(const kind of ['clients','servers','edges']){

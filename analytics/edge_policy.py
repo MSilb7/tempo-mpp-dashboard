@@ -22,6 +22,7 @@ def policy(catalog):
         clients={k:resolve_client(k,clients) for k in fps},
         missing=resolve_client(None,clients),
         registryDigest=sha(canonical(clients)),
+        randomizedRule=clients.get('randomizedRule'),
         # Gross history contains no attribution. Preserve the existing history pin.
         historyRegistryDigest=sha(canonical(load_registry())),
         tokens={a:{k:t.get(k) for k in ('symbol','decimals','usdPeg','usdBasis')}

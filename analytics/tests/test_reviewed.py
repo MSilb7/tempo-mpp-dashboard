@@ -50,3 +50,28 @@ class ReviewedTest(unittest.TestCase):
             fingerprint=fingerprint('pay.aisa.one'),status='active')]
         with self.assertRaisesRegex(ValueError, 'FINGERPRINT CONFLICT'):
             policy(self.catalog)
+
+class RandomizedTest(unittest.TestCase):
+    def test_release_wide_parity(self):
+        import subprocess
+        from analytics.client_server import release_clients
+        catalog = dict(entries=[], source='https://example.com', observedAt='2026-12-16',
+                       snapshotSha256='a'*64, maxAgeDays=7, sourceSha256='b'*64)
+        registry = production_registry(catalog)
+        target = fingerprint('api.taskmarket.dev')
+        values = ['one','two','repeat','repeat','tempo-cli','single',None,'zero']
+        rows = [dict(clientFingerprint=('0x'+'0'*20 if v == 'zero' else fingerprint(v) if v else None),
+                     serverFingerprint=target if i != 3 else fingerprint('another'),
+                     payer='second' if i == 5 else 'first') for i,v in enumerate(values)]
+        result = list(release_clients(rows, registry))
+        self.assertEqual([r['status'] for _,r in result],
+                         ['randomized','randomized','unknown','unknown','resolved','unknown','missing','missing'])
+        self.assertTrue(all(p['clientFingerprint'] is None for p,_ in result[:2]))
+        js = """import {randomizedIds} from './edge/project.mjs';
+        import {readFileSync} from 'node:fs';
+        const [rows,policy]=JSON.parse(readFileSync(0,'utf8'));
+        console.log(JSON.stringify([...randomizedIds(rows,policy)]));"""
+        inputs = [dict(fp=p['clientFingerprint'],server=p['serverFingerprint'],payer=p['payer']) for p in rows]
+        output = subprocess.check_output(['node','--input-type=module','-e',js],
+                    input=json.dumps([inputs,policy(catalog)]),text=True)
+        self.assertEqual(json.loads(output),[fingerprint('one'),fingerprint('two')])

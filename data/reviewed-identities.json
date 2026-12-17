@@ -105,6 +105,84 @@
       "literal": "tempocheck.xyz",
       "label": "Tempo Wallet Snapshot",
       "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "gas.ivan-tempo.xyz",
+      "label": "mppgas",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "honeypot.ivan-tempo.xyz",
+      "label": "Honeypot",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "txdecode.ivan-tempo.xyz",
+      "label": "TX Decoder",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "id.ivan-tempo.xyz",
+      "label": "Identity Resolver",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "qr.ivan-tempo.xyz",
+      "label": "QR Code Service",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "mpp.trychannel3.com",
+      "label": "Channel3",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "mpp.dexpaprika.com",
+      "label": "DexPaprika",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "funding-rates.data-mpp.cloud",
+      "label": "Funding Rates Decision API",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "ip402.xyz",
+      "label": "ip402.xyz GeoIP API",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "stablefinance.dev",
+      "label": "StableFinance",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "claude-ivory-mu.vercel.app",
+      "label": "Tempo Price Feed",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "randomfactmpp.com",
+      "label": "Random Stable Fact",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "literal": "api.onesource.io",
+      "label": "OneSource",
+      "confidence": "probable"
     }
   ]
 }

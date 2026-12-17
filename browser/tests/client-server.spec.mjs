@@ -313,3 +313,11 @@ test('probable app and generic service retain the original payment total',async(
  await expect(page.locator('#service-coverage [data-status=generic]')).toContainText('Generic literal');
  await expect(page.locator('#service')).toContainText('localhost:8000');
 });
+
+test('explains likely randomized IDs separately from missing IDs',async({page,previewURL})=>{
+ const data=fixture();
+ data.clientServer.clients.push({id:'randomized',label:'Likely randomized ID',status:'randomized',source:null});
+ await open(page,previewURL,data);
+ await expect(page.getByText(/Likely randomized ID groups one-use/)).toBeVisible();
+ await expect(page.locator('#client')).toContainText('Likely randomized ID');
+});
