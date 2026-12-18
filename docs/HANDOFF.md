@@ -1,5 +1,7 @@
 # Start here · Tempo MPP
 
+**December 18 UTC** Verify the AIsa funding notice on Overview and History against the unchanged published aggregate before recording deployment.
+
 **December 18 UTC** [Registry 93](https://github.com/MSilb7/tempo-mpp-dashboard/pull/93) verified at midnight UTC. [Seven additional probable services](REVIEWED_IDENTITIES.md#service-evidence) await hourly activation. Verify the next accepted registry digest and rerank unknown IDs on those same observed hours.
 
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Live in Cloudflare. [Deployment evidence](EVIDENCE.md#cloud-cohort-verification) confirms scheduled pickup. Publish reviewed hours to the private cloud feed. No eligible account bindings yet. Keep historical backfill paused.

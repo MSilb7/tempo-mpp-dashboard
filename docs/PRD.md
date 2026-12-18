@@ -1,5 +1,7 @@
 # Product brief
 
+**December 18 UTC** Explain that some wallets paying AIsa received funds through a distributor funded by the AIsa recipient. Keep these payments in gross counts and volume. The cycle limits conclusions about independent demand.
+
 **2026-12-17** Separate likely randomized Taskmarket client IDs from distinct app and fingerprint counts while retaining their payment volume. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
 
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** Follow accepted live hours and independently reviewed charge assignments without requiring a desktop. Keep incomplete comparisons private and suppressed.

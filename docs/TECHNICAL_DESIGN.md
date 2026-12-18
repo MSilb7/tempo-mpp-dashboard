@@ -1,5 +1,7 @@
 # Technical design
 
+**December 18 UTC** The AIsa caveat is static text shared by Overview and History. Methodology scopes the finding to a December 2026 sample. No wallet data, funding classifications or changes to aggregation are required.
+
 **2026-12-17** Both projectors classify client IDs before filters, using the entire release and a versioned rule in the pinned registry. [Reviewed identity rules](REVIEWED_IDENTITIES.md#taskmarket-and-release-wide-client-counts)
 
 **December 17 UTC · [Cloud cohort watcher](CLOUD_COHORTS.md).** The scheduled consumer validates the live History index and replays only reviewed hours from retained receipts. No new discovery, schema changes or serving route.

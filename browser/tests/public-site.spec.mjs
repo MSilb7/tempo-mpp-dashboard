@@ -813,7 +813,9 @@ test('historical days drill into verified hours without zero-filling gaps',async
     await expect(page).toHaveURL(/#history$/);
     await page.reload();
     await expect(page.locator('#lineage-note')).toBeVisible();
+    await expect(page.locator('#aisa-note')).toBeVisible();
     await expect(page.locator('#lineage-note')).toContainText('volume can exceed what customers paid');
+    await expect(page.locator('#aisa-note')).toContainText('Gross totals include AIsa payments linked to circular funding');
     await expect(page.locator('#history-hours')).toHaveText('2 / 72');
     await expect(page.locator('#history-count')).toHaveText('4');
     await expect(page.locator('#history-txs')).toHaveText('3');
@@ -828,7 +830,9 @@ test('historical days drill into verified hours without zero-filling gaps',async
     await expect(page.locator('#history-hours')).toHaveText('1 / 24');
     await page.locator('[data-tab=overview]').click();
     await expect(page.locator('#lineage-note')).toBeVisible();
+    await expect(page.locator('#aisa-note')).toBeVisible();
     await expect(page.locator('#methodology')).toContainText('both transfers count when observed');
+    await expect(page.locator('#methodology')).toContainText('Gross payment counts and volume include these payments');
     await expect(page.locator('#filter-panel')).toBeVisible();
   }
 });
