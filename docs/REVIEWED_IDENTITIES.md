@@ -22,3 +22,7 @@ Roll out reader support before enabling the policy. Test both projectors with an
 ## Challenge realms
 
 December 17 adds two probable service names. [Orthogonal](https://orthogonalai.co/blog/abstractapi-automation-apis-for-agents) advertises mpp.orthogonal.com. Its public Tempo challenge for AbstractAPI company enrichment returned mono.orthogonal.com. [corpusAI Cloud Pricing](https://cloud.trycorpus.ai/) returned cloud.trycorpus.ai on /v1/spot/snapshot/all. Hash the exact challenge realm and compare its first ten bytes. The service name describes a declared realm only. A challenge cannot establish historical operation, the underlying tool or delivery.
+
+## Service evidence
+
+December 18 adds seven probable service interpretations. Record evidence type separately from confidence. Direct Tempo challenges matched the realm and recipient for DeepTrawler, Tempo Toolkit and Trending Crypto Prices. Glyphcall published its recipient in a first-party manifest. The know.fast site documented its price. Stablecoin Peg Monitor and Crypto News Aggregator rely on directory listings and shared destination corroboration. Each literal independently matched all ten memo bytes. Retain evidence and failed checks in the private research journal. Refresh the queue against the same release after activation.

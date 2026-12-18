@@ -195,6 +195,48 @@
       "literal": "mono.orthogonal.com",
       "label": "Orthogonal",
       "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "label": "know.fast",
+      "literal": "know.fast",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "label": "Stablecoin Peg Monitor",
+      "literal": "peg.ivan-tempo.xyz",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "label": "Crypto News Aggregator",
+      "literal": "cryptonews.ivan-tempo.xyz",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "label": "DeepTrawler",
+      "literal": "deeptrawler.com",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "label": "Glyphcall",
+      "literal": "agent-data-tools.revmesh2074.workers.dev",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "label": "Tempo Toolkit",
+      "literal": "tempo-toolkit.vercel.app",
+      "confidence": "probable"
+    },
+    {
+      "role": "service",
+      "label": "Trending Crypto Prices",
+      "literal": "tempo-mpp-rho.vercel.app",
+      "confidence": "probable"
     }
   ]
 }
