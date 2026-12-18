@@ -1,5 +1,7 @@
 # Research basis
 
+**December 18 UTC** A December 2026 on-chain sample showed transfers from the AIsa recipient through a distributor to wallets that paid the recipient. Direction and order establish a cycle. Ownership, motive and independent demand remain unknown. The history browser test checks both tabs at desktop and mobile widths.
+
 **December 18 UTC** [Registry 93](https://github.com/MSilb7/tempo-mpp-dashboard/pull/93) verified at midnight UTC. [Seven additional probable services](REVIEWED_IDENTITIES.md#service-evidence) await hourly activation. Verify the next accepted registry digest and rerank unknown IDs on those same observed hours.
 
 ## Cloud cohort verification
